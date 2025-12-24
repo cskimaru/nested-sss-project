@@ -1,0 +1,4 @@
+avg_time_sec,can_recover,cloud_timings,clouds_available,clouds_down,fastest_cloud,max_time_sec,min_time_sec,passed,protected,recovery_expected,slowest_cloud,std_dev_sec,test_name,threshold,timestamp,timing_spread_percent
+,True,,2,1,,,,True,,True,,,single_cloud_failure,2,2025-12-21T13:58:29.999833,
+,,,1,2,,,,True,True,False,,,two_cloud_failure,2,2025-12-21T13:58:30.000085,
+0.0863,,"{'AWS': 0.027, 'GCP': 0.089, 'Azure': 0.143}",,,AWS,0.143,0.027,,,,Azure,0.0474,cloud_sync_variance,,2025-12-21T13:58:30.000555,134.36

@@ -1,0 +1,334 @@
+{
+  "metadata": {
+    "generated_at": "2025-12-21T15:06:33.847867",
+    "project": "Nested Secret Sharing System",
+    "target_conference": "SNPD2026"
+  },
+  "results": {
+    "benchmarks": [
+      {
+        "test_name": "size_100kb",
+        "timestamp": "2025-12-21T14:57:28.410572",
+        "size_kb": 100,
+        "size_mb": 0.09765625,
+        "upload_time_sec": 0.0739,
+        "download_time_sec": 0.0457,
+        "upload_throughput_kbps": 1352.41,
+        "download_throughput_kbps": 2189.91,
+        "integrity": true
+      },
+      {
+        "test_name": "size_1024kb",
+        "timestamp": "2025-12-21T14:57:29.077284",
+        "size_kb": 1024,
+        "size_mb": 1.0,
+        "upload_time_sec": 0.3525,
+        "download_time_sec": 0.2973,
+        "upload_throughput_kbps": 2905.25,
+        "download_throughput_kbps": 3444.52,
+        "integrity": true
+      },
+      {
+        "test_name": "size_10240kb",
+        "timestamp": "2025-12-21T14:57:32.545500",
+        "size_kb": 10240,
+        "size_mb": 10.0,
+        "upload_time_sec": 1.7218,
+        "download_time_sec": 1.5971,
+        "upload_throughput_kbps": 5947.38,
+        "download_throughput_kbps": 6411.76,
+        "integrity": true
+      },
+      {
+        "test_name": "size_102400kb",
+        "timestamp": "2025-12-21T14:58:04.480174",
+        "size_kb": 102400,
+        "size_mb": 100.0,
+        "upload_time_sec": 13.695,
+        "download_time_sec": 17.593,
+        "upload_throughput_kbps": 7477.16,
+        "download_throughput_kbps": 5820.49,
+        "integrity": true
+      },
+      {
+        "test_name": "size_512000kb",
+        "timestamp": "2025-12-21T15:00:53.828806",
+        "size_kb": 512000,
+        "size_mb": 500.0,
+        "upload_time_sec": 78.2669,
+        "download_time_sec": 78.3224,
+        "upload_throughput_kbps": 6541.72,
+        "download_throughput_kbps": 6537.08,
+        "integrity": true
+      },
+      {
+        "test_name": "size_1048576kb",
+        "timestamp": "2025-12-21T15:06:32.609885",
+        "size_kb": 1048576,
+        "size_mb": 1024.0,
+        "upload_time_sec": 175.1649,
+        "download_time_sec": 153.2231,
+        "upload_throughput_kbps": 5986.22,
+        "download_throughput_kbps": 6843.46,
+        "integrity": true
+      }
+    ],
+    "security": [
+      {
+        "test_name": "key_distribution",
+        "timestamp": "2025-12-21T15:06:33.636721",
+        "cloud_analysis": [
+          {
+            "cloud_id": 0,
+            "pieces_stored": [
+              0,
+              1,
+              2
+            ],
+            "keys_stored": [
+              0,
+              2,
+              3
+            ],
+            "matching_keys": [
+              0,
+              2
+            ],
+            "mismatched_keys": [
+              3
+            ],
+            "pieces_decryptable_locally": 2,
+            "pieces_protected": 1,
+            "security_score": 33.3
+          },
+          {
+            "cloud_id": 1,
+            "pieces_stored": [
+              3,
+              4,
+              5
+            ],
+            "keys_stored": [
+              0,
+              1,
+              4
+            ],
+            "matching_keys": [
+              4
+            ],
+            "mismatched_keys": [
+              0,
+              1
+            ],
+            "pieces_decryptable_locally": 1,
+            "pieces_protected": 2,
+            "security_score": 66.7
+          },
+          {
+            "cloud_id": 2,
+            "pieces_stored": [
+              8,
+              6,
+              7
+            ],
+            "keys_stored": [
+              5,
+              6,
+              7
+            ],
+            "matching_keys": [
+              6,
+              7
+            ],
+            "mismatched_keys": [
+              5
+            ],
+            "pieces_decryptable_locally": 2,
+            "pieces_protected": 1,
+            "security_score": 33.3
+          }
+        ],
+        "total_pieces": 9,
+        "total_locally_decryptable": 5,
+        "total_protected": 4,
+        "protection_percentage": 44.4,
+        "collusion_resistant": true
+      },
+      {
+        "test_name": "key_data_mismatch",
+        "timestamp": "2025-12-21T15:06:33.636767",
+        "analysis": [
+          {
+            "cloud_id": 0,
+            "pieces": [
+              0,
+              1,
+              2
+            ],
+            "keys": [
+              0,
+              2,
+              3
+            ],
+            "decryptable_locally": 2,
+            "protected": 1
+          },
+          {
+            "cloud_id": 1,
+            "pieces": [
+              3,
+              4,
+              5
+            ],
+            "keys": [
+              0,
+              1,
+              4
+            ],
+            "decryptable_locally": 1,
+            "protected": 2
+          },
+          {
+            "cloud_id": 2,
+            "pieces": [
+              8,
+              6,
+              7
+            ],
+            "keys": [
+              5,
+              6,
+              7
+            ],
+            "decryptable_locally": 2,
+            "protected": 1
+          }
+        ]
+      },
+      {
+        "test_name": "entropy_analysis",
+        "timestamp": "2025-12-21T15:06:33.639039",
+        "original_entropy": 7.9813,
+        "encrypted_entropy": 7.9814,
+        "entropy_increase": 0.0001,
+        "encryption_quality": "EXCELLENT",
+        "max_possible_entropy": 8.0,
+        "randomness_percentage": 99.77
+      },
+      {
+        "test_name": "compromise_simulation",
+        "timestamp": "2025-12-21T15:06:33.639116",
+        "scenario": "Attacker compromises Cloud 0 (AWS)",
+        "attacker_has_pieces": [
+          0,
+          1,
+          2
+        ],
+        "attacker_has_keys": [
+          2,
+          3,
+          0
+        ],
+        "can_decrypt_pieces": [
+          0,
+          2
+        ],
+        "cannot_decrypt_pieces": [
+          1
+        ],
+        "data_exposed_percent": 22.22,
+        "data_protected_percent": 77.78,
+        "master_key_shares_obtained": 1,
+        "master_key_reconstructable": false,
+        "conclusion": "Single cloud compromise exposes 22.2% of encrypted pieces but CANNOT reconstruct original data"
+      },
+      {
+        "test_name": "cia_verification",
+        "timestamp": "2025-12-21T15:06:33.710759",
+        "confidentiality": "PASS - Data encrypted with AES-256 equivalent",
+        "integrity": "PASS",
+        "availability": "PASS - 2-of-3 threshold allows recovery",
+        "original_hash": "fe16350f074093d72fed3e11152a997a...",
+        "recovered_hash": "fe16350f074093d72fed3e11152a997a...",
+        "match": true
+      },
+      {
+        "test_name": "key_uniqueness",
+        "timestamp": "2025-12-21T15:06:33.710958",
+        "total_keys": 9,
+        "unique_keys": 9,
+        "all_unique": true,
+        "key_size_bits": 256
+      },
+      {
+        "test_name": "threshold_verification",
+        "timestamp": "2025-12-21T15:06:33.711148",
+        "threshold_k": 2,
+        "total_shares_n": 3,
+        "k_shares_reconstruct": true,
+        "k_minus_1_fails": true,
+        "information_theoretic_security": true
+      },
+      {
+        "test_name": "master_key_distribution",
+        "timestamp": "2025-12-21T15:06:33.711188",
+        "master_key_size_bits": 256,
+        "shares_generated": 3,
+        "shares_per_cloud": 1,
+        "distribution": {
+          "Cloud 0 (AWS)": "Share #1",
+          "Cloud 1 (GCP)": "Share #2",
+          "Cloud 2 (Azure)": "Share #3"
+        },
+        "reconstruction_requirement": "Any 2 shares"
+      }
+    ],
+    "availability": [
+      {
+        "test_name": "single_failure",
+        "timestamp": "2025-12-21T15:06:33.639183",
+        "threshold": 2,
+        "total_clouds": 3,
+        "clouds_down": 1,
+        "clouds_available": 2,
+        "can_recover": true,
+        "recovery_method": "Retrieve pieces from 2 remaining clouds, reconstruct master key"
+      },
+      {
+        "test_name": "two_failure",
+        "timestamp": "2025-12-21T15:06:33.639220",
+        "threshold": 2,
+        "total_clouds": 3,
+        "clouds_down": 2,
+        "clouds_available": 1,
+        "can_recover": false,
+        "data_protected": true,
+        "security_note": "Data remains protected - cannot be reconstructed by attacker"
+      },
+      {
+        "test_name": "corruption_detection",
+        "timestamp": "2025-12-21T15:06:33.639502",
+        "original_size": 1024,
+        "corruption_injected": true,
+        "corruption_detected": true,
+        "integrity_check": "SHA-256 hash comparison"
+      },
+      {
+        "test_name": "sync_variance",
+        "timestamp": "2025-12-21T15:06:33.639635",
+        "cloud_timings": {
+          "AWS (9000)": 0.027,
+          "GCP (9010)": 0.089,
+          "Azure (9020)": 0.143
+        },
+        "min_time_sec": 0.027,
+        "max_time_sec": 0.143,
+        "avg_time_sec": 0.0863,
+        "std_dev_sec": 0.0474,
+        "fastest_cloud": "AWS (9000)",
+        "slowest_cloud": "Azure (9020)",
+        "timing_spread_percent": 134.36
+      }
+    ]
+  }
+}

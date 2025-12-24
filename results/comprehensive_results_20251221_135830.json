@@ -1,0 +1,331 @@
+{
+  "test_run": {
+    "timestamp": "2025-12-21T13:58:30.010501",
+    "mode": "quick",
+    "total_time_sec": 6.24279522895813,
+    "total_tests": 14,
+    "passed_tests": 13
+  },
+  "results": {
+    "performance_benchmarks": [
+      {
+        "size_kb": 100,
+        "size_mb": 0.09765625,
+        "upload_time_sec": 0.10272648395039141,
+        "download_time_sec": 0.10297317989170551,
+        "upload_throughput_kbps": 973.4588019998029,
+        "download_throughput_kbps": 971.1266574963273,
+        "cpu_percent_upload": 0.0,
+        "cpu_percent_download": 0.0,
+        "memory_mb_peak_upload": 29.375,
+        "memory_mb_peak_download": 30.125,
+        "integrity_verified": true,
+        "success": true
+      },
+      {
+        "size_kb": 1024,
+        "size_mb": 1.0,
+        "upload_time_sec": 0.4433029789943248,
+        "download_time_sec": 0.3480317189823836,
+        "upload_throughput_kbps": 2309.932593557214,
+        "download_throughput_kbps": 2942.260558876911,
+        "cpu_percent_upload": 0.0,
+        "cpu_percent_download": 0.0,
+        "memory_mb_peak_upload": 35.91015625,
+        "memory_mb_peak_download": 35.51171875,
+        "integrity_verified": true,
+        "success": true
+      },
+      {
+        "size_kb": 10240,
+        "size_mb": 10.0,
+        "upload_time_sec": 2.706431700848043,
+        "download_time_sec": 1.876192538999021,
+        "upload_throughput_kbps": 3783.579684198704,
+        "download_throughput_kbps": 5457.862019568208,
+        "cpu_percent_upload": 0.0,
+        "cpu_percent_download": 0.0,
+        "memory_mb_peak_upload": 97.63671875,
+        "memory_mb_peak_download": 101.67578125,
+        "integrity_verified": true,
+        "success": true
+      }
+    ],
+    "scalability_projection": {
+      "benchmark_points": 3,
+      "regression_slope": 0.00025223,
+      "regression_intercept": 0.1287,
+      "projections": {
+        "1GB": {
+          "size_kb": 1048576,
+          "projected_time_sec": 264.61,
+          "projected_time_hours": 0.07,
+          "projected_throughput_kbps": 3962.65
+        },
+        "10GB": {
+          "size_kb": 10485760,
+          "projected_time_sec": 2644.99,
+          "projected_time_hours": 0.73,
+          "projected_throughput_kbps": 3964.39
+        },
+        "100GB": {
+          "size_kb": 104857600,
+          "projected_time_sec": 26448.72,
+          "projected_time_hours": 7.35,
+          "projected_throughput_kbps": 3964.56
+        }
+      },
+      "model_quality": "LINEAR"
+    },
+    "security_validation": [
+      {
+        "test_name": "entropy_analysis",
+        "result": 7.9826,
+        "passed": true,
+        "original_entropy": 7.9825,
+        "encrypted_entropy": 7.9826,
+        "entropy_increase": 0.0001,
+        "encryption_quality": "EXCELLENT",
+        "max_possible_entropy": 8.0,
+        "randomness_percentage": 99.78
+      },
+      {
+        "test_name": "key_uniqueness",
+        "passed": true,
+        "total_keys": 9,
+        "unique_keys": 9,
+        "all_unique": true,
+        "key_size_bits": 256
+      },
+      {
+        "test_name": "key_independence",
+        "passed": false,
+        "key_pairs_analyzed": 36,
+        "average_absolute_correlation": 0.128518,
+        "max_correlation": 0.424298,
+        "keys_independent": false,
+        "correlations": [
+          {
+            "key_pair": "(0, 1)",
+            "correlation": 0.034458
+          },
+          {
+            "key_pair": "(0, 2)",
+            "correlation": -0.022781
+          },
+          {
+            "key_pair": "(0, 3)",
+            "correlation": 0.424298
+          },
+          {
+            "key_pair": "(0, 4)",
+            "correlation": 0.027825
+          },
+          {
+            "key_pair": "(0, 5)",
+            "correlation": -0.075514
+          },
+          {
+            "key_pair": "(0, 6)",
+            "correlation": 0.110541
+          },
+          {
+            "key_pair": "(0, 7)",
+            "correlation": -0.037203
+          },
+          {
+            "key_pair": "(0, 8)",
+            "correlation": 0.296114
+          },
+          {
+            "key_pair": "(1, 2)",
+            "correlation": 0.085209
+          },
+          {
+            "key_pair": "(1, 3)",
+            "correlation": -0.106149
+          }
+        ]
+      },
+      {
+        "test_name": "threshold_security",
+        "passed": true,
+        "threshold_k": 2,
+        "total_clouds_n": 3,
+        "scheme_notation": "(2, 3)",
+        "valid_reconstruction_combinations": 3,
+        "insufficient_subsets": 4,
+        "clouds_can_fail": 1,
+        "minimum_for_reconstruction": 2,
+        "information_theoretic_security": true,
+        "security_description": "Any 1 or fewer clouds reveal ZERO information about the secret"
+      },
+      {
+        "test_name": "collusion_resistance",
+        "passed": true,
+        "cloud_analysis": [
+          {
+            "cloud_id": 0,
+            "pieces_stored": [
+              0,
+              1,
+              2
+            ],
+            "keys_stored": [
+              0,
+              2,
+              3
+            ],
+            "matching_keys": [
+              0,
+              2
+            ],
+            "mismatched_keys": [
+              3
+            ],
+            "pieces_decryptable_locally": 2,
+            "pieces_protected": 1,
+            "security_score": 33.3
+          },
+          {
+            "cloud_id": 1,
+            "pieces_stored": [
+              3,
+              4,
+              5
+            ],
+            "keys_stored": [
+              0,
+              1,
+              4
+            ],
+            "matching_keys": [
+              4
+            ],
+            "mismatched_keys": [
+              0,
+              1
+            ],
+            "pieces_decryptable_locally": 1,
+            "pieces_protected": 2,
+            "security_score": 66.7
+          },
+          {
+            "cloud_id": 2,
+            "pieces_stored": [
+              8,
+              6,
+              7
+            ],
+            "keys_stored": [
+              5,
+              6,
+              7
+            ],
+            "matching_keys": [
+              6,
+              7
+            ],
+            "mismatched_keys": [
+              5
+            ],
+            "pieces_decryptable_locally": 2,
+            "pieces_protected": 1,
+            "security_score": 33.3
+          }
+        ],
+        "total_pieces": 9,
+        "total_locally_decryptable": 5,
+        "total_protected": 4,
+        "protection_percentage": 44.4,
+        "collusion_resistant": true
+      }
+    ],
+    "availability_tests": [
+      {
+        "test_name": "single_cloud_failure",
+        "clouds_down": 1,
+        "recovery_expected": true,
+        "threshold": 2,
+        "clouds_available": 2,
+        "can_recover": true,
+        "passed": true
+      },
+      {
+        "test_name": "two_cloud_failure",
+        "clouds_down": 2,
+        "recovery_expected": false,
+        "threshold": 2,
+        "clouds_available": 1,
+        "protected": true,
+        "passed": true
+      },
+      {
+        "test_name": "cloud_sync_variance",
+        "passed": true,
+        "cloud_timings": {
+          "AWS": 0.027,
+          "GCP": 0.089,
+          "Azure": 0.143
+        },
+        "min_time_sec": 0.027,
+        "max_time_sec": 0.143,
+        "avg_time_sec": 0.0863,
+        "std_dev_sec": 0.0474,
+        "fastest_cloud": "AWS",
+        "slowest_cloud": "Azure",
+        "timing_spread_percent": 134.36
+      }
+    ],
+    "comparative_analysis": [
+      {
+        "test_name": "storage_overhead",
+        "passed": true,
+        "original_size_bytes": 1048576,
+        "original_size_kb": 1024.0,
+        "total_stored_bytes": 1572864,
+        "total_stored_kb": 1536.0,
+        "num_pieces": 9,
+        "num_clouds": 3,
+        "our_overhead_percent": 50.0,
+        "traditional_sss_overhead_percent": 800.0,
+        "overhead_savings_percent": 750.0,
+        "storage_efficiency": 66.67,
+        "replication_factor": 1.5
+      },
+      {
+        "test_name": "operation_overhead",
+        "passed": true,
+        "split_time_sec": 0.001,
+        "split_percent": 0.04,
+        "encrypt_time_sec": 0.2706,
+        "encrypt_percent": 10.0,
+        "sss_time_sec": 0.002,
+        "sss_percent": 0.07,
+        "upload_time_sec": 2.3005,
+        "upload_percent": 85.0,
+        "total_time_sec": 2.7064,
+        "crypto_overhead_percent": 10.07,
+        "network_percent": 85.0
+      },
+      {
+        "test_name": "rto_analysis",
+        "passed": true,
+        "download_time_sec": 1.8762,
+        "decrypt_time_sec": 0.1876,
+        "reconstruct_time_sec": 0.001,
+        "sss_reconstruct_time_sec": 0.002,
+        "total_rto_sec": 2.0668,
+        "rto_minutes": 0.03,
+        "rto_rating": "EXCELLENT"
+      }
+    ]
+  },
+  "system_info": {
+    "platform": "Linux",
+    "psutil_available": false,
+    "cpu_count": 8,
+    "total_memory_gb": 15.596118927001953,
+    "available_memory_gb": 14.777336120605469
+  }
+}

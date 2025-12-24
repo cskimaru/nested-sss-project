@@ -1,0 +1,21 @@
+endpoints:
+  - name: "TrueNAS-S3-01-AWS"
+    endpoint_url: "http://133.16.241.50:9000"
+    access_key: "minioadmin-aws"
+    secret_key: "NestedSSS_AWS_2025!"
+    bucket: "truenas-s3-01"
+    region: "us-east-1"
+  
+  - name: "TrueNAS-S3-02-GCP"
+    endpoint_url: "http://133.16.241.50:9010"
+    access_key: "minioadmin-gcp"
+    secret_key: "NestedSSS_GCP_2025!"
+    bucket: "truenas-s3-02"
+    region: "us-east-1"
+  
+  - name: "TrueNAS-S3-03-Azure"
+    endpoint_url: "http://133.16.241.50:9020"
+    access_key: "minioadmin-azure"
+    secret_key: "NestedSSS_Azure_2025!"
+    bucket: "truenas-s3-03"
+    region: "us-east-1"

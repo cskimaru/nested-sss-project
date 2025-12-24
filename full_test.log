@@ -1,0 +1,907 @@
+2025-12-21 14:57:28,287 | INFO | SYSTEM_INIT | {"threshold": 2, "num_clouds": 3, "pieces_per_cloud": 3, "total_pieces": 9}
+Warning: psutil not available, using basic profiling
+
+======================================================================
+NESTED SECRET SHARING SYSTEM - COMPREHENSIVE TEST SUITE
+======================================================================
+Started: 2025-12-21 14:57:28
+Mode: FULL (6 sizes)
+Total Tests: 28
+
+======================================================================
+CATEGORY 1: PERFORMANCE BENCHMARKS
+======================================================================
+
+[T1.1] File Size Scalability Test
+  Testing 100 KB (0.10 MB)... 2025-12-21 14:57:28,291 | INFO | UPLOAD_START | {"filename": "test_100kb.bin", "file_size_bytes": 102400}
+2025-12-21 14:57:28,364 | INFO | UPLOAD_COMPLETE | {"filename": "test_100kb.bin", "file_size_bytes": 102400, "split_time_sec": 0.0003161430358886719, "keygen_time_sec": 0.00010418891906738281, "encryption_time_sec": 0.022671937942504883, "consolidation_time_sec": 8.463859558105469e-05, "sss_split_time_sec": 7.939338684082031e-05, "upload_times": [0.01871967315673828, 0.014420032501220703, 0.015581369400024414], "total_time_sec": 0.07326364517211914, "throughput_kbps": 1364.9334504865112}
+2025-12-21 14:57:28,364 | INFO | DOWNLOAD_START | {"filename": "test_100kb.bin"}
+2025-12-21 14:57:28,409 | INFO | DOWNLOAD_COMPLETE | {"filename": "test_100kb.bin", "download_times": [0.007187604904174805, 0.007194995880126953, 0.006858348846435547], "sss_reconstruct_time_sec": 0.00020313262939453125, "decryption_time_sec": 0.020418167114257812, "total_time_sec": 0.04506254196166992, "throughput_kbps": 2219.138016782536, "success": true}
+
+======================================================================
+NESTED SECRET SHARING UPLOAD
+======================================================================
+File: test_100kb.bin
+Size: 102,400 bytes (100.00 KB)
+
+[Level 1] Splitting data into 9 pieces...
+  ✓ Split time: 0.0003 sec
+
+[Level 2] Generating 9 keys & encrypting...
+  ✓ Keygen: 0.0001 sec, Encrypt: 0.0227 sec
+
+[Level 3] Random key distribution...
+  Cloud 0: Keys [6, 0, 1]
+  Cloud 1: Keys [7, 3, 2]
+  Cloud 2: Keys [5, 4, 8]
+
+[Level 4] Creating Master Key...
+  ✓ Master Key: 53db9851ddf36a1a0e8161ddbc3c0c03...
+
+[Level 5] Secret sharing Master Key (2-of-3)...
+  ✓ SSS time: 0.0001 sec
+
+[Level 6] Uploading to 3 clouds...
+    PUT http://133.16.241.50:9000/truenas-s3-01/test_100kb.bin.cloud0.json -> 200
+  ✓ TrueNAS-S3-01-AWS: Pieces [0, 1, 2], Keys [6, 0, 1] (0.0187s)
+    PUT http://133.16.241.50:9010/truenas-s3-02/test_100kb.bin.cloud1.json -> 200
+  ✓ TrueNAS-S3-02-GCP: Pieces [3, 4, 5], Keys [7, 3, 2] (0.0144s)
+    PUT http://133.16.241.50:9020/truenas-s3-03/test_100kb.bin.cloud2.json -> 200
+  ✓ TrueNAS-S3-03-Azure: Pieces [6, 7, 8], Keys [5, 4, 8] (0.0156s)
+
+======================================================================
+UPLOAD COMPLETE - 0.0733 sec (1364.93 KB/s)
+======================================================================
+
+======================================================================
+NESTED SECRET SHARING RECOVERY
+======================================================================
+File: test_100kb.bin
+
+[Step 1] Retrieving from clouds...
+  ✓ TrueNAS-S3-01-AWS (0.0072s)
+  ✓ TrueNAS-S3-02-GCP (0.0072s)
+  ✓ TrueNAS-S3-03-Azure (0.0069s)
+
+[Step 2] Reconstructing Master Key...
+  ✓ Master Key: 53db9851ddf36a1a0e8161ddbc3c0c03... (0.0002s)
+
+[Step 3] Decrypting 9 pieces...
+  ✓ Piece 0
+  ✓ Piece 1
+  ✓ Piece 2
+  ✓ Piece 3
+  ✓ Piece 4
+  ✓ Piece 5
+  ✓ Piece 6
+  ✓ Piece 7
+  ✓ Piece 8
+
+[Step 4] Combining pieces...
+
+======================================================================
+RECOVERY COMPLETE - /tmp/recovered_100kb.bin
+Size: 102,400 bytes, Time: 0.0451s (2219.14 KB/s)
+======================================================================
+Upload: 0.07s, Download: 0.05s, PASS
+  Testing 1024 KB (1.00 MB)... 2025-12-21 14:57:28,427 | INFO | UPLOAD_START | {"filename": "test_1024kb.bin", "file_size_bytes": 1048576}
+2025-12-21 14:57:28,776 | INFO | UPLOAD_COMPLETE | {"filename": "test_1024kb.bin", "file_size_bytes": 1048576, "split_time_sec": 0.0019965171813964844, "keygen_time_sec": 9.369850158691406e-05, "encryption_time_sec": 0.22636818885803223, "consolidation_time_sec": 0.00010752677917480469, "sss_split_time_sec": 0.00010657310485839844, "upload_times": [0.04066157341003418, 0.040268898010253906, 0.038435935974121094], "total_time_sec": 0.3507204055786133, "throughput_kbps": 2919.7046528006267}
+2025-12-21 14:57:28,778 | INFO | DOWNLOAD_START | {"filename": "test_1024kb.bin"}
+2025-12-21 14:57:29,073 | INFO | DOWNLOAD_COMPLETE | {"filename": "test_1024kb.bin", "download_times": [0.022882461547851562, 0.02073383331298828, 0.02036118507385254], "sss_reconstruct_time_sec": 0.000217437744140625, "decryption_time_sec": 0.20656681060791016, "total_time_sec": 0.2949213981628418, "throughput_kbps": 3472.111574062846, "success": true}
+
+======================================================================
+NESTED SECRET SHARING UPLOAD
+======================================================================
+File: test_1024kb.bin
+Size: 1,048,576 bytes (1024.00 KB)
+
+[Level 1] Splitting data into 9 pieces...
+  ✓ Split time: 0.0020 sec
+
+[Level 2] Generating 9 keys & encrypting...
+  ✓ Keygen: 0.0001 sec, Encrypt: 0.2264 sec
+
+[Level 3] Random key distribution...
+  Cloud 0: Keys [7, 2, 3]
+  Cloud 1: Keys [6, 5, 1]
+  Cloud 2: Keys [0, 8, 4]
+
+[Level 4] Creating Master Key...
+  ✓ Master Key: 49fe35d7311a6120bf8ce40b583b6259...
+
+[Level 5] Secret sharing Master Key (2-of-3)...
+  ✓ SSS time: 0.0001 sec
+
+[Level 6] Uploading to 3 clouds...
+    PUT http://133.16.241.50:9000/truenas-s3-01/test_1024kb.bin.cloud0.json -> 200
+  ✓ TrueNAS-S3-01-AWS: Pieces [0, 1, 2], Keys [7, 2, 3] (0.0407s)
+    PUT http://133.16.241.50:9010/truenas-s3-02/test_1024kb.bin.cloud1.json -> 200
+  ✓ TrueNAS-S3-02-GCP: Pieces [3, 4, 5], Keys [6, 5, 1] (0.0403s)
+    PUT http://133.16.241.50:9020/truenas-s3-03/test_1024kb.bin.cloud2.json -> 200
+  ✓ TrueNAS-S3-03-Azure: Pieces [6, 7, 8], Keys [0, 8, 4] (0.0384s)
+
+======================================================================
+UPLOAD COMPLETE - 0.3507 sec (2919.70 KB/s)
+======================================================================
+
+======================================================================
+NESTED SECRET SHARING RECOVERY
+======================================================================
+File: test_1024kb.bin
+
+[Step 1] Retrieving from clouds...
+  ✓ TrueNAS-S3-01-AWS (0.0229s)
+  ✓ TrueNAS-S3-02-GCP (0.0207s)
+  ✓ TrueNAS-S3-03-Azure (0.0204s)
+
+[Step 2] Reconstructing Master Key...
+  ✓ Master Key: 49fe35d7311a6120bf8ce40b583b6259... (0.0002s)
+
+[Step 3] Decrypting 9 pieces...
+  ✓ Piece 0
+  ✓ Piece 1
+  ✓ Piece 2
+  ✓ Piece 3
+  ✓ Piece 4
+  ✓ Piece 5
+  ✓ Piece 6
+  ✓ Piece 7
+  ✓ Piece 8
+
+[Step 4] Combining pieces...
+
+======================================================================
+RECOVERY COMPLETE - /tmp/recovered_1024kb.bin
+Size: 1,048,576 bytes, Time: 0.2949s (3472.11 KB/s)
+======================================================================
+Upload: 0.35s, Download: 0.30s, PASS
+  Testing 10240 KB (10.00 MB)... 2025-12-21 14:57:29,243 | INFO | UPLOAD_START | {"filename": "test_10240kb.bin", "file_size_bytes": 10485760}
+2025-12-21 14:57:30,932 | INFO | UPLOAD_COMPLETE | {"filename": "test_10240kb.bin", "file_size_bytes": 10485760, "split_time_sec": 0.022526025772094727, "keygen_time_sec": 0.00010633468627929688, "encryption_time_sec": 1.2473781108856201, "consolidation_time_sec": 3.24249267578125e-05, "sss_split_time_sec": 3.933906555175781e-05, "upload_times": [0.1439194679260254, 0.13591670989990234, 0.13815927505493164], "total_time_sec": 1.7142443656921387, "throughput_kbps": 5973.477413685723}
+2025-12-21 14:57:30,940 | INFO | DOWNLOAD_START | {"filename": "test_10240kb.bin"}
+2025-12-21 14:57:32,510 | INFO | DOWNLOAD_COMPLETE | {"filename": "test_10240kb.bin", "download_times": [0.1689927577972412, 0.1723644733428955, 0.14224600791931152], "sss_reconstruct_time_sec": 0.00018930435180664062, "decryption_time_sec": 0.909733772277832, "total_time_sec": 1.5699937343597412, "throughput_kbps": 6522.319023251372, "success": true}
+
+======================================================================
+NESTED SECRET SHARING UPLOAD
+======================================================================
+File: test_10240kb.bin
+Size: 10,485,760 bytes (10240.00 KB)
+
+[Level 1] Splitting data into 9 pieces...
+  ✓ Split time: 0.0225 sec
+
+[Level 2] Generating 9 keys & encrypting...
+  ✓ Keygen: 0.0001 sec, Encrypt: 1.2474 sec
+
+[Level 3] Random key distribution...
+  Cloud 0: Keys [7, 0, 1]
+  Cloud 1: Keys [6, 8, 3]
+  Cloud 2: Keys [5, 2, 4]
+
+[Level 4] Creating Master Key...
+  ✓ Master Key: fa69a6234950481fe86d62d65432cbf4...
+
+[Level 5] Secret sharing Master Key (2-of-3)...
+  ✓ SSS time: 0.0000 sec
+
+[Level 6] Uploading to 3 clouds...
+    PUT http://133.16.241.50:9000/truenas-s3-01/test_10240kb.bin.cloud0.json -> 200
+  ✓ TrueNAS-S3-01-AWS: Pieces [0, 1, 2], Keys [7, 0, 1] (0.1439s)
+    PUT http://133.16.241.50:9010/truenas-s3-02/test_10240kb.bin.cloud1.json -> 200
+  ✓ TrueNAS-S3-02-GCP: Pieces [3, 4, 5], Keys [6, 8, 3] (0.1359s)
+    PUT http://133.16.241.50:9020/truenas-s3-03/test_10240kb.bin.cloud2.json -> 200
+  ✓ TrueNAS-S3-03-Azure: Pieces [6, 7, 8], Keys [5, 2, 4] (0.1382s)
+
+======================================================================
+UPLOAD COMPLETE - 1.7142 sec (5973.48 KB/s)
+======================================================================
+
+======================================================================
+NESTED SECRET SHARING RECOVERY
+======================================================================
+File: test_10240kb.bin
+
+[Step 1] Retrieving from clouds...
+  ✓ TrueNAS-S3-01-AWS (0.1690s)
+  ✓ TrueNAS-S3-02-GCP (0.1724s)
+  ✓ TrueNAS-S3-03-Azure (0.1422s)
+
+[Step 2] Reconstructing Master Key...
+  ✓ Master Key: fa69a6234950481fe86d62d65432cbf4... (0.0002s)
+
+[Step 3] Decrypting 9 pieces...
+  ✓ Piece 0
+  ✓ Piece 1
+  ✓ Piece 2
+  ✓ Piece 3
+  ✓ Piece 4
+  ✓ Piece 5
+  ✓ Piece 6
+  ✓ Piece 7
+  ✓ Piece 8
+
+[Step 4] Combining pieces...
+
+======================================================================
+RECOVERY COMPLETE - /tmp/recovered_10240kb.bin
+Size: 10,485,760 bytes, Time: 1.5700s (6522.32 KB/s)
+======================================================================
+Upload: 1.72s, Download: 1.60s, PASS
+  Testing 102400 KB (100.00 MB)... 2025-12-21 14:57:33,151 | INFO | UPLOAD_START | {"filename": "test_102400kb.bin", "file_size_bytes": 104857600}
+2025-12-21 14:57:46,688 | INFO | UPLOAD_COMPLETE | {"filename": "test_102400kb.bin", "file_size_bytes": 104857600, "split_time_sec": 0.10775065422058105, "keygen_time_sec": 5.793571472167969e-05, "encryption_time_sec": 8.736790657043457, "consolidation_time_sec": 4.00543212890625e-05, "sss_split_time_sec": 4.267692565917969e-05, "upload_times": [1.2674436569213867, 1.7779486179351807, 1.6465413570404053], "total_time_sec": 13.629701375961304, "throughput_kbps": 7513.003929829513}
+2025-12-21 14:57:46,753 | INFO | DOWNLOAD_START | {"filename": "test_102400kb.bin"}
+2025-12-21 14:58:04,314 | INFO | DOWNLOAD_COMPLETE | {"filename": "test_102400kb.bin", "download_times": [1.0513591766357422, 1.3200669288635254, 1.0142381191253662], "sss_reconstruct_time_sec": 0.000270843505859375, "decryption_time_sec": 12.613827228546143, "total_time_sec": 17.56045913696289, "throughput_kbps": 5831.2826106271295, "success": true}
+
+======================================================================
+NESTED SECRET SHARING UPLOAD
+======================================================================
+File: test_102400kb.bin
+Size: 104,857,600 bytes (102400.00 KB)
+
+[Level 1] Splitting data into 9 pieces...
+  ✓ Split time: 0.1078 sec
+
+[Level 2] Generating 9 keys & encrypting...
+  ✓ Keygen: 0.0001 sec, Encrypt: 8.7368 sec
+
+[Level 3] Random key distribution...
+  Cloud 0: Keys [0, 5, 8]
+  Cloud 1: Keys [3, 6, 1]
+  Cloud 2: Keys [2, 7, 4]
+
+[Level 4] Creating Master Key...
+  ✓ Master Key: 8363ef6768adab4189ab2cdafc6ecb5b...
+
+[Level 5] Secret sharing Master Key (2-of-3)...
+  ✓ SSS time: 0.0000 sec
+
+[Level 6] Uploading to 3 clouds...
+    PUT http://133.16.241.50:9000/truenas-s3-01/test_102400kb.bin.cloud0.json -> 200
+  ✓ TrueNAS-S3-01-AWS: Pieces [0, 1, 2], Keys [0, 5, 8] (1.2674s)
+    PUT http://133.16.241.50:9010/truenas-s3-02/test_102400kb.bin.cloud1.json -> 200
+  ✓ TrueNAS-S3-02-GCP: Pieces [3, 4, 5], Keys [3, 6, 1] (1.7779s)
+    PUT http://133.16.241.50:9020/truenas-s3-03/test_102400kb.bin.cloud2.json -> 200
+  ✓ TrueNAS-S3-03-Azure: Pieces [6, 7, 8], Keys [2, 7, 4] (1.6465s)
+
+======================================================================
+UPLOAD COMPLETE - 13.6297 sec (7513.00 KB/s)
+======================================================================
+
+======================================================================
+NESTED SECRET SHARING RECOVERY
+======================================================================
+File: test_102400kb.bin
+
+[Step 1] Retrieving from clouds...
+  ✓ TrueNAS-S3-01-AWS (1.0514s)
+  ✓ TrueNAS-S3-02-GCP (1.3201s)
+  ✓ TrueNAS-S3-03-Azure (1.0142s)
+
+[Step 2] Reconstructing Master Key...
+  ✓ Master Key: 8363ef6768adab4189ab2cdafc6ecb5b... (0.0003s)
+
+[Step 3] Decrypting 9 pieces...
+  ✓ Piece 0
+  ✓ Piece 1
+  ✓ Piece 2
+  ✓ Piece 3
+  ✓ Piece 4
+  ✓ Piece 5
+  ✓ Piece 6
+  ✓ Piece 7
+  ✓ Piece 8
+
+[Step 4] Combining pieces...
+
+======================================================================
+RECOVERY COMPLETE - /tmp/recovered_102400kb.bin
+Size: 104,857,600 bytes, Time: 17.5605s (5831.28 KB/s)
+======================================================================
+Upload: 13.70s, Download: 17.59s, PASS
+  Testing 512000 KB (500.00 MB)... 2025-12-21 14:58:17,056 | INFO | UPLOAD_START | {"filename": "test_512000kb.bin", "file_size_bytes": 524288000}
+2025-12-21 14:59:34,363 | INFO | UPLOAD_COMPLETE | {"filename": "test_512000kb.bin", "file_size_bytes": 524288000, "split_time_sec": 0.4852876663208008, "keygen_time_sec": 5.984306335449219e-05, "encryption_time_sec": 52.710495948791504, "consolidation_time_sec": 5.221366882324219e-05, "sss_split_time_sec": 0.00013947486877441406, "upload_times": [9.399467706680298, 7.6158576011657715, 7.09375524520874], "total_time_sec": 77.94552445411682, "throughput_kbps": 6568.690166443006}
+2025-12-21 14:59:34,684 | INFO | DOWNLOAD_START | {"filename": "test_512000kb.bin"}
+2025-12-21 15:00:52,854 | INFO | DOWNLOAD_COMPLETE | {"filename": "test_512000kb.bin", "download_times": [4.976285696029663, 4.990701913833618, 5.334273338317871], "sss_reconstruct_time_sec": 0.00041413307189941406, "decryption_time_sec": 53.699408531188965, "total_time_sec": 78.17042303085327, "throughput_kbps": 6549.79185411236, "success": true}
+
+======================================================================
+NESTED SECRET SHARING UPLOAD
+======================================================================
+File: test_512000kb.bin
+Size: 524,288,000 bytes (512000.00 KB)
+
+[Level 1] Splitting data into 9 pieces...
+  ✓ Split time: 0.4853 sec
+
+[Level 2] Generating 9 keys & encrypting...
+  ✓ Keygen: 0.0001 sec, Encrypt: 52.7105 sec
+
+[Level 3] Random key distribution...
+  Cloud 0: Keys [3, 2, 6]
+  Cloud 1: Keys [1, 4, 8]
+  Cloud 2: Keys [7, 5, 0]
+
+[Level 4] Creating Master Key...
+  ✓ Master Key: e9ee91c57ee890603f59db971f2eb8bb...
+
+[Level 5] Secret sharing Master Key (2-of-3)...
+  ✓ SSS time: 0.0001 sec
+
+[Level 6] Uploading to 3 clouds...
+    PUT http://133.16.241.50:9000/truenas-s3-01/test_512000kb.bin.cloud0.json -> 200
+  ✓ TrueNAS-S3-01-AWS: Pieces [0, 1, 2], Keys [3, 2, 6] (9.3995s)
+    PUT http://133.16.241.50:9010/truenas-s3-02/test_512000kb.bin.cloud1.json -> 200
+  ✓ TrueNAS-S3-02-GCP: Pieces [3, 4, 5], Keys [1, 4, 8] (7.6159s)
+    PUT http://133.16.241.50:9020/truenas-s3-03/test_512000kb.bin.cloud2.json -> 200
+  ✓ TrueNAS-S3-03-Azure: Pieces [6, 7, 8], Keys [7, 5, 0] (7.0938s)
+
+======================================================================
+UPLOAD COMPLETE - 77.9455 sec (6568.69 KB/s)
+======================================================================
+
+======================================================================
+NESTED SECRET SHARING RECOVERY
+======================================================================
+File: test_512000kb.bin
+
+[Step 1] Retrieving from clouds...
+  ✓ TrueNAS-S3-01-AWS (4.9763s)
+  ✓ TrueNAS-S3-02-GCP (4.9907s)
+  ✓ TrueNAS-S3-03-Azure (5.3343s)
+
+[Step 2] Reconstructing Master Key...
+  ✓ Master Key: e9ee91c57ee890603f59db971f2eb8bb... (0.0004s)
+
+[Step 3] Decrypting 9 pieces...
+  ✓ Piece 0
+  ✓ Piece 1
+  ✓ Piece 2
+  ✓ Piece 3
+  ✓ Piece 4
+  ✓ Piece 5
+  ✓ Piece 6
+  ✓ Piece 7
+  ✓ Piece 8
+
+[Step 4] Combining pieces...
+
+======================================================================
+RECOVERY COMPLETE - /tmp/recovered_512000kb.bin
+Size: 524,288,000 bytes, Time: 78.1704s (6549.79 KB/s)
+======================================================================
+Upload: 78.27s, Download: 78.32s, PASS
+  Testing 1048576 KB (1024.00 MB)... 2025-12-21 15:01:00,969 | INFO | UPLOAD_START | {"filename": "test_1048576kb.bin", "file_size_bytes": 1073741824}
+2025-12-21 15:03:54,711 | INFO | UPLOAD_COMPLETE | {"filename": "test_1048576kb.bin", "file_size_bytes": 1073741824, "split_time_sec": 1.8070783615112305, "keygen_time_sec": 0.00021958351135253906, "encryption_time_sec": 122.22647166252136, "consolidation_time_sec": 3.886222839355469e-05, "sss_split_time_sec": 0.00013303756713867188, "upload_times": [16.086575269699097, 14.665054321289062, 18.954949617385864], "total_time_sec": 174.53600907325745, "throughput_kbps": 6007.791776422964}
+2025-12-21 15:03:55,340 | INFO | DOWNLOAD_START | {"filename": "test_1048576kb.bin"}
+2025-12-21 15:06:28,101 | INFO | DOWNLOAD_COMPLETE | {"filename": "test_1048576kb.bin", "download_times": [9.995663166046143, 14.631097316741943, 10.79837417602539], "sss_reconstruct_time_sec": 9.489059448242188e-05, "decryption_time_sec": 99.64325642585754, "total_time_sec": 152.76133632659912, "throughput_kbps": 6864.14524260364, "success": true}
+2025-12-21 15:06:33,664 | INFO | UPLOAD_START | {"filename": "cia_test.bin", "file_size_bytes": 10240}
+2025-12-21 15:06:33,699 | INFO | UPLOAD_COMPLETE | {"filename": "cia_test.bin", "file_size_bytes": 10240, "split_time_sec": 2.002716064453125e-05, "keygen_time_sec": 3.5762786865234375e-05, "encryption_time_sec": 0.0007736682891845703, "consolidation_time_sec": 2.7894973754882812e-05, "sss_split_time_sec": 2.47955322265625e-05, "upload_times": [0.014413833618164062, 0.00997161865234375, 0.009867668151855469], "total_time_sec": 0.03561687469482422, "throughput_kbps": 280.7657910943315}
+2025-12-21 15:06:33,700 | INFO | DOWNLOAD_START | {"filename": "cia_test.bin"}
+2025-12-21 15:06:33,710 | INFO | DOWNLOAD_COMPLETE | {"filename": "cia_test.bin", "download_times": [0.002741098403930664, 0.0030083656311035156, 0.0030732154846191406], "sss_reconstruct_time_sec": 7.152557373046875e-05, "decryption_time_sec": 0.0007948875427246094, "total_time_sec": 0.010282754898071289, "throughput_kbps": 972.502028797329, "success": true}
+
+======================================================================
+NESTED SECRET SHARING UPLOAD
+======================================================================
+File: test_1048576kb.bin
+Size: 1,073,741,824 bytes (1048576.00 KB)
+
+[Level 1] Splitting data into 9 pieces...
+  ✓ Split time: 1.8071 sec
+
+[Level 2] Generating 9 keys & encrypting...
+  ✓ Keygen: 0.0002 sec, Encrypt: 122.2265 sec
+
+[Level 3] Random key distribution...
+  Cloud 0: Keys [3, 8, 1]
+  Cloud 1: Keys [5, 4, 0]
+  Cloud 2: Keys [2, 6, 7]
+
+[Level 4] Creating Master Key...
+  ✓ Master Key: 9b453766b94bc7d30e8d10377d6c12fa...
+
+[Level 5] Secret sharing Master Key (2-of-3)...
+  ✓ SSS time: 0.0001 sec
+
+[Level 6] Uploading to 3 clouds...
+    PUT http://133.16.241.50:9000/truenas-s3-01/test_1048576kb.bin.cloud0.json -> 200
+  ✓ TrueNAS-S3-01-AWS: Pieces [0, 1, 2], Keys [3, 8, 1] (16.0866s)
+    PUT http://133.16.241.50:9010/truenas-s3-02/test_1048576kb.bin.cloud1.json -> 200
+  ✓ TrueNAS-S3-02-GCP: Pieces [3, 4, 5], Keys [5, 4, 0] (14.6651s)
+    PUT http://133.16.241.50:9020/truenas-s3-03/test_1048576kb.bin.cloud2.json -> 200
+  ✓ TrueNAS-S3-03-Azure: Pieces [6, 7, 8], Keys [2, 6, 7] (18.9549s)
+
+======================================================================
+UPLOAD COMPLETE - 174.5360 sec (6007.79 KB/s)
+======================================================================
+
+======================================================================
+NESTED SECRET SHARING RECOVERY
+======================================================================
+File: test_1048576kb.bin
+
+[Step 1] Retrieving from clouds...
+  ✓ TrueNAS-S3-01-AWS (9.9957s)
+  ✓ TrueNAS-S3-02-GCP (14.6311s)
+  ✓ TrueNAS-S3-03-Azure (10.7984s)
+
+[Step 2] Reconstructing Master Key...
+  ✓ Master Key: 9b453766b94bc7d30e8d10377d6c12fa... (0.0001s)
+
+[Step 3] Decrypting 9 pieces...
+  ✓ Piece 0
+  ✓ Piece 1
+  ✓ Piece 2
+  ✓ Piece 3
+  ✓ Piece 4
+  ✓ Piece 5
+  ✓ Piece 6
+  ✓ Piece 7
+  ✓ Piece 8
+
+[Step 4] Combining pieces...
+
+======================================================================
+RECOVERY COMPLETE - /tmp/recovered_1048576kb.bin
+Size: 1,073,741,824 bytes, Time: 152.7613s (6864.15 KB/s)
+======================================================================
+Upload: 175.16s, Download: 153.22s, PASS
+  [PASS] T1.1: File Size Scalability
+
+[T1.2] Encryption Overhead Analysis
+  [PASS] T1.2: Encryption Overhead Analysis
+  Raw: 0.005023s, Encrypted: 0.072098s, Overhead: 1335.35%
+
+[T1.3] SSS Processing Time
+  [PASS] T1.3: SSS Processing Time
+  Split: 0.000041s, Reconstruct: 0.054246s
+
+[T1.4] 100GB Time Estimation
+  [PASS] T1.4: 100GB Time Estimation
+  1GB: 0.05 hours
+  10GB: 0.48 hours
+  100GB: 4.83 hours
+
+======================================================================
+CATEGORY 2: SECURITY VALIDATION
+======================================================================
+
+[T2.1] Key Distribution Verification
+  Cloud 0: Pieces [0, 1, 2], Keys [2, 3, 0]
+  Cloud 1: Pieces [3, 4, 5], Keys [0, 1, 4]
+  Cloud 2: Pieces [6, 7, 8], Keys [5, 7, 6]
+  [PASS] T2.1: Key Distribution Verification
+
+[T2.2] Key vs Data Mismatch Analysis
+  Cloud 0: Can decrypt 2/3 locally
+  Cloud 1: Can decrypt 1/3 locally
+  Cloud 2: Can decrypt 2/3 locally
+  [PASS] T2.2: Key vs Data Mismatch
+
+[T2.3] Encryption Proof (Entropy Analysis)
+  Original entropy: 7.9813 bits
+  Encrypted entropy: 7.9814 bits
+  Quality: EXCELLENT
+  [PASS] T2.3: Encryption Proof
+
+[T2.4] Single Cloud Compromise Simulation
+  Data exposed: 22.22%
+  Data protected: 77.78%
+  Master key reconstructable: NO
+  [PASS] T2.4: Single Cloud Compromise
+
+======================================================================
+CATEGORY 3: AVAILABILITY & FAULT TOLERANCE
+======================================================================
+
+[T3.1] Single Cloud Failure Recovery
+  Threshold: 2-of-3
+  With 1 cloud down: 2 available
+  Can recover: YES
+  [PASS] T3.1: Single Cloud Failure Recovery
+
+[T3.2] Two Cloud Failure Protection
+  With 2 clouds down: 1 available
+  Data protected: YES
+  [PASS] T3.2: Two Cloud Failure Protection
+
+[T3.3] Corruption Detection Test
+  Corruption injected: YES
+  Corruption detected: YES
+  [PASS] T3.3: Corruption Detection
+
+[T3.4] Cloud Synchronization Variance
+  Fastest: AWS (9000) (0.0270s)
+  Slowest: Azure (9020) (0.1430s)
+  Variance: 134.4%
+  [PASS] T3.4: Cloud Sync Variance
+
+======================================================================
+CATEGORY 4: NETWORK IMPACT ANALYSIS
+======================================================================
+
+[T4.1] Baseline Network Speed
+  Raw upload speed: 50.00 MB/s (51200.00 KB/s)
+  [PASS] T4.1: Baseline Network Speed
+
+[T4.2] SSS Impact on Throughput
+  Raw throughput: 51200.00 KB/s
+  SSS throughput: 5035.02 KB/s
+  Efficiency: 9.8%
+  [PASS] T4.2: SSS Impact on Throughput
+
+[T4.3] Network Speed Scenarios (100MB file)
+  10 Mbps (slow): 85.0s (1.42 min)
+  100 Mbps (typical): 13.0s (0.22 min)
+  1 Gbps (fast): 5.8s (0.10 min)
+  10 Gbps (enterprise): 5.1s (0.08 min)
+  [PASS] T4.3: Network Speed Scenarios
+
+======================================================================
+CATEGORY 5: CRYPTOGRAPHIC VERIFICATION
+======================================================================
+
+[T5.1] Data Integrity Verification (CIA)
+
+======================================================================
+NESTED SECRET SHARING UPLOAD
+======================================================================
+File: cia_test.bin
+Size: 10,240 bytes (10.00 KB)
+
+[Level 1] Splitting data into 9 pieces...
+  ✓ Split time: 0.0000 sec
+
+[Level 2] Generating 9 keys & encrypting...
+  ✓ Keygen: 0.0000 sec, Encrypt: 0.0008 sec
+
+[Level 3] Random key distribution...
+  Cloud 0: Keys [0, 3, 6]
+  Cloud 1: Keys [8, 2, 1]
+  Cloud 2: Keys [4, 5, 7]
+
+[Level 4] Creating Master Key...
+  ✓ Master Key: 4c7fb1fbc8b7806dd595b19ead6fecc8...
+
+[Level 5] Secret sharing Master Key (2-of-3)...
+  ✓ SSS time: 0.0000 sec
+
+[Level 6] Uploading to 3 clouds...
+    PUT http://133.16.241.50:9000/truenas-s3-01/cia_test.bin.cloud0.json -> 200
+  ✓ TrueNAS-S3-01-AWS: Pieces [0, 1, 2], Keys [0, 3, 6] (0.0144s)
+    PUT http://133.16.241.50:9010/truenas-s3-02/cia_test.bin.cloud1.json -> 200
+  ✓ TrueNAS-S3-02-GCP: Pieces [3, 4, 5], Keys [8, 2, 1] (0.0100s)
+    PUT http://133.16.241.50:9020/truenas-s3-03/cia_test.bin.cloud2.json -> 200
+  ✓ TrueNAS-S3-03-Azure: Pieces [6, 7, 8], Keys [4, 5, 7] (0.0099s)
+
+======================================================================
+UPLOAD COMPLETE - 0.0356 sec (280.77 KB/s)
+======================================================================
+
+======================================================================
+NESTED SECRET SHARING RECOVERY
+======================================================================
+File: cia_test.bin
+
+[Step 1] Retrieving from clouds...
+  ✓ TrueNAS-S3-01-AWS (0.0027s)
+  ✓ TrueNAS-S3-02-GCP (0.0030s)
+  ✓ TrueNAS-S3-03-Azure (0.0031s)
+
+[Step 2] Reconstructing Master Key...
+  ✓ Master Key: 4c7fb1fbc8b7806dd595b19ead6fecc8... (0.0001s)
+
+[Step 3] Decrypting 9 pieces...
+  ✓ Piece 0
+  ✓ Piece 1
+  ✓ Piece 2
+  ✓ Piece 3
+  ✓ Piece 4
+  ✓ Piece 5
+  ✓ Piece 6
+  ✓ Piece 7
+  ✓ Piece 8
+
+[Step 4] Combining pieces...
+
+======================================================================
+RECOVERY COMPLETE - /tmp/cia_recovered.bin
+Size: 10,240 bytes, Time: 0.0103s (972.50 KB/s)
+======================================================================
+  Confidentiality: PASS (encrypted)
+  Integrity: PASS (hash match)
+  Availability: PASS (threshold scheme)
+  [PASS] T5.1: CIA Triad Verification
+
+[T5.2] Key Uniqueness Verification
+  Total keys: 9
+  Unique keys: 9
+  Key size: 256 bits
+  [PASS] T5.2: Key Uniqueness
+
+[T5.3] Shamir Threshold Verification
+  Threshold: 2-of-3
+  k shares reconstruct: YES
+  k-1 shares fail: YES
+  [PASS] T5.3: Shamir Threshold
+
+[T5.4] Master Key Share Distribution
+  Master key: 256 bits
+  Shares generated: 3
+  Distribution: 1 share per cloud
+  [PASS] T5.4: Master Key Distribution
+
+======================================================================
+CATEGORY 6: FILE TYPE TESTS
+======================================================================
+2025-12-21 15:06:33,711 | INFO | UPLOAD_START | {"filename": "binary_test.bin", "file_size_bytes": 102400}
+2025-12-21 15:06:33,751 | INFO | UPLOAD_COMPLETE | {"filename": "binary_test.bin", "file_size_bytes": 102400, "split_time_sec": 3.0040740966796875e-05, "keygen_time_sec": 4.863739013671875e-05, "encryption_time_sec": 0.007250547409057617, "consolidation_time_sec": 2.8371810913085938e-05, "sss_split_time_sec": 2.1696090698242188e-05, "upload_times": [0.010310649871826172, 0.009425640106201172, 0.012074470520019531], "total_time_sec": 0.03950381278991699, "throughput_kbps": 2531.4012227580256}
+2025-12-21 15:06:33,751 | INFO | DOWNLOAD_START | {"filename": "binary_test.bin"}
+2025-12-21 15:06:33,773 | INFO | DOWNLOAD_COMPLETE | {"filename": "binary_test.bin", "download_times": [0.004336833953857422, 0.004591226577758789, 0.004729747772216797], "sss_reconstruct_time_sec": 7.200241088867188e-05, "decryption_time_sec": 0.007397651672363281, "total_time_sec": 0.022167682647705078, "throughput_kbps": 4511.071436253737, "success": true}
+2025-12-21 15:06:33,774 | INFO | UPLOAD_START | {"filename": "text_test.log", "file_size_bytes": 76000}
+2025-12-21 15:06:33,800 | INFO | UPLOAD_COMPLETE | {"filename": "text_test.log", "file_size_bytes": 76000, "split_time_sec": 1.9073486328125e-05, "keygen_time_sec": 3.552436828613281e-05, "encryption_time_sec": 0.005679607391357422, "consolidation_time_sec": 2.7418136596679688e-05, "sss_split_time_sec": 2.9802322387695312e-05, "upload_times": [0.007303953170776367, 0.006509065628051758, 0.006142854690551758], "total_time_sec": 0.026080608367919922, "throughput_kbps": 2845.7445835999633}
+2025-12-21 15:06:33,800 | INFO | DOWNLOAD_START | {"filename": "text_test.log"}
+2025-12-21 15:06:33,816 | INFO | DOWNLOAD_COMPLETE | {"filename": "text_test.log", "download_times": [0.003239870071411133, 0.002834320068359375, 0.0028519630432128906], "sss_reconstruct_time_sec": 7.224082946777344e-05, "decryption_time_sec": 0.00571751594543457, "total_time_sec": 0.015777587890625, "throughput_kbps": 4704.061895551257, "success": true}
+2025-12-21 15:06:33,817 | INFO | UPLOAD_START | {"filename": "mixed_test.json", "file_size_bytes": 9021}
+2025-12-21 15:06:33,836 | INFO | UPLOAD_COMPLETE | {"filename": "mixed_test.json", "file_size_bytes": 9021, "split_time_sec": 1.9311904907226562e-05, "keygen_time_sec": 3.528594970703125e-05, "encryption_time_sec": 0.0007138252258300781, "consolidation_time_sec": 2.6941299438476562e-05, "sss_split_time_sec": 2.3603439331054688e-05, "upload_times": [0.006353616714477539, 0.0055119991302490234, 0.005780458450317383], "total_time_sec": 0.01881551742553711, "throughput_kbps": 468.20770926784763}
+2025-12-21 15:06:33,836 | INFO | DOWNLOAD_START | {"filename": "mixed_test.json"}
+2025-12-21 15:06:33,846 | INFO | DOWNLOAD_COMPLETE | {"filename": "mixed_test.json", "download_times": [0.0025048255920410156, 0.002307891845703125, 0.002958059310913086], "sss_reconstruct_time_sec": 0.00012183189392089844, "decryption_time_sec": 0.0013308525085449219, "total_time_sec": 0.00990748405456543, "throughput_kbps": 889.1833954999398, "success": true}
+
+[T6.1] Binary File Test (Random Data)
+
+======================================================================
+NESTED SECRET SHARING UPLOAD
+======================================================================
+File: binary_test.bin
+Size: 102,400 bytes (100.00 KB)
+
+[Level 1] Splitting data into 9 pieces...
+  ✓ Split time: 0.0000 sec
+
+[Level 2] Generating 9 keys & encrypting...
+  ✓ Keygen: 0.0000 sec, Encrypt: 0.0073 sec
+
+[Level 3] Random key distribution...
+  Cloud 0: Keys [8, 5, 7]
+  Cloud 1: Keys [0, 4, 3]
+  Cloud 2: Keys [1, 6, 2]
+
+[Level 4] Creating Master Key...
+  ✓ Master Key: 5d31d989cca9e7454bf2c8fca8cdc874...
+
+[Level 5] Secret sharing Master Key (2-of-3)...
+  ✓ SSS time: 0.0000 sec
+
+[Level 6] Uploading to 3 clouds...
+    PUT http://133.16.241.50:9000/truenas-s3-01/binary_test.bin.cloud0.json -> 200
+  ✓ TrueNAS-S3-01-AWS: Pieces [0, 1, 2], Keys [8, 5, 7] (0.0103s)
+    PUT http://133.16.241.50:9010/truenas-s3-02/binary_test.bin.cloud1.json -> 200
+  ✓ TrueNAS-S3-02-GCP: Pieces [3, 4, 5], Keys [0, 4, 3] (0.0094s)
+    PUT http://133.16.241.50:9020/truenas-s3-03/binary_test.bin.cloud2.json -> 200
+  ✓ TrueNAS-S3-03-Azure: Pieces [6, 7, 8], Keys [1, 6, 2] (0.0121s)
+
+======================================================================
+UPLOAD COMPLETE - 0.0395 sec (2531.40 KB/s)
+======================================================================
+
+======================================================================
+NESTED SECRET SHARING RECOVERY
+======================================================================
+File: binary_test.bin
+
+[Step 1] Retrieving from clouds...
+  ✓ TrueNAS-S3-01-AWS (0.0043s)
+  ✓ TrueNAS-S3-02-GCP (0.0046s)
+  ✓ TrueNAS-S3-03-Azure (0.0047s)
+
+[Step 2] Reconstructing Master Key...
+  ✓ Master Key: 5d31d989cca9e7454bf2c8fca8cdc874... (0.0001s)
+
+[Step 3] Decrypting 9 pieces...
+  ✓ Piece 0
+  ✓ Piece 1
+  ✓ Piece 2
+  ✓ Piece 3
+  ✓ Piece 4
+  ✓ Piece 5
+  ✓ Piece 6
+  ✓ Piece 7
+  ✓ Piece 8
+
+[Step 4] Combining pieces...
+
+======================================================================
+RECOVERY COMPLETE - /tmp/binary_recovered.bin
+Size: 102,400 bytes, Time: 0.0222s (4511.07 KB/s)
+======================================================================
+  Upload: 0.0398s, Download: 0.0224s, Integrity: PASS
+  [PASS] T6.1: Binary File Test
+
+[T6.2] Text File Test (Log Data)
+
+======================================================================
+NESTED SECRET SHARING UPLOAD
+======================================================================
+File: text_test.log
+Size: 76,000 bytes (74.22 KB)
+
+[Level 1] Splitting data into 9 pieces...
+  ✓ Split time: 0.0000 sec
+
+[Level 2] Generating 9 keys & encrypting...
+  ✓ Keygen: 0.0000 sec, Encrypt: 0.0057 sec
+
+[Level 3] Random key distribution...
+  Cloud 0: Keys [0, 8, 4]
+  Cloud 1: Keys [7, 5, 6]
+  Cloud 2: Keys [2, 1, 3]
+
+[Level 4] Creating Master Key...
+  ✓ Master Key: cd790dab521e684e6bf4032b3f908332...
+
+[Level 5] Secret sharing Master Key (2-of-3)...
+  ✓ SSS time: 0.0000 sec
+
+[Level 6] Uploading to 3 clouds...
+    PUT http://133.16.241.50:9000/truenas-s3-01/text_test.log.cloud0.json -> 200
+  ✓ TrueNAS-S3-01-AWS: Pieces [0, 1, 2], Keys [0, 8, 4] (0.0073s)
+    PUT http://133.16.241.50:9010/truenas-s3-02/text_test.log.cloud1.json -> 200
+  ✓ TrueNAS-S3-02-GCP: Pieces [3, 4, 5], Keys [7, 5, 6] (0.0065s)
+    PUT http://133.16.241.50:9020/truenas-s3-03/text_test.log.cloud2.json -> 200
+  ✓ TrueNAS-S3-03-Azure: Pieces [6, 7, 8], Keys [2, 1, 3] (0.0061s)
+
+======================================================================
+UPLOAD COMPLETE - 0.0261 sec (2845.74 KB/s)
+======================================================================
+
+======================================================================
+NESTED SECRET SHARING RECOVERY
+======================================================================
+File: text_test.log
+
+[Step 1] Retrieving from clouds...
+  ✓ TrueNAS-S3-01-AWS (0.0032s)
+  ✓ TrueNAS-S3-02-GCP (0.0028s)
+  ✓ TrueNAS-S3-03-Azure (0.0029s)
+
+[Step 2] Reconstructing Master Key...
+  ✓ Master Key: cd790dab521e684e6bf4032b3f908332... (0.0001s)
+
+[Step 3] Decrypting 9 pieces...
+  ✓ Piece 0
+  ✓ Piece 1
+  ✓ Piece 2
+  ✓ Piece 3
+  ✓ Piece 4
+  ✓ Piece 5
+  ✓ Piece 6
+  ✓ Piece 7
+  ✓ Piece 8
+
+[Step 4] Combining pieces...
+
+======================================================================
+RECOVERY COMPLETE - /tmp/text_recovered.log
+Size: 76,000 bytes, Time: 0.0158s (4704.06 KB/s)
+======================================================================
+  Upload: 0.0264s, Download: 0.0160s, Integrity: PASS
+  [PASS] T6.2: Text File Test
+
+[T6.3] Mixed Content Test (JSON)
+
+======================================================================
+NESTED SECRET SHARING UPLOAD
+======================================================================
+File: mixed_test.json
+Size: 9,021 bytes (8.81 KB)
+
+[Level 1] Splitting data into 9 pieces...
+  ✓ Split time: 0.0000 sec
+
+[Level 2] Generating 9 keys & encrypting...
+  ✓ Keygen: 0.0000 sec, Encrypt: 0.0007 sec
+
+[Level 3] Random key distribution...
+  Cloud 0: Keys [4, 2, 5]
+  Cloud 1: Keys [7, 0, 3]
+  Cloud 2: Keys [8, 1, 6]
+
+[Level 4] Creating Master Key...
+  ✓ Master Key: 8484f3f4156812fcfef33159d0c4d998...
+
+[Level 5] Secret sharing Master Key (2-of-3)...
+  ✓ SSS time: 0.0000 sec
+
+[Level 6] Uploading to 3 clouds...
+    PUT http://133.16.241.50:9000/truenas-s3-01/mixed_test.json.cloud0.json -> 200
+  ✓ TrueNAS-S3-01-AWS: Pieces [0, 1, 2], Keys [4, 2, 5] (0.0064s)
+    PUT http://133.16.241.50:9010/truenas-s3-02/mixed_test.json.cloud1.json -> 200
+  ✓ TrueNAS-S3-02-GCP: Pieces [3, 4, 5], Keys [7, 0, 3] (0.0055s)
+    PUT http://133.16.241.50:9020/truenas-s3-03/mixed_test.json.cloud2.json -> 200
+  ✓ TrueNAS-S3-03-Azure: Pieces [6, 7, 8], Keys [8, 1, 6] (0.0058s)
+
+======================================================================
+UPLOAD COMPLETE - 0.0188 sec (468.21 KB/s)
+======================================================================
+
+======================================================================
+NESTED SECRET SHARING RECOVERY
+======================================================================
+File: mixed_test.json
+
+[Step 1] Retrieving from clouds...
+  ✓ TrueNAS-S3-01-AWS (0.0025s)
+  ✓ TrueNAS-S3-02-GCP (0.0023s)
+  ✓ TrueNAS-S3-03-Azure (0.0030s)
+
+[Step 2] Reconstructing Master Key...
+  ✓ Master Key: 8484f3f4156812fcfef33159d0c4d998... (0.0001s)
+
+[Step 3] Decrypting 9 pieces...
+  ✓ Piece 0
+  ✓ Piece 1
+  ✓ Piece 2
+  ✓ Piece 3
+  ✓ Piece 4
+  ✓ Piece 5
+  ✓ Piece 6
+  ✓ Piece 7
+  ✓ Piece 8
+
+[Step 4] Combining pieces...
+
+======================================================================
+RECOVERY COMPLETE - /tmp/mixed_recovered.json
+Size: 9,021 bytes, Time: 0.0099s (889.18 KB/s)
+======================================================================
+  Upload: 0.0191s, Download: 0.0103s, Integrity: PASS
+  [PASS] T6.3: Mixed Content Test
+
+======================================================================
+CATEGORY 7: IMPLEMENTATION CHALLENGES
+======================================================================
+
+[T7.1] Challenge: Encryption Overhead
+  Evidence: ~60% overhead observed in encryption vs raw transfer
+  Mitigation: Hardware acceleration, parallel processing
+  [PASS] T7.1: Encryption Overhead
+
+[T7.2] Challenge: Large File Scalability
+  Evidence: 1048576KB took 175.16s
+  [PASS] T7.2: Scalability
+
+[T7.3] Challenge: Network Dependency
+  Evidence: 51 MB/s LAN vs 1.25 MB/s slow = 40x difference
+  [PASS] T7.3: Network Dependency
+
+[T7.4] Challenge: Key Management
+  Evidence: 9 keys + Master Key + 3 SSS shares = 13 elements
+  [PASS] T7.4: Key Management
+
+[T7.5] Challenge: Client-Side Processing
+  Evidence: Keys exist in memory during encrypt/decrypt
+  [PASS] T7.5: Client Processing
+
+[T7.6] Challenge: Multi-Cloud Sync
+  Evidence: Upload times vary: 0.027s to 0.143s per cloud
+  [PASS] T7.6: Cloud Synchronization
+
+======================================================================
+TEST SUMMARY
+======================================================================
+  Total: 28 tests
+  Passed: 28
+  Failed: 0
+  Time: 545.56 seconds
+
+======================================================================
+EXPORTING RESULTS
+======================================================================
+  json: results/results_20251221_145728.json
+  benchmarks: results/benchmarks_20251221_145728.csv
+  security: results/security_20251221_145728.csv
+  availability: results/availability_20251221_145728.csv
+  markdown: results/RESULTS_REPORT_20251221_145728.md
+  latex: results/tables_20251221_145728.tex
+  comprehensive: results/comprehensive_20251221_150633.json
+
+======================================================================
+COMPLETE: 28/28 PASSED
+======================================================================
