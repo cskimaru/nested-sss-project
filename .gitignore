@@ -1,3 +1,26 @@
+# Python
 __pycache__/
-*.pyc
-test_files/random/*.bin
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+
+# Test files
+/tmp/
+*.bin
+*.data
+
+# Results (optional - you may want to commit these)
+# results/*.txt
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

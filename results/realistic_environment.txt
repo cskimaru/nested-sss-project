@@ -1,0 +1,18 @@
+REALISTIC MULTI-CLOUD ENVIRONMENT TEST RESULTS
+======================================================================
+
+Test Configuration:
+- File size: 500MB
+- Architecture: 9 pieces, 2-of-3 threshold
+- Iterations: 3 per scenario
+
+Scenario             Latency              Throughput           Impact
+----------------------------------------------------------------------
+Baseline             0ms                    94.2 MB/s            +0.0%
+Low Latency          5ms                    93.4 MB/s            +0.8%
+Medium Latency       25ms                   88.9 MB/s            +5.6%
+High Latency         75ms                   64.4 MB/s           +31.6%
+Very High Latency    150ms                  54.3 MB/s           +42.3%
+Mixed Latency        5/50/150ms             53.9 MB/s           +42.7%
+
+Baseline throughput: 94.2 MB/s

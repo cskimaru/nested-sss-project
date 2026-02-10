@@ -1,0 +1,24 @@
+COMPUTATIONAL OVERHEAD ANALYSIS
+======================================================================
+
+
+100MB File:
+  Encryption:  7.886s (70.7%)
+  SSS:         0.000s (0.0%)
+  Network:     1.344s (12.0%)
+  Total:       11.151s
+  Throughput:  9.0 MB/s
+
+500MB File:
+  Encryption:  38.794s (71.7%)
+  SSS:         0.000s (0.0%)
+  Network:     11.211s (20.7%)
+  Total:       54.082s
+  Throughput:  9.2 MB/s
+
+1000MB File:
+  Encryption:  78.760s (79.7%)
+  SSS:         0.000s (0.0%)
+  Network:     12.225s (12.4%)
+  Total:       98.880s
+  Throughput:  10.1 MB/s

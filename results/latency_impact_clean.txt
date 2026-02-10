@@ -1,0 +1,11 @@
+NETWORK LATENCY IMPACT ON NESTED SSS
+======================================================================
+
+Scenario                  Latency              Speed           Impact
+----------------------------------------------------------------------
+Baseline (No Added Latency) 0/0/0ms                91.0 MB/s     +0.0%
+Same Region               5/8/10ms               88.8 MB/s     +2.5%
+Same Country              10/30/45ms             42.6 MB/s    +53.2%
+Same Continent            20/60/100ms            25.8 MB/s    +71.6%
+Multi-Continent           30/120/220ms           87.2 MB/s     +4.2%
+High Latency              80/180/350ms           46.9 MB/s    +48.4%

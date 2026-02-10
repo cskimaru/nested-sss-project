@@ -1,0 +1,5 @@
+2026-01-08 09:43:43,253 | INFO | SYSTEM_INIT | {"threshold": 2, "num_clouds": 3, "pieces_per_cloud": 3, "total_pieces": 9}
+2026-01-08 09:43:44,348 | INFO | UPLOAD_START | {"filename": "test_102400kb.bin", "file_size_bytes": 104857600}
+2026-01-08 09:43:57,189 | INFO | UPLOAD_COMPLETE | {"filename": "test_102400kb.bin", "file_size_bytes": 104857600, "split_time_sec": 0.14237523078918457, "keygen_time_sec": 6.103515625e-05, "encryption_time_sec": 7.987648010253906, "consolidation_time_sec": 0.0001304149627685547, "sss_split_time_sec": 0.00014853477478027344, "upload_times": [1.4723577499389648, 1.4549720287322998, 1.7809724807739258], "total_time_sec": 12.948450803756714, "throughput_kbps": 7908.281967622786}
+2026-01-08 09:43:57,250 | INFO | DOWNLOAD_START | {"filename": "test_102400kb.bin"}
+2026-01-08 09:44:09,506 | INFO | DOWNLOAD_COMPLETE | {"filename": "test_102400kb.bin", "download_times": [1.0083000659942627, 0.7224199771881104, 1.6308400630950928], "sss_reconstruct_time_sec": 0.000148773193359375, "decryption_time_sec": 7.281245708465576, "total_time_sec": 12.255383253097534, "throughput_kbps": 8355.511850200075, "success": true}
