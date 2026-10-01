@@ -1,0 +1,18 @@
+======================================================================
+TEST 5: CONFIDENTIALITY - SUMMARY
+======================================================================
+
+Total Tests: 200
+Passed: 200/200 (100.0%)
+Average Recovery: 0.00% (Expected: 0%)
+
+
+SEQUENTIAL MODE:
+  Tests: 100
+  Passed: 100/100
+  Avg Upload Time: 0.00s
+
+PARALLEL MODE:
+  Tests: 100
+  Passed: 100/100
+  Avg Upload Time: 0.00s

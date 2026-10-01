@@ -1,0 +1,7 @@
+2: eno1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP mode DEFAULT group default qlen 1000
+    link/ether 10:e7:c6:2d:ed:06 brd ff:ff:ff:ff:ff:ff
+    RX:    bytes   packets errors dropped  missed   mcast           
+      1669457291   8805215      0     262       0      46 
+    TX:    bytes   packets errors dropped carrier collsns           
+    367777301370 243509177      0       0       0       0 
+    altname enp0s31f6

@@ -1,26 +1,21 @@
 # Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-env/
+.venv/
 venv/
+__pycache__/
+*.pyc
+*.pyo
 
-# Test files
-/tmp/
+# Logs
+logs/
+*.log
+
+# Large result files
+results/results_comprehensive/
+
+# Binary test files
+test_files/
 *.bin
-*.data
-
-# Results (optional - you may want to commit these)
-# results/*.txt
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
+*.pcap
 
 # OS
 .DS_Store
-Thumbs.db

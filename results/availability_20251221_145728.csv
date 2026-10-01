@@ -1,5 +1,0 @@
-avg_time_sec,can_recover,cloud_timings,clouds_available,clouds_down,corruption_detected,corruption_injected,data_protected,fastest_cloud,integrity_check,max_time_sec,min_time_sec,original_size,recovery_method,security_note,slowest_cloud,std_dev_sec,test_name,threshold,timestamp,timing_spread_percent,total_clouds
-,True,,2,1,,,,,,,,,"Retrieve pieces from 2 remaining clouds, reconstruct master key",,,,single_failure,2,2025-12-21T15:06:33.639183,,3
-,False,,1,2,,,True,,,,,,,Data remains protected - cannot be reconstructed by attacker,,,two_failure,2,2025-12-21T15:06:33.639220,,3
-,,,,,True,True,,,SHA-256 hash comparison,,,1024,,,,,corruption_detection,,2025-12-21T15:06:33.639502,,
-0.0863,,"{'AWS (9000)': 0.027, 'GCP (9010)': 0.089, 'Azure (9020)': 0.143}",,,,,,AWS (9000),,0.143,0.027,,,,Azure (9020),0.0474,sync_variance,,2025-12-21T15:06:33.639635,134.36,

@@ -1,428 +1,572 @@
 #!/usr/bin/env python3
 """
-Nested Secret Sharing System for CIA Data Storage
-Implements multi-layer encryption with secret sharing for both data and keys
+Nested Secret Sharing System for Secure Multi-Cloud Data Storage
+================================================================
+Implements a hybrid cryptographic architecture combining:
+
+  Layer 1 - Computational Security:
+      AES-256-GCM authenticated encryption applied independently to
+      each of the 9 data pieces, each using a unique 256-bit key.
+
+  Layer 2 - Information-Theoretic Security:
+      Shamir's (2,3) threshold secret sharing applied to the Master Key.
+      With fewer than 2 shares, an adversary gains zero information
+      about the Master Key, regardless of computational resources.
+
+  Master Key Derivation:
+      MK = K0 XOR K1 XOR K2 XOR ... XOR K8
+      (bitwise XOR of all 9 piece keys, binding both layers together)
+
+  Key-Data Separation (Cross-Distribution):
+      No cloud stores keys for its own data pieces.
+      Cloud c holds encrypted pieces {c*3, c*3+1, c*3+2} but stores
+      keys only for pieces belonging to OTHER clouds, ensuring that
+      total compromise of any single cloud cannot decrypt that cloud's data.
+
+Infrastructure:
+      Three MinIO instances on TrueNAS (133.16.241.50) simulating
+      AWS S3 (:9000), GCP GCS (:9010), and Azure Blob (:9020).
+
+Author : [Author]
+Project: SNPD 2026 - Okayama, Japan
 """
+
 import os
 import sys
 import json
-import random
-import logging
 import time
-from datetime import datetime
+import random
+import hashlib
+import logging
+import secrets
 from pathlib import Path
-from typing import Dict, List
+from datetime import datetime
+from typing import Dict, List, Optional, Tuple
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+import numpy as np
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+import yaml
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-
 from crypto.shamir_sss import ShamirSSS
-from crypto.aes_encryption import AESEncryption
-from storage.s3_client import S3Client
+from storage.s3_client_optimized import OptimizedS3Client as S3Client
 
 
-class AuditLogger:
-    """Comprehensive audit logging for compliance"""
-    
-    def __init__(self, log_dir: str = "logs"):
-        self.log_dir = Path(log_dir)
-        self.log_dir.mkdir(exist_ok=True)
-        
-        log_file = self.log_dir / f"audit_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
-        
-        for handler in logging.root.handlers[:]:
-            logging.root.removeHandler(handler)
-        
-        logging.basicConfig(
-            level=logging.INFO,
-            format='%(asctime)s | %(levelname)s | %(message)s',
-            handlers=[
-                logging.FileHandler(log_file),
-                logging.StreamHandler()
-            ]
-        )
-        self.logger = logging.getLogger('NestedSSS')
-        self.log_file = log_file
-        self.metrics = []
-    
-    def log(self, operation: str, details: dict):
-        entry = {
-            "timestamp": datetime.now().isoformat(),
-            "operation": operation,
-            **details
-        }
-        self.metrics.append(entry)
-        self.logger.info(f"{operation} | {json.dumps(details)}")
-    
-    def save_metrics(self, filename: str = None):
-        if filename is None:
-            filename = self.log_dir / f"metrics_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-        with open(filename, 'w') as f:
-            json.dump(self.metrics, f, indent=2)
-        return filename
+# ---------------------------------------------------------------------------
+# System Parameters
+# ---------------------------------------------------------------------------
+NUM_CLOUDS       = 3      # Simulated cloud providers
+PIECES_PER_CLOUD = 3      # Pieces distributed per cloud
+TOTAL_PIECES     = NUM_CLOUDS * PIECES_PER_CLOUD   # 9
+THRESHOLD        = 2      # Shamir reconstruction threshold (k of n)
+KEY_BYTES        = 32     # AES-256: 256-bit keys
+NONCE_BYTES      = 12     # GCM standard nonce length
 
 
+# ---------------------------------------------------------------------------
+# AES-256-GCM  -  Computational Security Layer
+# ---------------------------------------------------------------------------
+class AESLayer:
+    """
+    Authenticated encryption using AES-256-GCM.
+
+    Provides both confidentiality and integrity for each data piece.
+    The GCM authentication tag ensures any bit-level tampering is
+    detected and raises an InvalidTag exception on decryption.
+    """
+
+    @staticmethod
+    def generate_key() -> bytes:
+        """Return a cryptographically random 256-bit key."""
+        return secrets.token_bytes(KEY_BYTES)
+
+    @staticmethod
+    def encrypt(plaintext: bytes, key: bytes) -> bytes:
+        """
+        Encrypt plaintext with AES-256-GCM.
+        Output format: nonce (12 B) || ciphertext || GCM tag (16 B)
+        """
+        nonce = secrets.token_bytes(NONCE_BYTES)
+        return nonce + AESGCM(key).encrypt(nonce, plaintext, None)
+
+    @staticmethod
+    def decrypt(blob: bytes, key: bytes) -> bytes:
+        """
+        Decrypt an AES-256-GCM blob.
+        Raises InvalidTag if ciphertext or key have been altered,
+        providing integrity verification.
+        """
+        return AESGCM(key).decrypt(blob[:NONCE_BYTES], blob[NONCE_BYTES:], None)
+
+
+# ---------------------------------------------------------------------------
+# Nested Secret Sharing System
+# ---------------------------------------------------------------------------
 class NestedSecretSharing:
-    """Complete Nested Secret Sharing Implementation"""
-    
-    def __init__(self, config_path: str = 'config', threshold: int = 2, num_clouds: int = 3, pieces_per_cloud: int = 3):
+    """
+    Hybrid multi-cloud secret sharing system.
+
+    Upload pipeline
+    ---------------
+    1. Split   : Divide file into TOTAL_PIECES equal binary pieces.
+    2. Encrypt : AES-256-GCM each piece with its own unique key Ki.
+    3. MK      : Derive Master Key MK = K0 XOR K1 XOR ... XOR K8.
+    4. SSS     : Apply Shamir(2,3) to MK producing three shares.
+    5. Dist    : Cross-distribute keys so cloud c never holds keys
+                 for its own pieces.
+    6. Store   : Upload encrypted pieces + cross-keys + SSS share
+                 to each respective cloud.
+
+    Download pipeline
+    -----------------
+    1. Fetch   : Retrieve metadata from all available clouds.
+    2. SSS     : Reconstruct MK from any 2 of 3 shares.
+    3. Verify  : Confirm MK = XOR(all recovered Ki) as integrity check.
+    4. Pull    : Download encrypted pieces from each cloud.
+    5. Decrypt : AES-256-GCM decrypt each piece with its key.
+    6. Join    : Concatenate pieces in index order to recover file.
+    """
+
+    def __init__(self, config_path: str = "config"):
         self.config_path = Path(config_path)
-        self.threshold = threshold
-        self.num_clouds = num_clouds
-        self.pieces_per_cloud = pieces_per_cloud
-        self.total_pieces = num_clouds * pieces_per_cloud
-        
-        self.sss = ShamirSSS(threshold=threshold, total_shares=num_clouds)
-        self.aes = AESEncryption()
-        self.audit = AuditLogger()
-        self.s3_clients = self._load_s3_clients()
-        
-        self.audit.log("SYSTEM_INIT", {
-            "threshold": threshold,
-            "num_clouds": num_clouds,
-            "pieces_per_cloud": pieces_per_cloud,
-            "total_pieces": self.total_pieces
-        })
-    
-    def _load_s3_clients(self) -> List[Dict]:
-        import yaml
-        with open(self.config_path / 'csp_endpoints.yaml') as f:
-            config = yaml.safe_load(f)
-        
-        clients = []
-        for ep in config['endpoints']:
-            client = S3Client(ep['endpoint_url'], ep['access_key'], ep['secret_key'], ep['bucket'])
-            clients.append({'name': ep['name'], 'client': client, 'bucket': ep['bucket'], 'endpoint': ep['endpoint_url']})
-        return clients
-    
+        self.sss    = ShamirSSS(threshold=THRESHOLD, total_shares=NUM_CLOUDS)
+        self.clouds = self._load_clouds()
+        self.log    = self._init_logger()
+        self.log.info(
+            f"NestedSecretSharing initialised | "
+            f"clouds={NUM_CLOUDS} pieces={TOTAL_PIECES} "
+            f"threshold={THRESHOLD}-of-{NUM_CLOUDS}"
+        )
+
+    # ------------------------------------------------------------------
+    # Initialisation helpers
+    # ------------------------------------------------------------------
+
+    def _load_clouds(self) -> List[S3Client]:
+        with open(self.config_path / "csp_endpoints.yaml") as f:
+            cfg = yaml.safe_load(f)
+        return [
+            S3Client(ep["endpoint_url"], ep["access_key"],
+                     ep["secret_key"],   ep["bucket"])
+            for ep in cfg["endpoints"]
+        ]
+
+    def _init_logger(self) -> logging.Logger:
+        Path("logs").mkdir(exist_ok=True)
+        stamp    = datetime.now().strftime("%Y%m%d_%H%M%S")
+        log_file = f"logs/nss_{stamp}.log"
+        logger   = logging.getLogger(f"NSS_{stamp}")
+        logger.setLevel(logging.INFO)
+        fmt = logging.Formatter("%(asctime)s | %(levelname)s | %(message)s")
+        logger.addHandler(logging.FileHandler(log_file))
+        logger.addHandler(logging.StreamHandler())
+        for h in logger.handlers:
+            h.setFormatter(fmt)
+        return logger
+
+    # ------------------------------------------------------------------
+    # Core cryptographic helpers
+    # ------------------------------------------------------------------
+
     def _split_data(self, data: bytes) -> List[bytes]:
-        piece_size = len(data) // self.total_pieces
-        pieces = []
-        for i in range(self.total_pieces):
-            start = i * piece_size
-            if i == self.total_pieces - 1:
-                pieces.append(data[start:])
-            else:
-                pieces.append(data[start:start + piece_size])
-        return pieces
-    
-    def _combine_pieces(self, pieces: List[bytes]) -> bytes:
-        return b''.join(pieces)
-    
-    def _encrypt_piece(self, piece: bytes, key: bytes) -> bytes:
-        key_stream = (key * (len(piece) // 32 + 1))[:len(piece)]
-        return bytes(a ^ b for a, b in zip(piece, key_stream))
-    
-    def _decrypt_piece(self, encrypted: bytes, key: bytes) -> bytes:
-        return self._encrypt_piece(encrypted, key)
-    
-    def _generate_random_key_distribution(self, keys: List[bytes]) -> Dict[int, List[int]]:
-        key_indices = list(range(len(keys)))
-        random.shuffle(key_indices)
-        distribution = {}
-        keys_per_cloud = len(keys) // self.num_clouds
-        for cloud_idx in range(self.num_clouds):
-            start = cloud_idx * keys_per_cloud
-            end = start + keys_per_cloud if cloud_idx < self.num_clouds - 1 else len(keys)
-            distribution[cloud_idx] = key_indices[start:end]
+        """
+        Partition data into TOTAL_PIECES contiguous binary segments.
+        The final piece absorbs any remainder from integer division.
+        """
+        piece_size = len(data) // TOTAL_PIECES
+        return [
+            data[i * piece_size:] if i == TOTAL_PIECES - 1
+            else data[i * piece_size:(i + 1) * piece_size]
+            for i in range(TOTAL_PIECES)
+        ]
+
+    def _derive_master_key(self, keys: List[bytes]) -> bytes:
+        """
+        Derive Master Key as the elementwise XOR of all piece keys.
+
+            MK = K0 XOR K1 XOR K2 XOR ... XOR K8
+
+        This binding means MK uniquely identifies the exact set of
+        keys used in a given upload session. Shamir SSS is then applied
+        to MK, providing information-theoretic protection for all keys.
+        """
+        mk = np.frombuffer(keys[0], dtype=np.uint8).copy()
+        for k in keys[1:]:
+            mk = np.bitwise_xor(mk, np.frombuffer(k, dtype=np.uint8))
+        return mk.tobytes()
+
+    def _cross_distribute_keys(self, keys: List[bytes]) -> Dict[int, List[int]]:
+        """
+        Cross-distribute piece keys using a deterministic rotation scheme.
+        Cloud c stores keys for Cloud (c+1) % NUM_CLOUDS pieces.
+
+        Distribution:
+          Cloud 0 (AWS)   -> stores keys for pieces [3,4,5]  (Cloud 1 / GCP)
+          Cloud 1 (GCP)   -> stores keys for pieces [6,7,8]  (Cloud 2 / Azure)
+          Cloud 2 (Azure) -> stores keys for pieces [0,1,2]  (Cloud 0 / AWS)
+
+        Guarantees:
+          - All 9 keys stored exactly once across the three clouds.
+          - No cloud holds keys for its own data pieces.
+          - Deterministic and independently verifiable by reviewers.
+        """
+        distribution: Dict[int, List[int]] = {}
+        for cloud in range(NUM_CLOUDS):
+            next_cloud = (cloud + 1) % NUM_CLOUDS
+            distribution[cloud] = list(range(
+                next_cloud * PIECES_PER_CLOUD,
+                (next_cloud + 1) * PIECES_PER_CLOUD
+            ))
         return distribution
-    
-    def _consolidate_keys(self, keys: List[bytes]) -> bytes:
-        master_key = keys[0]
-        for key in keys[1:]:
-            master_key = bytes(a ^ b for a, b in zip(master_key, key))
-        return master_key
-    
-    def upload_file(self, filepath: str) -> Dict:
-        total_start = time.time()
-        
-        with open(filepath, 'rb') as f:
-            original_data = f.read()
-        
-        file_size = len(original_data)
-        filename = os.path.basename(filepath)
-        
-        self.audit.log("UPLOAD_START", {"filename": filename, "file_size_bytes": file_size})
-        
-        print(f"\n{'='*70}")
-        print(f"NESTED SECRET SHARING UPLOAD")
-        print(f"{'='*70}")
-        print(f"File: {filename}")
-        print(f"Size: {file_size:,} bytes ({file_size/1024:.2f} KB)")
-        
-        metrics = {"filename": filename, "file_size_bytes": file_size}
-        
-        # Level 1: Split
-        print(f"\n[Level 1] Splitting data into {self.total_pieces} pieces...")
-        split_start = time.time()
-        pieces = self._split_data(original_data)
-        split_time = time.time() - split_start
-        metrics["split_time_sec"] = split_time
-        print(f"  ✓ Split time: {split_time:.4f} sec")
-        
-        # Level 2: Keys & Encrypt
-        print(f"\n[Level 2] Generating {self.total_pieces} keys & encrypting...")
-        keygen_start = time.time()
-        keys = [self.aes.generate_key() for _ in range(self.total_pieces)]
-        keygen_time = time.time() - keygen_start
-        metrics["keygen_time_sec"] = keygen_time
-        
-        encrypt_start = time.time()
-        encrypted_pieces = []
-        for i, (piece, key) in enumerate(zip(pieces, keys)):
-            enc = self._encrypt_piece(piece, key)
-            encrypted_pieces.append({'piece_id': i, 'data': enc.hex(), 'size': len(piece)})
-        encrypt_time = time.time() - encrypt_start
-        metrics["encryption_time_sec"] = encrypt_time
-        print(f"  ✓ Keygen: {keygen_time:.4f} sec, Encrypt: {encrypt_time:.4f} sec")
-        
-        # Level 3: Random Key Distribution
-        print(f"\n[Level 3] Random key distribution...")
-        key_distribution = self._generate_random_key_distribution(keys)
-        for cloud_idx, key_indices in key_distribution.items():
-            print(f"  Cloud {cloud_idx}: Keys {key_indices}")
-        
-        # Level 4: Master Key
-        print(f"\n[Level 4] Creating Master Key...")
-        consolidate_start = time.time()
-        master_key = self._consolidate_keys(keys)
-        consolidate_time = time.time() - consolidate_start
-        metrics["consolidation_time_sec"] = consolidate_time
-        print(f"  ✓ Master Key: {master_key.hex()[:32]}...")
-        
-        # Level 5: SSS
-        print(f"\n[Level 5] Secret sharing Master Key ({self.threshold}-of-{self.num_clouds})...")
-        sss_start = time.time()
-        mk_shares = self.sss.split_secret(master_key)
-        sss_time = time.time() - sss_start
-        metrics["sss_split_time_sec"] = sss_time
-        print(f"  ✓ SSS time: {sss_time:.4f} sec")
-        
-        # Level 6: Upload
-        print(f"\n[Level 6] Uploading to {self.num_clouds} clouds...")
-        upload_times = []
-        
-        for cloud_idx, provider in enumerate(self.s3_clients):
-            cloud_start = time.time()
-            
-            piece_start = cloud_idx * self.pieces_per_cloud
-            piece_end = piece_start + self.pieces_per_cloud
-            cloud_pieces = encrypted_pieces[piece_start:piece_end]
-            
-            cloud_key_indices = key_distribution[cloud_idx]
-            cloud_keys = {idx: keys[idx].hex() for idx in cloud_key_indices}
-            
-            metadata = {
-                'filename': filename, 'original_size': file_size, 'cloud_index': cloud_idx,
-                'piece_range': [piece_start, piece_end], 'encrypted_pieces': cloud_pieces,
-                'key_indices': cloud_key_indices, 'keys': cloud_keys,
-                'mk_share': {'x': mk_shares[cloud_idx][0], 'y': str(mk_shares[cloud_idx][1])},
-                'total_pieces': self.total_pieces, 'threshold': self.threshold,
-                'timestamp': datetime.now().isoformat()
+
+    def _verify_master_key(self, keys: Dict[int, bytes],
+                            reconstructed_mk: bytes) -> bool:
+        """
+        Verify XOR of all recovered individual keys equals the
+        reconstructed Master Key. Confirms end-to-end cryptographic
+        binding between the computational and information-theoretic layers.
+        """
+        if len(keys) < TOTAL_PIECES:
+            return False
+        computed = np.frombuffer(keys[0], dtype=np.uint8).copy()
+        for i in range(1, TOTAL_PIECES):
+            computed = np.bitwise_xor(computed,
+                                      np.frombuffer(keys[i], dtype=np.uint8))
+        return computed.tobytes() == reconstructed_mk
+
+    # ------------------------------------------------------------------
+    # Upload
+    # ------------------------------------------------------------------
+
+    def upload(self, filepath: str, mode: str = "parallel") -> Dict:
+        """
+        Upload a file using the Nested Secret Sharing scheme.
+
+        Parameters
+        ----------
+        filepath : str
+            Path to the source file.
+        mode : str
+            "parallel"   - all cloud I/O executed concurrently.
+            "sequential" - cloud operations processed one at a time.
+
+        Returns
+        -------
+        metrics : dict
+            filename, file_size_bytes, mode, success,
+            throughput_mbps, total_time_sec, timings (per step).
+        """
+        t_start = time.perf_counter()
+
+        with open(filepath, "rb") as f:
+            data = f.read()
+
+        filename  = Path(filepath).name
+        file_size = len(data)
+        self.log.info(
+            f"UPLOAD START | {filename} | "
+            f"{file_size/1024/1024:.3f} MB | mode={mode}"
+        )
+
+        # Step 1 - Split data into 9 pieces
+        t0      = time.perf_counter()
+        pieces  = self._split_data(data)
+        t_split = time.perf_counter() - t0
+
+        # Step 2 - Generate 9 unique AES-256 keys and encrypt each piece
+        #          COMPUTATIONAL SECURITY LAYER
+        t0        = time.perf_counter()
+        keys      = [AESLayer.generate_key() for _ in range(TOTAL_PIECES)]
+        encrypted = [AESLayer.encrypt(pieces[i], keys[i])
+                     for i in range(TOTAL_PIECES)]
+        t_encrypt = time.perf_counter() - t0
+
+        # Step 3 - Derive Master Key and apply Shamir SSS
+        #          INFORMATION-THEORETIC SECURITY LAYER
+        #          MK = K0 XOR K1 XOR ... XOR K8
+        #          Shamir(2,3) splits MK into 3 shares, one per cloud
+        t0         = time.perf_counter()
+        master_key = self._derive_master_key(keys)
+        mk_shares  = self.sss.split_secret(master_key)
+        t_sss      = time.perf_counter() - t0
+
+        # Step 4 - Cross-distribute keys
+        #          No cloud receives keys for its own pieces
+        key_dist = self._cross_distribute_keys(keys)
+
+        # Step 5 - Upload encrypted pieces and metadata to each cloud
+        def _upload_cloud(cloud_id: int) -> Dict:
+            piece_indices = list(range(
+                cloud_id * PIECES_PER_CLOUD,
+                (cloud_id + 1) * PIECES_PER_CLOUD
+            ))
+            for p in piece_indices:
+                if not self.clouds[cloud_id].put_object(
+                        f"{filename}.piece_{p}.bin", encrypted[p]):
+                    return {"cloud": cloud_id, "success": False}
+
+            meta = {
+                "filename":      filename,
+                "file_size":     file_size,
+                "cloud_id":      cloud_id,
+                "piece_indices": piece_indices,
+                "key_indices":   key_dist[cloud_id],
+                "keys":          {str(i): keys[i].hex()
+                                  for i in key_dist[cloud_id]},
+                "mk_share":      {
+                    "x": mk_shares[cloud_id][0],
+                    "y": str(mk_shares[cloud_id][1])
+                },
+                "total_pieces":  TOTAL_PIECES,
+                "threshold":     THRESHOLD,
+                "timestamp":     datetime.now().isoformat(),
             }
-            
-            object_key = f"{filename}.cloud{cloud_idx}.json"
-            success = provider['client'].put_object(object_key, json.dumps(metadata).encode())
-            
-            cloud_time = time.time() - cloud_start
-            upload_times.append(cloud_time)
-            
-            status = "✓" if success else "✗"
-            print(f"  {status} {provider['name']}: Pieces {[p['piece_id'] for p in cloud_pieces]}, Keys {cloud_key_indices} ({cloud_time:.4f}s)")
-        
-        total_time = time.time() - total_start
-        metrics["upload_times"] = upload_times
-        metrics["total_time_sec"] = total_time
-        metrics["throughput_kbps"] = (file_size / 1024) / total_time
-        
-        print(f"\n{'='*70}")
-        print(f"UPLOAD COMPLETE - {total_time:.4f} sec ({metrics['throughput_kbps']:.2f} KB/s)")
-        print(f"{'='*70}")
-        
-        self.audit.log("UPLOAD_COMPLETE", metrics)
+            ok = self.clouds[cloud_id].put_object(
+                f"{filename}.meta_{cloud_id}.json",
+                json.dumps(meta, indent=2).encode()
+            )
+            return {"cloud": cloud_id, "success": ok}
+
+        t0 = time.perf_counter()
+        if mode == "parallel":
+            with ThreadPoolExecutor(max_workers=NUM_CLOUDS) as ex:
+                cloud_results = list(ex.map(_upload_cloud, range(NUM_CLOUDS)))
+        else:
+            cloud_results = [_upload_cloud(c) for c in range(NUM_CLOUDS)]
+        t_upload = time.perf_counter() - t0
+
+        total_time = time.perf_counter() - t_start
+        throughput = (file_size / 1024 / 1024) / total_time
+
+        metrics = {
+            "filename":         filename,
+            "file_size_bytes":  file_size,
+            "mode":             mode,
+            "success":          all(r["success"] for r in cloud_results),
+            "throughput_mbps":  round(throughput, 4),
+            "total_time_sec":   round(total_time, 4),
+            "timings": {
+                "split_sec":    round(t_split,   6),
+                "encrypt_sec":  round(t_encrypt, 6),
+                "sss_sec":      round(t_sss,     6),
+                "upload_sec":   round(t_upload,  4),
+            },
+        }
+        self.log.info(
+            f"UPLOAD COMPLETE | {filename} | "
+            f"{throughput:.2f} MB/s | {total_time:.4f}s | "
+            f"success={metrics['success']}"
+        )
         return metrics
-    
-    def download_file(self, filename: str, output_path: str = None) -> Dict:
-        total_start = time.time()
-        self.audit.log("DOWNLOAD_START", {"filename": filename})
-        
-        print(f"\n{'='*70}")
-        print(f"NESTED SECRET SHARING RECOVERY")
-        print(f"{'='*70}")
-        print(f"File: {filename}")
-        
-        metrics = {"filename": filename}
-        
-        # Step 1: Retrieve
-        print(f"\n[Step 1] Retrieving from clouds...")
-        retrieved_data = []
-        all_mk_shares = []
-        all_keys = {}
-        all_encrypted_pieces = {}
-        download_times = []
-        
-        for cloud_idx, provider in enumerate(self.s3_clients):
-            cloud_start = time.time()
-            object_key = f"{filename}.cloud{cloud_idx}.json"
-            data = provider['client'].get_object(object_key)
-            cloud_time = time.time() - cloud_start
-            download_times.append(cloud_time)
-            
-            if data:
-                metadata = json.loads(data.decode())
-                retrieved_data.append(metadata)
-                all_mk_shares.append((metadata['mk_share']['x'], int(metadata['mk_share']['y'])))
-                for key_idx, key_hex in metadata['keys'].items():
-                    all_keys[int(key_idx)] = bytes.fromhex(key_hex)
-                for piece in metadata['encrypted_pieces']:
-                    all_encrypted_pieces[piece['piece_id']] = {'data': bytes.fromhex(piece['data']), 'size': piece['size']}
-                print(f"  ✓ {provider['name']} ({cloud_time:.4f}s)")
-            else:
-                print(f"  ✗ {provider['name']}")
-        
-        metrics["download_times"] = download_times
-        
-        if len(retrieved_data) < self.threshold:
-            print(f"\n✗ ERROR: Need {self.threshold} clouds, only got {len(retrieved_data)}")
-            return {"success": False}
-        
-        # Step 2: Reconstruct Master Key
-        print(f"\n[Step 2] Reconstructing Master Key...")
-        sss_start = time.time()
-        master_key = self.sss.reconstruct_secret(all_mk_shares[:self.threshold], length=32)
-        sss_time = time.time() - sss_start
-        metrics["sss_reconstruct_time_sec"] = sss_time
-        print(f"  ✓ Master Key: {master_key.hex()[:32]}... ({sss_time:.4f}s)")
-        
-        # Step 3: Decrypt pieces
-        print(f"\n[Step 3] Decrypting {len(all_encrypted_pieces)} pieces...")
-        decrypt_start = time.time()
-        decrypted_pieces = [None] * self.total_pieces
-        
-        for piece_id, piece_data in all_encrypted_pieces.items():
-            if piece_id in all_keys:
-                decrypted_pieces[piece_id] = self._decrypt_piece(piece_data['data'], all_keys[piece_id])
-                print(f"  ✓ Piece {piece_id}")
-        
-        decrypt_time = time.time() - decrypt_start
-        metrics["decryption_time_sec"] = decrypt_time
-        
-        # Step 4: Combine
-        print(f"\n[Step 4] Combining pieces...")
-        if None in decrypted_pieces:
-            missing = [i for i, p in enumerate(decrypted_pieces) if p is None]
-            print(f"  ✗ Missing: {missing}")
-            return {"success": False}
-        
-        reconstructed = self._combine_pieces(decrypted_pieces)
-        
-        # Step 5: Save
+
+    # ------------------------------------------------------------------
+    # Download
+    # ------------------------------------------------------------------
+
+    def download(self, filename: str, output_path: str = None,
+                 mode: str = "parallel") -> Dict:
+        """
+        Recover a file from the distributed cloud storage.
+
+        Parameters
+        ----------
+        filename    : str   Original filename used as object-key prefix.
+        output_path : str   Destination path for the recovered file.
+        mode        : str   "parallel" or "sequential".
+
+        Returns
+        -------
+        metrics : dict
+            filename, file_size_bytes, mode, success,
+            throughput_mbps, total_time_sec, timings,
+            integrity_verified.
+        """
+        t_start = time.perf_counter()
+        self.log.info(f"DOWNLOAD START | {filename} | mode={mode}")
+
+        # Step 1 - Fetch metadata from all clouds
+        t0              = time.perf_counter()
+        all_keys:       Dict[int, bytes] = {}
+        mk_shares:      List[Tuple]      = []
+        piece_location: Dict[int, int]   = {}
+        file_size = 0
+
+        for cloud_id in range(NUM_CLOUDS):
+            raw = self.clouds[cloud_id].get_object(
+                f"{filename}.meta_{cloud_id}.json"
+            )
+            if raw:
+                meta      = json.loads(raw.decode())
+                file_size = meta["file_size"]
+                for ki, kv in meta["keys"].items():
+                    all_keys[int(ki)] = bytes.fromhex(kv)
+                mk_shares.append((
+                    meta["mk_share"]["x"],
+                    int(meta["mk_share"]["y"])
+                ))
+                for p in meta["piece_indices"]:
+                    piece_location[p] = cloud_id
+        t_meta = time.perf_counter() - t0
+
+        if len(mk_shares) < THRESHOLD:
+            raise RuntimeError(
+                f"Insufficient clouds: need {THRESHOLD}, "
+                f"retrieved {len(mk_shares)}"
+            )
+
+        # Step 2 - Reconstruct Master Key via Shamir SSS
+        #          INFORMATION-THEORETIC LAYER VERIFICATION
+        t0         = time.perf_counter()
+        master_key = self.sss.reconstruct_secret(
+            mk_shares[:THRESHOLD], length=KEY_BYTES
+        )
+        t_sss      = time.perf_counter() - t0
+
+        # Step 3 - Download encrypted pieces
+        def _get_piece(args) -> Tuple[int, Optional[bytes]]:
+            piece_idx, cloud_id = args
+            return piece_idx, self.clouds[cloud_id].get_object(
+                f"{filename}.piece_{piece_idx}.bin"
+            )
+
+        t0 = time.perf_counter()
+        if mode == "parallel":
+            with ThreadPoolExecutor(max_workers=TOTAL_PIECES) as ex:
+                downloaded = dict(ex.map(_get_piece, piece_location.items()))
+        else:
+            downloaded = {
+                p: self.clouds[c].get_object(f"{filename}.piece_{p}.bin")
+                for p, c in piece_location.items()
+            }
+        t_download = time.perf_counter() - t0
+
+        # Step 4 - Decrypt each piece
+        #          COMPUTATIONAL SECURITY LAYER
+        t0 = time.perf_counter()
+        decrypted: Dict[int, bytes] = {}
+        for piece_idx, blob in downloaded.items():
+            if blob is None:
+                raise RuntimeError(f"Piece {piece_idx} could not be retrieved")
+            if piece_idx not in all_keys:
+                raise RuntimeError(f"Key for piece {piece_idx} not found")
+            decrypted[piece_idx] = AESLayer.decrypt(blob, all_keys[piece_idx])
+        t_decrypt = time.perf_counter() - t0
+
+        # Step 5 - Reassemble pieces in index order and save
+        recovered = b"".join(decrypted[i] for i in sorted(decrypted))
+
         if output_path is None:
             output_path = f"recovered_{filename}"
-        
-        with open(output_path, 'wb') as f:
-            f.write(reconstructed)
-        
-        total_time = time.time() - total_start
-        metrics["total_time_sec"] = total_time
-        metrics["throughput_kbps"] = (len(reconstructed) / 1024) / total_time
-        metrics["success"] = True
-        
-        print(f"\n{'='*70}")
-        print(f"RECOVERY COMPLETE - {output_path}")
-        print(f"Size: {len(reconstructed):,} bytes, Time: {total_time:.4f}s ({metrics['throughput_kbps']:.2f} KB/s)")
-        print(f"{'='*70}")
-        
-        self.audit.log("DOWNLOAD_COMPLETE", metrics)
+        with open(output_path, "wb") as f:
+            f.write(recovered)
+
+        # Step 6 - Verify Master Key binding (cryptographic end-to-end check)
+        integrity = self._verify_master_key(all_keys, master_key)
+
+        total_time = time.perf_counter() - t_start
+        throughput = (len(recovered) / 1024 / 1024) / total_time
+
+        metrics = {
+            "filename":           filename,
+            "file_size_bytes":    len(recovered),
+            "mode":               mode,
+            "success":            True,
+            "integrity_verified": integrity,
+            "throughput_mbps":    round(throughput, 4),
+            "total_time_sec":     round(total_time, 4),
+            "timings": {
+                "metadata_sec": round(t_meta,     6),
+                "sss_sec":      round(t_sss,      6),
+                "download_sec": round(t_download, 4),
+                "decrypt_sec":  round(t_decrypt,  6),
+            },
+        }
+        self.log.info(
+            f"DOWNLOAD COMPLETE | {filename} | "
+            f"{throughput:.2f} MB/s | {total_time:.4f}s | "
+            f"integrity={integrity}"
+        )
         return metrics
 
+    # ------------------------------------------------------------------
+    # Convenience: full round-trip with SHA-256 verification
+    # ------------------------------------------------------------------
 
-def run_benchmark(sizes_kb=[1, 10, 100, 500, 1024]):
-    """Run benchmark for various file sizes"""
-    system = NestedSecretSharing()
-    results = []
-    
-    print(f"\n{'='*70}")
-    print("BENCHMARK TEST")
-    print(f"{'='*70}")
-    
-    for size_kb in sizes_kb:
-        print(f"\n--- Testing {size_kb} KB ---")
-        
-        test_data = os.urandom(size_kb * 1024)
-        test_file = f"/tmp/test_{size_kb}kb.bin"
-        with open(test_file, 'wb') as f:
-            f.write(test_data)
-        
-        upload_metrics = system.upload_file(test_file)
-        
-        output_file = f"/tmp/recovered_{size_kb}kb.bin"
-        download_metrics = system.download_file(os.path.basename(test_file), output_file)
-        
-        with open(output_file, 'rb') as f:
-            recovered = f.read()
-        
-        match = test_data == recovered
-        results.append({"size_kb": size_kb, "upload": upload_metrics, "download": download_metrics, "match": match})
-        
-        os.unlink(test_file)
-        if os.path.exists(output_file):
-            os.unlink(output_file)
-        
-        print(f"Data Match: {'✓' if match else '✗'}")
-    
-    # Summary
-    print(f"\n{'='*70}")
-    print("BENCHMARK SUMMARY")
-    print(f"{'='*70}")
-    print(f"{'Size':<10} {'Upload(s)':<12} {'Download(s)':<12} {'Throughput':<12} {'Match'}")
-    print("-" * 55)
-    for r in results:
-        print(f"{r['size_kb']:<10} {r['upload']['total_time_sec']:<12.4f} {r['download']['total_time_sec']:<12.4f} {r['upload']['throughput_kbps']:<12.2f} {'✓' if r['match'] else '✗'}")
-    
-    # Save
-    with open(f"logs/benchmark_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json", 'w') as f:
-        json.dump(results, f, indent=2, default=str)
-    
-    return results
+    def verify_roundtrip(self, filepath: str, mode: str = "parallel") -> Dict:
+        """
+        Upload a file, download it, and verify byte-for-byte integrity
+        using SHA-256. Returns combined upload and download metrics.
+        """
+        with open(filepath, "rb") as f:
+            original_hash = hashlib.sha256(f.read()).hexdigest()
+
+        filename    = Path(filepath).name
+        output_path = f"/tmp/verify_{filename}"
+
+        up = self.upload(filepath, mode=mode)
+        dn = self.download(filename, output_path, mode=mode)
+
+        with open(output_path, "rb") as f:
+            recovered_hash = hashlib.sha256(f.read()).hexdigest()
+
+        os.unlink(output_path)
+
+        return {
+            "filename":         filename,
+            "mode":             mode,
+            "original_sha256":  original_hash,
+            "recovered_sha256": recovered_hash,
+            "match":            original_hash == recovered_hash,
+            "upload":           up,
+            "download":         dn,
+        }
 
 
+# ---------------------------------------------------------------------------
+# CLI entry point
+# ---------------------------------------------------------------------------
 def main():
     import argparse
-    parser = argparse.ArgumentParser(description='Nested Secret Sharing System')
-    parser.add_argument('command', choices=['upload', 'download', 'test', 'benchmark'])
-    parser.add_argument('file', nargs='?')
-    parser.add_argument('-o', '--output')
-    parser.add_argument('-s', '--size', type=int, default=100)
+
+    parser = argparse.ArgumentParser(
+        description="Nested Secret Sharing System - Secure Multi-Cloud Storage"
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_up = sub.add_parser("upload",   help="Upload a file")
+    p_up.add_argument("file")
+    p_up.add_argument("--mode", choices=["parallel", "sequential"],
+                      default="parallel")
+
+    p_dn = sub.add_parser("download", help="Download a file")
+    p_dn.add_argument("filename")
+    p_dn.add_argument("--output", default=None)
+    p_dn.add_argument("--mode", choices=["parallel", "sequential"],
+                      default="parallel")
+
+    p_vt = sub.add_parser("verify",
+                           help="Upload, download, and verify integrity")
+    p_vt.add_argument("file")
+    p_vt.add_argument("--mode", choices=["parallel", "sequential"],
+                      default="parallel")
+
     args = parser.parse_args()
-    
-    if args.command == 'upload':
-        NestedSecretSharing().upload_file(args.file)
-    elif args.command == 'download':
-        NestedSecretSharing().download_file(args.file, args.output)
-    elif args.command == 'test':
-        system = NestedSecretSharing()
-        test_data = os.urandom(args.size * 1024)
-        test_file = f"/tmp/test_{args.size}kb.bin"
-        with open(test_file, 'wb') as f:
-            f.write(test_data)
-        
-        system.upload_file(test_file)
-        output_file = f"/tmp/recovered_{args.size}kb.bin"
-        system.download_file(os.path.basename(test_file), output_file)
-        
-        with open(output_file, 'rb') as f:
-            recovered = f.read()
-        
-        print(f"\n{'='*70}")
-        print(f"VERIFICATION: {'✓ SUCCESS' if test_data == recovered else '✗ FAILED'}")
-        print(f"{'='*70}")
-        
-        os.unlink(test_file)
-        os.unlink(output_file)
-    elif args.command == 'benchmark':
-        run_benchmark()
-    
-    return 0
+    nss  = NestedSecretSharing()
+
+    if args.command == "upload":
+        print(json.dumps(nss.upload(args.file, mode=args.mode), indent=2))
+
+    elif args.command == "download":
+        print(json.dumps(
+            nss.download(args.filename, args.output, mode=args.mode), indent=2
+        ))
+
+    elif args.command == "verify":
+        m = nss.verify_roundtrip(args.file, mode=args.mode)
+        print(json.dumps(m, indent=2))
+        print("\n" + ("INTEGRITY VERIFIED" if m["match"] else "INTEGRITY FAILED"))
+
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

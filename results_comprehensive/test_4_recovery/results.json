@@ -1,0 +1,1802 @@
+[
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 21.7058,
+    "original_hash": "1a172c620af5f30fce5a3f531769eb47524fce2d21206a3d3afb6ca560a40a5f",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 14.017,
+    "original_hash": "5ff06cae1b03887a0417f31a19953ac594110b84d699d0bbec6e012b44e4fc02",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 14.9686,
+    "original_hash": "2006cba32307bba02b0e42aa42d65b541f6e789e940a112247dacb5d09f63fc4",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 13.9808,
+    "original_hash": "e3bc623fc86246409872f07c7b08d0a9d457fab04d7e3d6ee1756c09e16b50c9",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 15.4292,
+    "original_hash": "aa29dff1683015ccabdf1c3cab67a06383b2abacc94140d7521269ac417aaf4e",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 14.2884,
+    "original_hash": "5d0098b4c84c56384dcbde4819eb433dca3a8403661f51239fd120323429b429",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 15.2389,
+    "original_hash": "f7d2e3286a993ee87e826938e602ed563ea93aa98abba965bae6a5b26331327c",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 20.5563,
+    "original_hash": "a91b80280201929d13af6921cf47739b5a19a086915f3c98c22738914fc937b5",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 43.6521,
+    "original_hash": "cf727c8c78f3d395a62af9a076796864fbea9926ba83ec2bfc18e51bf00e4a8e",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 33.934,
+    "original_hash": "b1446ccf25d68d118d36cb6f9f82199f6657a26522d554ca483dba84056ae69f",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 51.0569,
+    "original_hash": "a3a97f98cc326d40f56858e32474e556bf3de9a4bf43fad9a5ae2f35f98f64e6",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 49.4425,
+    "original_hash": "226b00c88f7e292b105dd45e6f0b144dde8f8e98fd27a2e188d5787a9c57ed7f",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 45.5082,
+    "original_hash": "1be825a1d05ae59b3715d8b8e70059df5bd54fd4dd3eb54f8485baad660ba3a7",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 10.9591,
+    "original_hash": "1db8c02dc42346ed80026d5400bc0596ca3e740abfaf66c3fde0d102323048e9",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 10.0058,
+    "original_hash": "88b5a7b308140c66de88e85600887db9d4da9383a6fdcf6bfbcc48264f1347d3",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 10.1131,
+    "original_hash": "e0c452fdac12e51e5b42f9e8accd89b8a314c320d5dd06dd356568d06a7bfa31",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 8.6298,
+    "original_hash": "ee10cd44c2aca698857a2b5ef21358918123b266b5a7931931b475cc0c8b65aa",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 19.2747,
+    "original_hash": "0f7b799774c7666e804faabaf4eb13de076aa3a82d0135f30161d6557c013138",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 52.3146,
+    "original_hash": "43f387912e438318e27cea3b711d6282032512c5e72c31c32b9e5d317fd160cd",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 51.2293,
+    "original_hash": "725fdfaf0a0d081e2a9535525319e21e89339aca672ca37e6b5041cd877c06e4",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 19.4401,
+    "original_hash": "a7e0d395ca5f1008dafc158e36bf63812c166cdb2f45f437b06773799071dcea",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 33.1857,
+    "original_hash": "c8f477115fe8879b17ddceca1291c8c82b364eabdbbaaf51f440bb3f01ec4a72",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 9.6002,
+    "original_hash": "84fc053bbf5953cd982eec76e19fa24d468720ec705cf8d487f7521cdb5d82d8",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 9.7003,
+    "original_hash": "c4a7f33e08ff8306d4752496567d9634048bf735eb3ce102255efc0c19797050",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 8.8765,
+    "original_hash": "e62b26f0d94c3fcf89bcf250cb7abde7d0814a5e5269d7bcf12ae23a3e4a2bd2",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 52.4396,
+    "original_hash": "6f3b8f8b274a4652e600142e556272cefafcec077fe28b4b329d00dc1d2c10a9",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 51.0185,
+    "original_hash": "cbd6879a1a1c72b17e44d956d7542dd8d08170b158501c1069adf8f382e04492",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 46.9365,
+    "original_hash": "b119f134cb93245c4dc17cef250292a024681553135564dfc4a437f141d21ecf",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 10.5438,
+    "original_hash": "587d0dd17d462a7979cc3e5d8a062f4475b42c7510825ff9a1c071068b3583e3",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 10.6186,
+    "original_hash": "02712ab5092abb432eeba88e8c1723b6002734537ed01a99062661cbfb9f042d",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 8.2848,
+    "original_hash": "9167402d9febc60162c495802e86eb96192758cfa8f0113c83ecac26096ad143",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 31.4027,
+    "original_hash": "ed45842c9fdac5557ce9b8848c31a5b419f3046346650de20d7318482101441b",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 50.8462,
+    "original_hash": "b08c9fa62c9c372df9a3af2baf77ba0e29da4cc77e7a990d446d84513cd8aa18",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 14.3503,
+    "original_hash": "48d668e8c31552eb0a067e60accfa9ea6630faedccacc7bf8b3dc2a3c37baa03",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 9.9608,
+    "original_hash": "d71d4d1697c71312773207d570f55bf0ab24bcc2546e961c7dd23cd8fef02ecb",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 8.0207,
+    "original_hash": "80df3e38ffaeb928aed7d3dde0aa99584fc362472e8c7453399bde6db49f92bc",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 8.8876,
+    "original_hash": "e1f298086fddfe67b1eaf6ac88eb92e06b458ce0fbff00e3ea29a121101122c5",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 50.0955,
+    "original_hash": "2c0c069c212d352e978922f16ca4505b63defc0076c83a4bd716582f828f5302",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 50.3271,
+    "original_hash": "ffc7e6118e7c1d2643be43c7ca8d4ffbe70f8621e6f61ff3ae3b39fb210db27b",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 10.4168,
+    "original_hash": "b478cc7b99bcdc55946799c2f9f964ecccbc970b5c85e45d3b9d7754ffb1f36f",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 8.442,
+    "original_hash": "cb293b00454829fb2a559b56c6b68a416eea2a5b6edfce545ad695b3c2a9288e",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 12.4248,
+    "original_hash": "e0e54b02b856ad9df027caee32442a8a7aa715cbc9243cd64910083c28a2f65e",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 46.8,
+    "original_hash": "b706aaf3c192e9a5ce0dac6a5eccd6a4c9af5e183980d0b9d4965a6ed2a0a781",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 13.0339,
+    "original_hash": "1ad92a6b72225a43d07806dd9d222efe2e2b4bc7eef3b95248c4b51ac8cff439",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 7.583,
+    "original_hash": "5c57ca9ac21570885be6dd95d7d166690db15c0189b93255a2417e8628aa431c",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 8.8415,
+    "original_hash": "66e64990661096856c92db4db1dd02dd5fdc9f04835408a5c679644bec652bcc",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 44.9488,
+    "original_hash": "543a072b6c97af5f019ffee6031e36b227815b3f3f3816f966bd0c70d0fd7f60",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 16.7538,
+    "original_hash": "bb35ba219be9f81c53b7386df50aca02df29950f6b1cd1040f9f08f891c32fdf",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 8.1402,
+    "original_hash": "df50543607f5cd07733ea8adab75acf4eff8e7c87e0c2f6cb2ffc35906ebdc58",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 6.9966,
+    "original_hash": "8dc30cd6f548c2c7c00b9356794647405e5b996fe7a591139b3b22bce879573f",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 12.8421,
+    "original_hash": "99fa54d335d30fc109396e50c095766f1c1371ca49bd77b759450450419dedbc",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 45.3313,
+    "original_hash": "774780451428384e2819244b7ecc07556d55b19076ca8338d3323296105659fc",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 8.753,
+    "original_hash": "0afa44c4d72ae247b5a8841f88189e6123dff372e5858b3979249d3a5384bb46",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 7.3434,
+    "original_hash": "87a5c1d224b6d54d4172051a00c336c303c6e70245ca2c16d4c358e1a707c7d3",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 8.0303,
+    "original_hash": "efad100e4fa9c8e77be91811712e488b9292b5f26fdb377924a09515acee9cdc",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 22.5658,
+    "original_hash": "cdeaceae92e0b0a3ec56e1191c38bd3b8e03c0e3f0f4d52388014489ef7e53b7",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 4.9143,
+    "original_hash": "45bfef1e72674a20c088c6b2c9f36eedb09a2fb011e091836cdeda70fff51399",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 46.8498,
+    "original_hash": "920c9b0087ffe0ec4adb9ef826a975fdf56fe646f02e12ec2c8c44be99dad4f6",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 27.0407,
+    "original_hash": "c148aaf6f46ba35e1f5c8bfa47a62af066c7183d7a31385bf662f870a82e203d",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 6.7371,
+    "original_hash": "4c24e9a39ba5f9453a6a02273f65983f49968b00f149ed84e9fc414aeb2739dc",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 6.6468,
+    "original_hash": "634c1edf603777dee6a3882e00590b3b70f73d421ca84fe33e38e76bb54fd50b",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 26.5772,
+    "original_hash": "136edd3f02b7ed683e95f0f07ce325a0bc885ef6ccd3d7c920d7c3428b4ce5b1",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 15.5651,
+    "original_hash": "e901870d909ff6c6cab20e88c2e6a4cfa1b3a107984cae57855b115bf00b9d0e",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 10.8722,
+    "original_hash": "7527e100a7e4a282a3671f8958cb971ef28c2d404f403df7ec864f198de87246",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 33.9411,
+    "original_hash": "3455e1dc0bfc73752c37521d161fc0d3eab27d9a4c055b0d176b58b723e8986c",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 5.7007,
+    "original_hash": "fbd8684bed3e9138f18b4c178e9e528ba1ea2840beda1b84dc1afd51de2e8f78",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 31.3095,
+    "original_hash": "54a70e2d3f4b77695a90fa15a0b5fc06ad6ea7a6b698226eb87add845801040e",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 25.2978,
+    "original_hash": "50a73f1c5e3178f0774a7a4df6d00335b305ed8667b71b69a00c1b57daa9c768",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 13.5847,
+    "original_hash": "af7a3b03e81f65862ffbe66156f719cf316473eca4edbd551af9af7443112f37",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 7.8845,
+    "original_hash": "20cab6f61bf3e80a1a09ca584fd7ad11ce24e8920b49c9d8b39f23d292e702a6",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 23.708,
+    "original_hash": "0e24cbe1f495e97e7043cb2ec20cf732c74fa44893e4cae0cda73fe140d8bd0e",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 11.7017,
+    "original_hash": "73b3463295c1eb00092e718391e083e0a41fe7f94989b95aef3b65fe6fbf9b98",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 7.1348,
+    "original_hash": "1ee6b9fab99d766fdc3c4b45d2574726af0d567aca659e7f74e4672d196cbc8a",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 20.9705,
+    "original_hash": "ac20fdb48a4f84abfbbb406356be3e8beb9a9e05f85388cb5f4a96040d15b974",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 10.2603,
+    "original_hash": "4090e6b0b1ee3bd3edb9b36c7a624738fb4ac374294e0490c30b98816287aa77",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 8.8898,
+    "original_hash": "42bffdf9103df87902b48db5ff6e64da653957d2248841ec08a5fbfa20e402a8",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 8.9311,
+    "original_hash": "39d11bbaca8451eec63171d79e23ee7bf20afda72a780c247030f2bb77affe64",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 39.9513,
+    "original_hash": "89ab2f910c74664fd3580137166fdeeef7d6dbee421a170657451071b43bee2b",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 36.9676,
+    "original_hash": "8c1056f07751d7fde2e08ad25d2d138711ffe5567ffec0c7d10e8ca462e51bc2",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 47.3039,
+    "original_hash": "5f7e7b117a9c9472467d2ed4f360f209d11fd4facfea2040ef6cdfa09daed845",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 10.7448,
+    "original_hash": "dc45737c8b41cda2d7dbbd9a1fe97e701094dedce37942571b6da8f4507a110d",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 33.4957,
+    "original_hash": "de4f1b214c2336a098a8888e726ed2534d8bd6d50d05997057282bf2ca3dcf45",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 48.199,
+    "original_hash": "de61bbd880eadb3ac43b7f5b555bf7513d4be3d170cc839bdf0fad883c4e9513",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 10.5283,
+    "original_hash": "e6eba1e004400c59f0e7fd30971fbee3bdd12204823ff58c2fb26063f7f8a8b1",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 40.2041,
+    "original_hash": "82c5fb099a0e9f561d316f0618b421c8b0a2083cdcc26cabb96dbd5b756408eb",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 12.1692,
+    "original_hash": "fd97f99a03fcfcac0cc92d7e16a26bdb60307f69986702f8c035153fa21d1210",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 47.7829,
+    "original_hash": "47b8a598bc4a8a82df09f3c4b0723873cacebc169d63e1943bb4c1755487dac8",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 46.6228,
+    "original_hash": "d76f1f7caf17e4c3b9682a4e0bab450fe072449cc1d96a34a4994067d45eeda0",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 12.0722,
+    "original_hash": "43019900bea1ba34e967d87b9d57022df6b9fa1206828c8aa9240211647d8d83",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 12.559,
+    "original_hash": "9e55cf7499e05e37f171504181992db74613f998352ecd02b74c4a476b797eeb",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 11.1089,
+    "original_hash": "02985819e72940b7951e0738e95ac61ceb74571e44bbcc6410776191404b37ab",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 44.3047,
+    "original_hash": "c950f19bc98d1ce223dcfb8037deb9dfcc89121d25112bab89f3fa18979a6441",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 24.3948,
+    "original_hash": "656414355b064350e8e5efdbdaa3e7eee8be628048cbca5eda2d12c10736d1c9",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 11.1339,
+    "original_hash": "352c3303aab60809f050ad68079c0651ccef044a226a4a726af550f50fa0d7f6",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 9.5005,
+    "original_hash": "a09b08fc5d284ff429d16cd0622c5bcd028a71117d944c66864f65a196e59849",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 39.5512,
+    "original_hash": "c365ddf1cb058d4214bd917bd303b0661c3156e95a322436bf747c7e9b134520",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 47.5648,
+    "original_hash": "8f45080be104dcb9febbcc339654b7abe26575e88b720e166fa8074d8ed7c09b",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 11.6148,
+    "original_hash": "d419b0681d9914a84da2670051ee8b605edf6ac8955598bcc4233b596bd23991",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 23.8282,
+    "original_hash": "6d9aabca5e6d059ef871f74fe201b73d9b1ea7df7027f03100030399390ba907",
+    "integrity": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 16.3823,
+    "original_hash": "15ad729a327b42c33cb0d4d79076ecc8cdff7c49e3faafbf530b018f6c2ef1ee",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 9.4228,
+    "original_hash": "f9122aa3a5768226039d618cc8e6408f5b89d5e1ce99cb9de54431ea68f1d5e7",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 8.9835,
+    "original_hash": "c9797186f45bec9f24648f61ffaa0b509a13b7a49b233e1655c0e9c72d9d72e7",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 7.3021,
+    "original_hash": "6c97516a87c25a5f2ad643bd7e08f51dac0d301c8d7c6041471a645aab9e53b5",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 21.6155,
+    "original_hash": "0eecb0ee75749be80a7018cbb141ddec25a4041f6d4a57b5fc0c47b51ff10361",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 82.0562,
+    "original_hash": "162802ab5b96a4102f513ed01e4747d806d57ad27afb094dfa1680e04e89e284",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 81.0167,
+    "original_hash": "761babf309c2af56151d536d7e8395375a59806b252730d77c7c9651a1a6e497",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 81.7279,
+    "original_hash": "1b2a332f748badc4cf68ccf1062a0407858637f18991e30b1b0fc4af2fb24bea",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 80.5333,
+    "original_hash": "2dbd103d849a06ef78246f85f454ef37fc7c89d02d6966d7e5906610e642318a",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 85.0163,
+    "original_hash": "1a4ee8a758d0ce1cd981ff43e4613447e7912b87319ff425c8e326666130f382",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 82.7221,
+    "original_hash": "a10dc0ed33510d53c51240eea198b844e9c9a8737b8a295c7098276c49d42877",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 77.4208,
+    "original_hash": "8d8df82a6ed0a0b2e7bd3521b6de4feb072d6dd3e5865c689f56ab049b1588da",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 78.8579,
+    "original_hash": "1466e9ee03f01b512a89a7c02265886e889873b1817f23c4762cb412373930cd",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 71.5273,
+    "original_hash": "79ca78a4aabe0f8052bcb7f5587b37512da6becf6a8ec9fc38e28f79a89855e5",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 11.1855,
+    "original_hash": "cc74cedc6dd3de90d4a8005c52ac3505da358c03a6ce8a7f6baccf977ece59e8",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 9.906,
+    "original_hash": "b55df0d677ce127ce9765fc1c35945ad93071e493bbad081e38f3a0a1b922a8d",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 12.5086,
+    "original_hash": "d4c23b1a0457fc5e4985c7de8ae3d72be8813b5b55de31051ff98aab18cb5882",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 11.8173,
+    "original_hash": "ff18a30e93ce3b330c694203efc1b7390a91279ada98cd62a3e76dc76b1f42ea",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 9.8038,
+    "original_hash": "835eea2d3e1962f9a925ba68a945ade7fbc424a8266b042a846d25806da97f7b",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 33.2603,
+    "original_hash": "ac51ef04414b80709d5cf77939861236947b909717919b057c3d048a8327ec8d",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 79.37,
+    "original_hash": "0c68b1f386646451dd5a24d5e9b6bdeefd1f0e3c43307e6b7099b483bac67d7d",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 74.6596,
+    "original_hash": "44d19c86e719ab401074131c939469f77255c68aef461553442a01099b8b50c2",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 74.3238,
+    "original_hash": "49a2eb79309616aedfb4fb1b2d07f9716075ae3b5a8a338fcd01eb4d9045633c",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 24.8414,
+    "original_hash": "4ead8c277927d05197872bcf57d1dc633089c6b802972b619e065c7d4bc8b19f",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 12.5864,
+    "original_hash": "594c001190a785b425549876c3497019614e2390c37665d018e4bae72c06059b",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 12.0242,
+    "original_hash": "ad8373b8841e52d6de12745e4c5c0a6fe3b5e9568e73ee9701d242ec6105c351",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 19.7079,
+    "original_hash": "93bf2c97a8f853dc393eb414d81506a1e95045aea1dd571258832ec4cf58c607",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 75.3234,
+    "original_hash": "90a1444f9b98ef0810052c4a37098df576fb6ef8616ad68e5b329a1682649729",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 75.5783,
+    "original_hash": "e7437017a4ed72cc9e55047a827412d44d1dc8deca458f7fe4723d155a58b5fe",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 75.4913,
+    "original_hash": "16b1aec7523a15a06b9c9c04069406bc5440217b4eef7833049704b8f2cf7e4c",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 72.5469,
+    "original_hash": "af023715b31f1d1bc6b20b15581d95974c501bad7dd1c0f2f99fdafc087063d9",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 11.8609,
+    "original_hash": "c9f3c32ec9c2ef18285a97632e5ac1928ee540714562afae716f2f5951c7f6d2",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 12.0375,
+    "original_hash": "7d04652ddcce0726f170fca0dbcc7de1f6fd045943f30eb3a94d1cc04948d867",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 12.7195,
+    "original_hash": "2e9b98d64ed7ea5980a9f6ac81d11fc4ee618ea0d81e5e53672c91177a19d605",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 76.2043,
+    "original_hash": "5cc3e99b5f799405401a9ca3cc199ca09ad923b96b086a401e9ff54302dbe75e",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 75.4147,
+    "original_hash": "42c00775ef4cbe67a29eac72904d555f599487c3f9c7c0395155d1c7bcfbbe41",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 5.9748,
+    "original_hash": "67f54cecc41c04754c5c7f25b5bc07e051477e5730879740d456735718ca7042",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 23.5056,
+    "original_hash": "4a74a4584bd400a3c1133aa85fa2984cdd35b8160686a4cc80e5138d6710ba43",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 17.3111,
+    "original_hash": "162dc85aaa2c20e5b95c569440da8c74a11b7dda9b1bdecd52d185fbd8bd8f6e",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 74.6839,
+    "original_hash": "a2ec2a06ea75b21efa97f4027d806b5b0b1f88cd2d3e9354e389eb3bdad2f956",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 75.454,
+    "original_hash": "1baa04d221a09d706256d1062fcfa528655cac7fc04e08eecb8b082ae34add83",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 71.2082,
+    "original_hash": "e971a58f4ba5f8a74d176acb4eee983ae8fd7c7aff8baf1e92c365f1d49c28ab",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 23.2861,
+    "original_hash": "cbf65c2853c7906fc8e8abf8be4ae41b093077ab1796c8ab62b9fda526cfd325",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 10.4293,
+    "original_hash": "0126a1425762b3a50ce44c58bed0f6b4c22d4aefd49944f1b0ab8e05190dc9aa",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 35.7904,
+    "original_hash": "a36719376b186c8fc110271b78bc785aa1ca8b29c7d3a6c97f2ff1c9c81ed36b",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 72.7259,
+    "original_hash": "51b2ba5f5ab2736db71bd525c40726d50a5897384dde842c674c2bd01334e07e",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 75.1901,
+    "original_hash": "75ebb8aae821f90f21975b025db8465673649ad0c336dbc165d1f1da9427563b",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 4.4785,
+    "original_hash": "c4260c2d091d15e5a65069023db0d9fd724576f7ba21111015671e788e175ded",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 72.3675,
+    "original_hash": "3606653072db9de78b96fba139cb1a918dbd4408971ba3dd73335ddcb800848a",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 73.8286,
+    "original_hash": "9f06bf05d6889306014991a583b9674ee58a907aa0404056a10e437772c3e7f7",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 68.9679,
+    "original_hash": "b39c331743cd295ff1101a2fcbd3f7719e8fe1bd0e0ce7689609b6ba3a2eb30d",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 71.9037,
+    "original_hash": "930c09385c57d6ea2cc596a21a044cfb5e2cfdaec988770d0d35c968e50d28a7",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 12.6688,
+    "original_hash": "5198e3a47b8d2d101b3774aa37c548ce071718a40e19acd43f16726565692289",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 12.1622,
+    "original_hash": "7f74ba1dee8507ea40a2b2aac9a37b76d572db50fcb96e2867e728ccd2aa2cd8",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 72.2578,
+    "original_hash": "63453985ff38dea6d7efbd8503b7eb8bb132dde2326aa88a0b642d894e848933",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 23.5326,
+    "original_hash": "3dd687a98dbfdf3cb29ef2d835a4656ca10013dae54ce36fbeb3d0b6452bdf46",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 8.8536,
+    "original_hash": "076b917ea68f3bdf12669fa18a1f985abf4f69ee13604098264ac300ceb0e076",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 7.9545,
+    "original_hash": "5f43faf6e1220db294879d3bd0830422efd039ce9c0c03561f2af0d7d8d371e3",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 21.9286,
+    "original_hash": "1131b60f4ad6609ec2f6e689073ccb7d256a64d8daa9558bb0ba1da3a7e49530",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 75.4603,
+    "original_hash": "7c1412cbf8c815a3525b102ef8b90cde2fd9fb4ad42c297e7e423aaa9b09e720",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 10.9667,
+    "original_hash": "d863bb75c703e1951542f0f19367f9e696dba89e6ca3891d43e32dfa15bb6251",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 9.9289,
+    "original_hash": "617d972e324d2a949b7fd2edc62ba65e4be888d202cce91a5652931d165e3ea1",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 72.2403,
+    "original_hash": "70e71b551b6615b29eacd9b5c6dd260873a6be7c7282ce402884b783c9d8b61f",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 19.6742,
+    "original_hash": "dcf66357f5b81a60e0068eaba447ef61c1dfef917f6aa7471b57313ad868129b",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 8.7116,
+    "original_hash": "cbd74b80c5acec240bf8aa6a371f90c26e2c5347b3599dcce70a164b21faefb8",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 54.4225,
+    "original_hash": "2e3d1f415e2b9509e3a9b8a366f3cacd0c09b318e9a83cef335ff1e6910baf5b",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 22.9515,
+    "original_hash": "0eaf6daeab4c508afe68562f62db4e10824aecdf4653e0d519b7d6863fbd1a64",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 8.8578,
+    "original_hash": "78ff7ff210343a97a4fc377880e2d7fc14c40102d2edcd62e588820db7e1f361",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 17.5718,
+    "original_hash": "25a9115ec3094d2e030c2129a5186c20088daab9987d771f0feed6303fb83605",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 25.247,
+    "original_hash": "a9a146adf6208922f517ff580a02a48e8593d0f32ad491e8108939efb85a266c",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 9.0405,
+    "original_hash": "e2f569aac20661d55b7090a5e79650e3cde8d81d0607f9eab622071f1b6908b8",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 31.8674,
+    "original_hash": "f47239a6b053b0b93189deb9dcd8d0ada2d73e030ab8fb433c124041cef05fad",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 25.3829,
+    "original_hash": "56dd8283159ae63817cb1041f3f0251f62082be76e0ae198f7cb7436058ebdac",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 8.7356,
+    "original_hash": "77b2e2962e478b832f54285cc89ad57aa72f3d4e1daaefd2651816b8f16ff704",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 16.12,
+    "original_hash": "4bccf85e8dbe5ec036897732a00cf1065a3e0793716427f8ca4cb63f00a671c4",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 28.806,
+    "original_hash": "53a3b67dcd2746dc1aa3eb829046a90e0c252ee7950fd0dc2b39018b63477e3d",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 8.4783,
+    "original_hash": "d9f7450c9773f5b8c17a0b146280929dbb97a7ad43b9259ba26479e84c2aa999",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 10.7015,
+    "original_hash": "a1acb76104c2885cb01b6dbfffea46fdd87e1c6ee646d37459a86d7c5dd2fda4",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 24.1818,
+    "original_hash": "84873f986faf41e498a7ff0083e522f963372fabb8ecf41af58681e880cb303b",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 9.1187,
+    "original_hash": "401e4c8a5d76148124e8404ab1ec6c7069827f01115bdcde2a7b66feaae410fb",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 24.7366,
+    "original_hash": "08f3421499bcc4761e8869e37784ae815de7d52757a2f2df0937cab084af7efa",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 13.1025,
+    "original_hash": "b67211b04075fac8d70152bfa3c7e43cc41a24146c1eea7d2c1d9114f8172b14",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 11.2757,
+    "original_hash": "e1e4de115abaa4fa2c50f646df1c6472278e16ee782fa66555172a31be53cd4c",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 9.0916,
+    "original_hash": "94e21d198e3cb9dd0ba86d151d8b06d75d76f7636f6a1e34bd5b53c3d55b0330",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 29.9842,
+    "original_hash": "8f1f93db3a94da52de3bf314d6084a1fc7499d88f5eb1e718e7ebc80426e7cca",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 69.3864,
+    "original_hash": "1cf7911da8ef20d1e624b112f780595d77dd66719b271eae768c089fca442d97",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 9.1091,
+    "original_hash": "184b76bcabac289400cdc2342b30b40fbd8f24dc05389809fd32925c989159ad",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 32.4479,
+    "original_hash": "e903a4ae7714ab2405d4aaf311186b37b520c2109b6f48ae4a446c49f243ff39",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 12.2704,
+    "original_hash": "93834174d6220fe948cf1a92d2c93325cf427dca0aec09e2056751880e03c803",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 55.4668,
+    "original_hash": "7e9e7a85a6bc8e097cdd4319f356d4e81980a285d2f1227762e564af38286c26",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 32.212,
+    "original_hash": "9c93b80887878b3a6c08507e633685d1fe05242eb60cc296305907423081093d",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 34.4729,
+    "original_hash": "e5a534e75c09ce5ecd3c0541b024a4fabc1d77f1f8aaf9792cd09c353aa432bf",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 13.7332,
+    "original_hash": "2d896d2f6b3246e9763a74ae19fee0c27252f75091a16965b1a2c57333b4405a",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 13.2219,
+    "original_hash": "979f25622f92c70f0bfd8e95779c8557b6e27ff3f3dcef2651d843cd924cfa1b",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 25.8029,
+    "original_hash": "22b1f59eeedc1350ed8e4e4fbcef69bb1cdd1bfbedbfbed538c08ed19581f042",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 10.9373,
+    "original_hash": "48f15fd3a87a159b62b956863b482b11386b4e05670d4409cea23eb5ec954fc8",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 25.8679,
+    "original_hash": "a8fa875c7e71ede0d875ee232608fec1438e970005db41416b24a92ef790729f",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 14.0146,
+    "original_hash": "1920c47d6d63f8c701249d18d8c78037ad7284af41a8e2aeb82988196fb4ced4",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 71.5436,
+    "original_hash": "ad5dee16b0fd85ac2ec1c8e12082aa4214c41ab728fce573a7190e38df77ce3f",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 12.5038,
+    "original_hash": "a50e2e4ff4a2de4c7da74661789dfb0ef6c6da44c6153f69296ec5ebf61e03be",
+    "integrity": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 73.5327,
+    "original_hash": "f58d216bc11a76814f3a8a35c2c0789ea9f024a540f7cfb5a253e80f35936252",
+    "integrity": true
+  }
+]

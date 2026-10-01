@@ -1,0 +1,14 @@
+[
+  {
+    "size_mb": 100,
+    "all_clouds_avg_sec": 1.0611,
+    "all_clouds_mbps": 94.24,
+    "iterations": 5
+  },
+  {
+    "size_mb": 500,
+    "all_clouds_avg_sec": 5.5929,
+    "all_clouds_mbps": 89.4,
+    "iterations": 5
+  }
+]

@@ -1,0 +1,44 @@
+{
+  "Cloud_0_AWS": {
+    "pieces_owned": [
+      0,
+      1,
+      2
+    ],
+    "keys_stored": [
+      3,
+      4,
+      5
+    ],
+    "key_source_cloud": "Cloud_1_GCP",
+    "can_decrypt_own": false
+  },
+  "Cloud_1_GCP": {
+    "pieces_owned": [
+      3,
+      4,
+      5
+    ],
+    "keys_stored": [
+      6,
+      7,
+      8
+    ],
+    "key_source_cloud": "Cloud_2_Azure",
+    "can_decrypt_own": false
+  },
+  "Cloud_2_Azure": {
+    "pieces_owned": [
+      6,
+      7,
+      8
+    ],
+    "keys_stored": [
+      0,
+      1,
+      2
+    ],
+    "key_source_cloud": "Cloud_0_AWS",
+    "can_decrypt_own": false
+  }
+}

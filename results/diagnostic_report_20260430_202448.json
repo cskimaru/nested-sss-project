@@ -1,0 +1,63 @@
+{
+  "test_timestamp": "20260430_202448",
+  "iterations": [
+    {
+      "iteration": 1,
+      "upload_sec": 13.1067,
+      "upload_mbps": 76.3,
+      "download_sec": 11.6454,
+      "download_mbps": 85.87
+    },
+    {
+      "iteration": 2,
+      "upload_sec": 69.6591,
+      "upload_mbps": 14.36,
+      "download_sec": 11.6094,
+      "download_mbps": 86.14
+    },
+    {
+      "iteration": 3,
+      "upload_sec": 42.2321,
+      "upload_mbps": 23.68,
+      "download_sec": 11.6972,
+      "download_mbps": 85.49
+    },
+    {
+      "iteration": 4,
+      "upload_sec": 31.298,
+      "upload_mbps": 31.95,
+      "download_sec": 11.6495,
+      "download_mbps": 85.84
+    },
+    {
+      "iteration": 5,
+      "upload_sec": 40.9631,
+      "upload_mbps": 24.41,
+      "download_sec": 11.6744,
+      "download_mbps": 85.66
+    }
+  ],
+  "upload_stats": {
+    "mean_mbps": 34.14,
+    "min_mbps": 14.36,
+    "max_mbps": 76.3,
+    "range_mbps": 61.94
+  },
+  "download_stats": {
+    "mean_mbps": 85.8,
+    "min_mbps": 85.49,
+    "max_mbps": 86.14
+  },
+  "tcp_analysis": {
+    "total_packets": 1014235,
+    "retransmissions": 66,
+    "resets": 0,
+    "retrans_rate_pct": 0.01
+  },
+  "files_created": {
+    "pcap": "results/tcpdump_20260430_202448.pcap",
+    "nic_before": "results/nic_stats_before.txt",
+    "nic_after": "results/nic_stats_after.txt",
+    "buffer_info": "results/ethtool_buffer_size.txt"
+  }
+}

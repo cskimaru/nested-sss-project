@@ -1,0 +1,3202 @@
+[
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 50.8966,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 50.4628,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 50.274,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 48.5014,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 51.0523,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 54.127,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 57.7939,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 51.6639,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 53.6521,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 53.8131,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 11,
+    "upload_time": 0,
+    "throughput_mbps": 50.8226,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 12,
+    "upload_time": 0,
+    "throughput_mbps": 54.4892,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 13,
+    "upload_time": 0,
+    "throughput_mbps": 54.5726,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 14,
+    "upload_time": 0,
+    "throughput_mbps": 53.5165,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 15,
+    "upload_time": 0,
+    "throughput_mbps": 55.7849,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 16,
+    "upload_time": 0,
+    "throughput_mbps": 55.4361,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 17,
+    "upload_time": 0,
+    "throughput_mbps": 56.0169,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 18,
+    "upload_time": 0,
+    "throughput_mbps": 54.9693,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 19,
+    "upload_time": 0,
+    "throughput_mbps": 51.9886,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 100,
+    "run": 20,
+    "upload_time": 0,
+    "throughput_mbps": 51.8304,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 55.9924,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 62.4112,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 54.9293,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 54.908,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 54.9179,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 53.8805,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 54.902,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 56.9646,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 59.5663,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 59.4547,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 11,
+    "upload_time": 0,
+    "throughput_mbps": 59.1717,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 12,
+    "upload_time": 0,
+    "throughput_mbps": 57.1902,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 13,
+    "upload_time": 0,
+    "throughput_mbps": 60.0567,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 14,
+    "upload_time": 0,
+    "throughput_mbps": 59.1636,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 15,
+    "upload_time": 0,
+    "throughput_mbps": 58.3586,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 16,
+    "upload_time": 0,
+    "throughput_mbps": 58.6525,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 17,
+    "upload_time": 0,
+    "throughput_mbps": 58.7819,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 18,
+    "upload_time": 0,
+    "throughput_mbps": 58.7178,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 19,
+    "upload_time": 0,
+    "throughput_mbps": 56.5103,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 200,
+    "run": 20,
+    "upload_time": 0,
+    "throughput_mbps": 58.6585,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 57.4953,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 57.9372,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 57.9489,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 59.1809,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 57.7853,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 57.6864,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 56.0754,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 58.044,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 58.3079,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 57.7167,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 11,
+    "upload_time": 0,
+    "throughput_mbps": 58.5449,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 12,
+    "upload_time": 0,
+    "throughput_mbps": 58.0557,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 13,
+    "upload_time": 0,
+    "throughput_mbps": 58.2094,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 14,
+    "upload_time": 0,
+    "throughput_mbps": 57.8566,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 15,
+    "upload_time": 0,
+    "throughput_mbps": 57.5021,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 16,
+    "upload_time": 0,
+    "throughput_mbps": 58.0176,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 17,
+    "upload_time": 0,
+    "throughput_mbps": 57.1614,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 18,
+    "upload_time": 0,
+    "throughput_mbps": 59.5152,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 19,
+    "upload_time": 0,
+    "throughput_mbps": 57.3006,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 300,
+    "run": 20,
+    "upload_time": 0,
+    "throughput_mbps": 56.8347,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 58.1562,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 58.9649,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 57.6926,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 57.6003,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 57.0209,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 58.0864,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 57.322,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 58.287,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 58.6542,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 57.7157,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 11,
+    "upload_time": 0,
+    "throughput_mbps": 58.9832,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 12,
+    "upload_time": 0,
+    "throughput_mbps": 58.2304,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 13,
+    "upload_time": 0,
+    "throughput_mbps": 57.8983,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 14,
+    "upload_time": 0,
+    "throughput_mbps": 58.5347,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 15,
+    "upload_time": 0,
+    "throughput_mbps": 58.8346,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 16,
+    "upload_time": 0,
+    "throughput_mbps": 58.0629,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 17,
+    "upload_time": 0,
+    "throughput_mbps": 56.147,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 18,
+    "upload_time": 0,
+    "throughput_mbps": 58.0955,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 19,
+    "upload_time": 0,
+    "throughput_mbps": 58.61,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 400,
+    "run": 20,
+    "upload_time": 0,
+    "throughput_mbps": 57.8411,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 52.4248,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 51.7735,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 54.9944,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 54.7614,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 53.4791,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 54.5283,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 54.2357,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 53.0926,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 55.1094,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 54.3793,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 11,
+    "upload_time": 0,
+    "throughput_mbps": 55.0598,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 12,
+    "upload_time": 0,
+    "throughput_mbps": 54.6409,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 13,
+    "upload_time": 0,
+    "throughput_mbps": 53.8688,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 14,
+    "upload_time": 0,
+    "throughput_mbps": 55.046,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 15,
+    "upload_time": 0,
+    "throughput_mbps": 54.4352,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 16,
+    "upload_time": 0,
+    "throughput_mbps": 54.0339,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 17,
+    "upload_time": 0,
+    "throughput_mbps": 55.2666,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 18,
+    "upload_time": 0,
+    "throughput_mbps": 55.2801,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 19,
+    "upload_time": 0,
+    "throughput_mbps": 54.6227,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 500,
+    "run": 20,
+    "upload_time": 0,
+    "throughput_mbps": 55.6651,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 45.4439,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 54.5299,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 54.7503,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 55.2844,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 55.0511,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 54.2721,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 53.3072,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 51.2136,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 54.6333,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 54.9353,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 11,
+    "upload_time": 0,
+    "throughput_mbps": 55.8246,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 12,
+    "upload_time": 0,
+    "throughput_mbps": 54.6495,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 13,
+    "upload_time": 0,
+    "throughput_mbps": 54.0509,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 14,
+    "upload_time": 0,
+    "throughput_mbps": 54.5862,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 15,
+    "upload_time": 0,
+    "throughput_mbps": 54.0998,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 16,
+    "upload_time": 0,
+    "throughput_mbps": 53.2207,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 17,
+    "upload_time": 0,
+    "throughput_mbps": 54.117,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 18,
+    "upload_time": 0,
+    "throughput_mbps": 53.9657,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 19,
+    "upload_time": 0,
+    "throughput_mbps": 54.1751,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 600,
+    "run": 20,
+    "upload_time": 0,
+    "throughput_mbps": 53.9384,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 53.926,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 54.9902,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 54.4909,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 55.5122,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 54.2128,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 53.5985,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 54.2613,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 55.3152,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 55.1195,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 52.4344,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 11,
+    "upload_time": 0,
+    "throughput_mbps": 53.9292,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 12,
+    "upload_time": 0,
+    "throughput_mbps": 55.0938,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 13,
+    "upload_time": 0,
+    "throughput_mbps": 53.4139,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 14,
+    "upload_time": 0,
+    "throughput_mbps": 55.4864,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 15,
+    "upload_time": 0,
+    "throughput_mbps": 54.4192,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 16,
+    "upload_time": 0,
+    "throughput_mbps": 55.1285,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 17,
+    "upload_time": 0,
+    "throughput_mbps": 53.8443,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 18,
+    "upload_time": 0,
+    "throughput_mbps": 55.2109,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 19,
+    "upload_time": 0,
+    "throughput_mbps": 54.1957,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 700,
+    "run": 20,
+    "upload_time": 0,
+    "throughput_mbps": 55.4877,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 28.1668,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 53.436,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 54.4791,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 55.0265,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 55.0999,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 53.5641,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 53.6305,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 55.0379,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 54.6791,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 55.2865,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 11,
+    "upload_time": 0,
+    "throughput_mbps": 53.8423,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 12,
+    "upload_time": 0,
+    "throughput_mbps": 53.509,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 13,
+    "upload_time": 0,
+    "throughput_mbps": 55.0145,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 14,
+    "upload_time": 0,
+    "throughput_mbps": 54.5933,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 15,
+    "upload_time": 0,
+    "throughput_mbps": 55.1836,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 16,
+    "upload_time": 0,
+    "throughput_mbps": 54.9968,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 17,
+    "upload_time": 0,
+    "throughput_mbps": 53.9136,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 18,
+    "upload_time": 0,
+    "throughput_mbps": 52.3062,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 19,
+    "upload_time": 0,
+    "throughput_mbps": 53.9693,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 800,
+    "run": 20,
+    "upload_time": 0,
+    "throughput_mbps": 53.0766,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 30.3699,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 52.7161,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 27.1581,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 53.5422,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 27.266,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 54.6141,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 54.7171,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 52.5291,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 54.3751,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 25.5108,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 11,
+    "upload_time": 0,
+    "throughput_mbps": 54.3834,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 12,
+    "upload_time": 0,
+    "throughput_mbps": 54.5567,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 13,
+    "upload_time": 0,
+    "throughput_mbps": 54.1515,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 14,
+    "upload_time": 0,
+    "throughput_mbps": 54.369,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 15,
+    "upload_time": 0,
+    "throughput_mbps": 36.1235,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 16,
+    "upload_time": 0,
+    "throughput_mbps": 55.484,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 17,
+    "upload_time": 0,
+    "throughput_mbps": 53.7538,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 18,
+    "upload_time": 0,
+    "throughput_mbps": 55.0912,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 19,
+    "upload_time": 0,
+    "throughput_mbps": 53.7337,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 900,
+    "run": 20,
+    "upload_time": 0,
+    "throughput_mbps": 32.9015,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 43.6034,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 37.3725,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 55.0252,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 16.8409,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 54.4333,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 52.4733,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 54.5712,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 53.4095,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 54.2089,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 54.245,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 11,
+    "upload_time": 0,
+    "throughput_mbps": 35.2446,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 12,
+    "upload_time": 0,
+    "throughput_mbps": 55.0516,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 13,
+    "upload_time": 0,
+    "throughput_mbps": 53.8176,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 14,
+    "upload_time": 0,
+    "throughput_mbps": 54.351,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 15,
+    "upload_time": 0,
+    "throughput_mbps": 53.0248,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 16,
+    "upload_time": 0,
+    "throughput_mbps": 27.518,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 17,
+    "upload_time": 0,
+    "throughput_mbps": 53.164,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 18,
+    "upload_time": 0,
+    "throughput_mbps": 23.627,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 19,
+    "upload_time": 0,
+    "throughput_mbps": 53.7457,
+    "success": true
+  },
+  {
+    "mode": "sequential",
+    "size_mb": 1000,
+    "run": 20,
+    "upload_time": 0,
+    "throughput_mbps": 46.4784,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 84.3813,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 83.1934,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 85.22,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 79.8073,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 82.5418,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 78.6541,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 83.5731,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 85.8451,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 85.5093,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 85.1654,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 11,
+    "upload_time": 0,
+    "throughput_mbps": 77.3833,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 12,
+    "upload_time": 0,
+    "throughput_mbps": 83.8576,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 13,
+    "upload_time": 0,
+    "throughput_mbps": 83.573,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 14,
+    "upload_time": 0,
+    "throughput_mbps": 83.0341,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 15,
+    "upload_time": 0,
+    "throughput_mbps": 83.9925,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 16,
+    "upload_time": 0,
+    "throughput_mbps": 83.9426,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 17,
+    "upload_time": 0,
+    "throughput_mbps": 84.0603,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 18,
+    "upload_time": 0,
+    "throughput_mbps": 84.2223,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 19,
+    "upload_time": 0,
+    "throughput_mbps": 84.6175,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 100,
+    "run": 20,
+    "upload_time": 0,
+    "throughput_mbps": 77.3032,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 79.7173,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 83.5476,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 82.327,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 82.5183,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 81.5309,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 84.2012,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 84.9827,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 84.039,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 85.2072,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 83.7389,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 11,
+    "upload_time": 0,
+    "throughput_mbps": 84.2283,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 12,
+    "upload_time": 0,
+    "throughput_mbps": 84.2232,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 13,
+    "upload_time": 0,
+    "throughput_mbps": 84.4398,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 14,
+    "upload_time": 0,
+    "throughput_mbps": 81.1664,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 15,
+    "upload_time": 0,
+    "throughput_mbps": 81.7961,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 16,
+    "upload_time": 0,
+    "throughput_mbps": 83.2342,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 17,
+    "upload_time": 0,
+    "throughput_mbps": 84.056,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 18,
+    "upload_time": 0,
+    "throughput_mbps": 84.8738,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 19,
+    "upload_time": 0,
+    "throughput_mbps": 84.7373,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 200,
+    "run": 20,
+    "upload_time": 0,
+    "throughput_mbps": 85.0292,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 80.8947,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 82.4156,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 82.0534,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 82.7823,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 81.7139,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 82.425,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 82.3716,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 79.8326,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 80.6563,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 80.1269,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 11,
+    "upload_time": 0,
+    "throughput_mbps": 81.1518,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 12,
+    "upload_time": 0,
+    "throughput_mbps": 82.5518,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 13,
+    "upload_time": 0,
+    "throughput_mbps": 82.5562,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 14,
+    "upload_time": 0,
+    "throughput_mbps": 82.6026,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 15,
+    "upload_time": 0,
+    "throughput_mbps": 81.787,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 16,
+    "upload_time": 0,
+    "throughput_mbps": 81.0914,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 17,
+    "upload_time": 0,
+    "throughput_mbps": 81.8768,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 18,
+    "upload_time": 0,
+    "throughput_mbps": 81.625,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 19,
+    "upload_time": 0,
+    "throughput_mbps": 82.5058,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 300,
+    "run": 20,
+    "upload_time": 0,
+    "throughput_mbps": 81.2173,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 81.0668,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 81.0616,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 80.7059,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 83.5519,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 82.4029,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 81.3719,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 82.9031,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 82.3284,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 82.7555,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 81.0032,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 11,
+    "upload_time": 0,
+    "throughput_mbps": 81.734,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 12,
+    "upload_time": 0,
+    "throughput_mbps": 82.1171,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 13,
+    "upload_time": 0,
+    "throughput_mbps": 82.3523,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 14,
+    "upload_time": 0,
+    "throughput_mbps": 81.8722,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 15,
+    "upload_time": 0,
+    "throughput_mbps": 81.0365,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 16,
+    "upload_time": 0,
+    "throughput_mbps": 81.8244,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 17,
+    "upload_time": 0,
+    "throughput_mbps": 82.7873,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 18,
+    "upload_time": 0,
+    "throughput_mbps": 82.4273,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 19,
+    "upload_time": 0,
+    "throughput_mbps": 82.0659,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 400,
+    "run": 20,
+    "upload_time": 0,
+    "throughput_mbps": 81.2778,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 76.387,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 78.2467,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 82.1835,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 77.3536,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 79.2286,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 80.2827,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 77.576,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 81.3768,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 80.5929,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 77.7781,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 11,
+    "upload_time": 0,
+    "throughput_mbps": 79.9362,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 12,
+    "upload_time": 0,
+    "throughput_mbps": 80.5322,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 13,
+    "upload_time": 0,
+    "throughput_mbps": 78.7937,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 14,
+    "upload_time": 0,
+    "throughput_mbps": 80.4124,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 15,
+    "upload_time": 0,
+    "throughput_mbps": 82.1632,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 16,
+    "upload_time": 0,
+    "throughput_mbps": 79.6092,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 17,
+    "upload_time": 0,
+    "throughput_mbps": 78.143,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 18,
+    "upload_time": 0,
+    "throughput_mbps": 80.5459,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 19,
+    "upload_time": 0,
+    "throughput_mbps": 78.873,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 500,
+    "run": 20,
+    "upload_time": 0,
+    "throughput_mbps": 78.795,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 79.8856,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 81.595,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 80.1293,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 77.9949,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 79.2708,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 76.4958,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 80.1731,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 80.415,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 80.8203,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 79.5702,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 11,
+    "upload_time": 0,
+    "throughput_mbps": 75.6107,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 12,
+    "upload_time": 0,
+    "throughput_mbps": 82.29,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 13,
+    "upload_time": 0,
+    "throughput_mbps": 77.5605,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 14,
+    "upload_time": 0,
+    "throughput_mbps": 80.6769,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 15,
+    "upload_time": 0,
+    "throughput_mbps": 78.3438,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 16,
+    "upload_time": 0,
+    "throughput_mbps": 80.7147,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 17,
+    "upload_time": 0,
+    "throughput_mbps": 78.1141,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 18,
+    "upload_time": 0,
+    "throughput_mbps": 81.0099,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 19,
+    "upload_time": 0,
+    "throughput_mbps": 79.8729,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 600,
+    "run": 20,
+    "upload_time": 0,
+    "throughput_mbps": 80.7955,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 45.4528,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 79.4782,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 83.3913,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 81.1692,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 83.3111,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 82.7164,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 82.5558,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 80.0735,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 79.2622,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 79.659,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 11,
+    "upload_time": 0,
+    "throughput_mbps": 77.2557,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 12,
+    "upload_time": 0,
+    "throughput_mbps": 82.1132,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 13,
+    "upload_time": 0,
+    "throughput_mbps": 80.5971,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 14,
+    "upload_time": 0,
+    "throughput_mbps": 80.273,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 15,
+    "upload_time": 0,
+    "throughput_mbps": 76.2318,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 16,
+    "upload_time": 0,
+    "throughput_mbps": 26.3961,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 17,
+    "upload_time": 0,
+    "throughput_mbps": 77.5708,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 18,
+    "upload_time": 0,
+    "throughput_mbps": 81.5814,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 19,
+    "upload_time": 0,
+    "throughput_mbps": 78.6881,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 700,
+    "run": 20,
+    "upload_time": 0,
+    "throughput_mbps": 80.8348,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 60.5711,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 81.6016,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 81.4782,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 83.06,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 80.9779,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 73.9383,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 82.2504,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 81.5989,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 79.5809,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 82.6162,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 11,
+    "upload_time": 0,
+    "throughput_mbps": 56.5234,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 12,
+    "upload_time": 0,
+    "throughput_mbps": 81.0126,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 13,
+    "upload_time": 0,
+    "throughput_mbps": 80.9361,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 14,
+    "upload_time": 0,
+    "throughput_mbps": 86.0102,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 15,
+    "upload_time": 0,
+    "throughput_mbps": 79.4683,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 16,
+    "upload_time": 0,
+    "throughput_mbps": 80.2749,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 17,
+    "upload_time": 0,
+    "throughput_mbps": 58.4189,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 18,
+    "upload_time": 0,
+    "throughput_mbps": 79.9129,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 19,
+    "upload_time": 0,
+    "throughput_mbps": 55.1659,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 800,
+    "run": 20,
+    "upload_time": 0,
+    "throughput_mbps": 83.8621,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 82.7303,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 26.6454,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 81.523,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 26.4635,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 78.9512,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 78.1975,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 81.023,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 79.6517,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 79.7996,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 77.1494,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 11,
+    "upload_time": 0,
+    "throughput_mbps": 80.5982,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 12,
+    "upload_time": 0,
+    "throughput_mbps": 75.6015,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 13,
+    "upload_time": 0,
+    "throughput_mbps": 81.1476,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 14,
+    "upload_time": 0,
+    "throughput_mbps": 29.2844,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 15,
+    "upload_time": 0,
+    "throughput_mbps": 80.7917,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 16,
+    "upload_time": 0,
+    "throughput_mbps": 76.0121,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 17,
+    "upload_time": 0,
+    "throughput_mbps": 56.6573,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 18,
+    "upload_time": 0,
+    "throughput_mbps": 79.7905,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 19,
+    "upload_time": 0,
+    "throughput_mbps": 41.115,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 900,
+    "run": 20,
+    "upload_time": 0,
+    "throughput_mbps": 79.9725,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 1,
+    "upload_time": 0,
+    "throughput_mbps": 39.9753,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 2,
+    "upload_time": 0,
+    "throughput_mbps": 84.0715,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 3,
+    "upload_time": 0,
+    "throughput_mbps": 76.7804,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 4,
+    "upload_time": 0,
+    "throughput_mbps": 80.0732,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 5,
+    "upload_time": 0,
+    "throughput_mbps": 78.4004,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 6,
+    "upload_time": 0,
+    "throughput_mbps": 80.7969,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 7,
+    "upload_time": 0,
+    "throughput_mbps": 80.4908,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 8,
+    "upload_time": 0,
+    "throughput_mbps": 82.6,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 9,
+    "upload_time": 0,
+    "throughput_mbps": 77.6142,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 10,
+    "upload_time": 0,
+    "throughput_mbps": 83.4211,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 11,
+    "upload_time": 0,
+    "throughput_mbps": 69.1539,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 12,
+    "upload_time": 0,
+    "throughput_mbps": 80.4321,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 13,
+    "upload_time": 0,
+    "throughput_mbps": 80.1193,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 14,
+    "upload_time": 0,
+    "throughput_mbps": 80.5465,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 15,
+    "upload_time": 0,
+    "throughput_mbps": 79.8094,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 16,
+    "upload_time": 0,
+    "throughput_mbps": 81.8077,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 17,
+    "upload_time": 0,
+    "throughput_mbps": 48.0933,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 18,
+    "upload_time": 0,
+    "throughput_mbps": 82.9117,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 19,
+    "upload_time": 0,
+    "throughput_mbps": 20.4991,
+    "success": true
+  },
+  {
+    "mode": "parallel",
+    "size_mb": 1000,
+    "run": 20,
+    "upload_time": 0,
+    "throughput_mbps": 81.803,
+    "success": true
+  }
+]

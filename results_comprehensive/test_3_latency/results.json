@@ -1,0 +1,28 @@
+[
+  {
+    "latency_ms": 0,
+    "size_mb": 100,
+    "run": 100,
+    "timestamp": "2026-05-20T16:06:51.045811",
+    "upload_sec": 1.0441457799170166,
+    "upload_mbps": 95.77,
+    "download_sec": 0.9463448571041226,
+    "download_mbps": 105.67,
+    "integrity": true,
+    "rtt_sec": 1.99,
+    "success": true
+  },
+  {
+    "latency_ms": 0,
+    "size_mb": 200,
+    "run": 100,
+    "timestamp": "2026-05-20T16:16:26.939656",
+    "upload_sec": 2.041368193924427,
+    "upload_mbps": 97.97,
+    "download_sec": 1.8199676470831037,
+    "download_mbps": 109.89,
+    "integrity": true,
+    "rtt_sec": 3.861,
+    "success": true
+  }
+]

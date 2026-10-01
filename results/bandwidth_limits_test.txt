@@ -1,9 +1,0 @@
-BANDWIDTH LIMITATIONS TEST RESULTS
-======================================================================
-
-Unlimited                 1000/1000/1000              95.2 MB/s
-Balanced                  100/100/100                 70.4 MB/s
-Mixed Speed               100/50/25                   56.5 MB/s
-One Slow Cloud            100/100/10                  26.5 MB/s
-Budget Providers          50/30/20                    47.5 MB/s
-Extreme Disparity         100/50/5                    14.1 MB/s

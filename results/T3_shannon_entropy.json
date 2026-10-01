@@ -1,0 +1,83 @@
+[
+  {
+    "file_type": "random_binary",
+    "original_entropy": 8.0,
+    "piece_entropies": [
+      8.0,
+      8.0,
+      8.0,
+      8.0,
+      8.0,
+      8.0,
+      8.0,
+      8.0,
+      8.0
+    ],
+    "encrypted_entropies": [
+      8.0,
+      8.0,
+      8.0,
+      8.0,
+      8.0,
+      8.0,
+      8.0,
+      8.0,
+      8.0
+    ],
+    "avg_encrypted": 8.0
+  },
+  {
+    "file_type": "text_repeated",
+    "original_entropy": 4.4411,
+    "piece_entropies": [
+      4.4411,
+      4.4411,
+      4.4411,
+      4.4411,
+      4.4411,
+      4.4411,
+      4.4411,
+      4.4411,
+      4.4411
+    ],
+    "encrypted_entropies": [
+      8.0,
+      8.0,
+      8.0,
+      8.0,
+      8.0,
+      8.0,
+      8.0,
+      8.0,
+      8.0
+    ],
+    "avg_encrypted": 8.0
+  },
+  {
+    "file_type": "json_structured",
+    "original_entropy": 3.3872,
+    "piece_entropies": [
+      3.3872,
+      3.3872,
+      3.3872,
+      3.3872,
+      3.3872,
+      3.3872,
+      3.3872,
+      3.3872,
+      3.3872
+    ],
+    "encrypted_entropies": [
+      7.9999,
+      7.9999,
+      7.9999,
+      7.9999,
+      7.9999,
+      7.9999,
+      7.9999,
+      7.9999,
+      7.9999
+    ],
+    "avg_encrypted": 7.9999
+  }
+]

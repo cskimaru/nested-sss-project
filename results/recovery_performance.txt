@@ -1,8 +1,0 @@
-RECOVERY/DOWNLOAD PERFORMANCE RESULTS
-======================================================================
-
-100MB: Normal=26.8 MB/s, Slow=66.8 MB/s (-149.5%)
-300MB: Normal=23.5 MB/s, Slow=44.1 MB/s (-87.7%)
-500MB: Normal=28.7 MB/s, Slow=50.6 MB/s (-75.9%)
-
-Average: 26.3 MB/s (normal), 53.8 MB/s (degraded)

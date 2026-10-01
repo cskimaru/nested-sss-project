@@ -1,0 +1,29 @@
+[
+  {
+    "size_mb": 100,
+    "split_sec": 0.0982,
+    "encrypt_sec": 0.6014,
+    "shamir_sec": 0.0001,
+    "upload_sec": 1.0438,
+    "download_sec": 1.1711,
+    "total_sec": 2.9145
+  },
+  {
+    "size_mb": 200,
+    "split_sec": 0.1796,
+    "encrypt_sec": 1.5149,
+    "shamir_sec": 0.0001,
+    "upload_sec": 1.9632,
+    "download_sec": 1.9583,
+    "total_sec": 5.616
+  },
+  {
+    "size_mb": 500,
+    "split_sec": 0.4447,
+    "encrypt_sec": 12.8904,
+    "shamir_sec": 0.0,
+    "upload_sec": 4.8979,
+    "download_sec": 4.9148,
+    "total_sec": 23.1479
+  }
+]
