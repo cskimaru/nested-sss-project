@@ -4,7 +4,7 @@ Run this before starting a fresh T10 experiment.
 """
 import os, sys, boto3
 sys.path.insert(0, os.path.expanduser("~"))
-from real_csp_config import CSP_CONFIG
+from real_csp_config import CLOUDS as CSP_CONFIG
 from botocore.config import Config
 
 for name, c in CSP_CONFIG.items():

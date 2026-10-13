@@ -45,36 +45,8 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from cryptography.hazmat.backends import default_backend
 
 # ── Credentials ──────────────────────────────────────────────────────────────
-try:
-    import sys; sys.path.insert(0, os.path.expanduser("~"))
-    from real_csp_config import CSP_CONFIG
-except ImportError:
-    CSP_CONFIG = {
-        "Wasabi": {
-            "endpoint": "https://s3.ap-northeast-1.wasabisys.com",
-            "bucket":   "nss-research",
-            "ak":       "REPLACE_ME",
-            "sk":       "REPLACE_ME",
-            "region":   "ap-northeast-1",
-            "provider": "Wasabi (Osaka)",
-        },
-        "B2": {
-            "endpoint": "https://s3.us-east-005.backblazeb2.com",
-            "bucket":   "sucket",
-            "ak":       "REPLACE_ME",
-            "sk":       "REPLACE_ME",
-            "region":   "us-east-005",
-            "provider": "Backblaze B2 (US-East)",
-        },
-        "R2": {
-            "endpoint": "https://REPLACE_ME.r2.cloudflarestorage.com",
-            "bucket":   "nss-research",
-            "ak":       "REPLACE_ME",
-            "sk":       "REPLACE_ME",
-            "region":   "auto",
-            "provider": "Cloudflare R2 (Osaka)",
-        },
-    }
+import sys; sys.path.insert(0, os.path.expanduser("~"))
+from real_csp_config import CLOUDS as CSP_CONFIG
 
 # ── Test parameters ───────────────────────────────────────────────────────────
 FILE_SIZES   = [100, 200, 300]    # MB
@@ -468,7 +440,7 @@ print("=" * 75)
 print("T10 v2 — Data Availability via Erasure Coding (Real CSPs)")
 print("NSS M2 | Kyoto Institute of Technology | Noah Kimaru | Masuda Hideo")
 print("=" * 75)
-print(f"CSPs      : {', '.join(f'{n} ({CSP_CONFIG[n][\"provider\"]})' for n in CL)}")
+print("CSPs      : " + ", ".join(f"{n} ({CSP_CONFIG[n]['provider']})" for n in CL))
 print(f"Sizes     : {FILE_SIZES} MB  |  Iterations: {ITERATIONS}")
 print(f"HC policy : {HC_TIMEOUT}s timeout × {HC_RETRIES} retries before OFFLINE")
 print(f"Upload    : PARALLEL (total = slowest CSP's time)")
