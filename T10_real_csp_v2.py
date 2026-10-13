@@ -2,38 +2,53 @@
 T10 v2 — Data Availability via Erasure Coding (Real CSPs)
 NSS M2 Research | Kyoto Institute of Technology | Noah Kimaru | Masuda Hideo
 
-Improvements over v1:
-  1. Per-CSP upload timing (not just total wall-clock)
-  2. Parallel uploads with per-CSP success/fail tracking
-  3. Real health check: timeout + 3 retry attempts before declaring offline
-  4. Dynamic skip: HC runs before every download; offline CSPs auto-skipped
-  5. Degraded upload: if 1 CSP fails, continues with 2/3 and marks file degraded
-  6. SHA-256 integrity (not MD5)
-  7. Per-CSP per-iteration timing recorded in results JSON
+UPLOAD TIMING EXPLAINED
+──────────────────────
+All 3 CSP uploads run in PARALLEL (ThreadPoolExecutor, max_workers=3).
+  • per_csp_ms  = each CSP's individual upload duration (its own clock)
+  • total_ms    = wall-clock from first thread start to last thread finish
+                = time of the SLOWEST CSP (B2 dominates at ~130s for 100MB)
 
-Erasure coding storage overhead (always 1.5x, even all CSPs online):
-  100 MB file → 50 MB shard_0 + 50 MB shard_1 + 50 MB XOR_parity = 150 MB stored
-  Any 2 of 3 shards reconstruct the original. Parity cost is permanent — not removed
-  when all CSPs are online. The benefit is: if any 1 CSP is offline you still recover.
+  Example for 100MB:
+    Wasabi  →  4,500ms  ┐
+    R2      → 15,000ms  ├── all running simultaneously
+    B2      →130,000ms  ┘
+    total_ms = 130,000ms  (not 149,500ms — they overlap)
+
+ERASURE SCENARIO (realistic simulation)
+────────────────────────────────────────
+For each ERASURE iteration one CSP is genuinely blocked by replacing its
+endpoint with an unreachable address (http://0.0.0.0:1).
+  1. HC runs → blocked CSP fails all 3 retries → marked OFFLINE
+  2. Upload runs → skips blocked CSP (only 2 CSPs receive pieces)
+  3. Normal download → uses 2 available CSPs, XOR reconstructs missing shard
+  4. Erasure download → same path (system already adapted from step 2)
+  5. Endpoint restored → next iteration all 3 CSPs online again
+
+This is as close to a real multi-cloud outage as possible without firewall rules.
+The blocked CSP rotation: B2 → R2 → Wasabi → B2 → R2 across the 5 iterations.
+
+STORAGE OVERHEAD
+────────────────
+1.50x is permanent — it does NOT change when all CSPs are online.
+XOR erasure always stores: shard_0 (50%) + shard_1 (50%) + parity (50%) = 150%
+Parity is the price of being able to recover from any 1 CSP going offline.
 """
 
-import os, json, time, secrets, hashlib, math, statistics, threading
+import os, json, time, secrets, hashlib, math, statistics, copy
 import boto3
-from concurrent.futures import ThreadPoolExecutor, as_completed, wait, FIRST_COMPLETED
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from botocore.config import Config
-from botocore.exceptions import ClientError, EndpointResolutionError
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from cryptography.hazmat.backends import default_backend
 
-# ── Credentials (from ~/real_csp_config.py on workstation) ──────────────────
-# Copy real_csp_config.py into this repo or adjust the import path as needed.
+# ── Credentials ──────────────────────────────────────────────────────────────
 try:
     import sys; sys.path.insert(0, os.path.expanduser("~"))
     from real_csp_config import CSP_CONFIG
 except ImportError:
-    # Inline fallback — update with your actual credentials
     CSP_CONFIG = {
         "Wasabi": {
             "endpoint": "https://s3.ap-northeast-1.wasabisys.com",
@@ -42,7 +57,6 @@ except ImportError:
             "sk":       "REPLACE_ME",
             "region":   "ap-northeast-1",
             "provider": "Wasabi (Osaka)",
-            "rtt_ms":   4,
         },
         "B2": {
             "endpoint": "https://s3.us-east-005.backblazeb2.com",
@@ -51,7 +65,6 @@ except ImportError:
             "sk":       "REPLACE_ME",
             "region":   "us-east-005",
             "provider": "Backblaze B2 (US-East)",
-            "rtt_ms":   120,
         },
         "R2": {
             "endpoint": "https://REPLACE_ME.r2.cloudflarestorage.com",
@@ -60,21 +73,20 @@ except ImportError:
             "sk":       "REPLACE_ME",
             "region":   "auto",
             "provider": "Cloudflare R2 (Osaka)",
-            "rtt_ms":   3,
         },
     }
 
-# ── Test parameters ──────────────────────────────────────────────────────────
-FILE_SIZES  = [100, 200, 300]          # MB
-ITERATIONS  = 5
-HC_TIMEOUT  = 10                       # seconds per health-check attempt
-HC_RETRIES  = 3                        # attempts before declaring offline
-RESULT_FILE = os.path.expanduser("~/nss_test_results/T10/T10_real_csp_v2.json")
+# ── Test parameters ───────────────────────────────────────────────────────────
+FILE_SIZES   = [100, 200, 300]    # MB
+ITERATIONS   = 5
+HC_TIMEOUT   = 10                 # seconds, per HC attempt
+HC_RETRIES   = 3                  # attempts before declaring CSP offline
+RESULT_FILE  = os.path.expanduser("~/nss_test_results/T10/T10_real_csp_v2.json")
 os.makedirs(os.path.dirname(RESULT_FILE), exist_ok=True)
 
-CL = list(CSP_CONFIG.keys())          # ["Wasabi", "B2", "R2"]
+CL = list(CSP_CONFIG.keys())     # ["Wasabi", "B2", "R2"]
 
-# ── Shamir secret sharing (k=2, n=3, prime field) ───────────────────────────
+# ── Shamir secret sharing (k=2, n=3) ─────────────────────────────────────────
 P = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F
 
 def shamir_split(secret_bytes, p=P):
@@ -88,62 +100,28 @@ def shamir_recover(shares, p=P):
     t1 = (y1 * ((-x0) % p) % p) * pow((x1 - x0) % p, p - 2, p) % p
     return ((t0 + t1) % p).to_bytes(32, 'big')
 
-def pack_share(r):
-    return (r[0], int.from_bytes(r[1:], 'big'))
+def pack_share(raw):
+    return (raw[0], int.from_bytes(raw[1:], 'big'))
 
-# ── Key derivation ───────────────────────────────────────────────────────────
-def derive_key(master_key, piece_idx):
+# ── Key derivation ────────────────────────────────────────────────────────────
+def derive_key(master_key, idx):
     return HKDF(algorithm=hashes.SHA256(), length=32, salt=master_key,
-                info=str(piece_idx).encode(), backend=default_backend()).derive(master_key)
+                info=str(idx).encode(), backend=default_backend()).derive(master_key)
 
-# ── S3 client factory (per-CSP, with timeout) ───────────────────────────────
-def make_client(name):
-    c = CSP_CONFIG[name]
-    return boto3.client(
-        's3',
-        endpoint_url=c['endpoint'],
-        aws_access_key_id=c['ak'],
-        aws_secret_access_key=c['sk'],
-        config=Config(
-            signature_version='s3v4',
-            connect_timeout=HC_TIMEOUT,
-            read_timeout=300,
-            retries={'max_attempts': 2, 'mode': 'standard'},
-        ),
-        region_name=c.get('region', 'auto'),
-    )
-
-def put_obj(name, key, data):
-    c = CSP_CONFIG[name]
-    make_client(name).put_object(Bucket=c['bucket'], Key=key, Body=bytes(data), ContentLength=len(data))
-
-def get_obj(name, key):
-    c = CSP_CONFIG[name]
-    return make_client(name).get_object(Bucket=c['bucket'], Key=key)['Body'].read()
-
-def del_obj(name, key):
-    try:
-        c = CSP_CONFIG[name]
-        make_client(name).delete_object(Bucket=c['bucket'], Key=key)
-    except Exception:
-        pass
-
-# ── XOR erasure coding ───────────────────────────────────────────────────────
+# ── XOR erasure coding ────────────────────────────────────────────────────────
 def erasure_encode(data):
-    """Split data into shard_0, shard_1, parity. Any 2 of 3 reconstruct."""
     orig_len = len(data)
     if orig_len % 2:
         data = data + b'\x00'
     half = len(data) // 2
     s0, s1 = data[:half], data[half:]
     parity = bytes(a ^ b for a, b in zip(s0, s1))
-    header = orig_len.to_bytes(8, 'big') + half.to_bytes(8, 'big')
-    return header + s0, header + s1, header + parity
+    hdr = orig_len.to_bytes(8, 'big') + half.to_bytes(8, 'big')
+    return hdr + s0, hdr + s1, hdr + parity
 
-def erasure_decode(shard_a, shard_b, idx_a, idx_b):
-    """Reconstruct original data from any 2 shards."""
-    orig_len = int.from_bytes(shard_a[:8], 'big')
-    pa, pb = shard_a[16:], shard_b[16:]
+def erasure_decode(sa, sb, idx_a, idx_b):
+    orig_len = int.from_bytes(sa[:8], 'big')
+    pa, pb = sa[16:], sb[16:]
     ids = frozenset([idx_a, idx_b])
     if ids == frozenset([0, 1]):
         return (pa + pb)[:orig_len]
@@ -157,142 +135,173 @@ def erasure_decode(shard_a, shard_b, idx_a, idx_b):
         return (bytes(a ^ b for a, b in zip(s1, p)) + s1)[:orig_len]
     raise ValueError(f"Invalid shard indices: {idx_a}, {idx_b}")
 
-# ── Health Check ─────────────────────────────────────────────────────────────
-def health_check_one(name):
+# ── S3 client (uses live_config — can be modified per iteration) ──────────────
+# live_config is a dict that mirrors CSP_CONFIG but may have one CSP's endpoint
+# replaced with an unreachable address to simulate a real outage.
+_live_config = None
+
+def get_client(name):
+    c = _live_config[name]
+    return boto3.client(
+        's3',
+        endpoint_url=c['endpoint'],
+        aws_access_key_id=c['ak'],
+        aws_secret_access_key=c['sk'],
+        config=Config(
+            signature_version='s3v4',
+            connect_timeout=HC_TIMEOUT,
+            read_timeout=300,
+            retries={'max_attempts': 1, 'mode': 'standard'},
+        ),
+        region_name=c.get('region', 'auto'),
+    )
+
+def put_obj(name, key, data):
+    c = _live_config[name]
+    get_client(name).put_object(Bucket=c['bucket'], Key=key,
+                                Body=bytes(data), ContentLength=len(data))
+
+def get_obj(name, key):
+    c = _live_config[name]
+    return get_client(name).get_object(Bucket=c['bucket'], Key=key)['Body'].read()
+
+def del_obj(name, key):
+    try:
+        c = _live_config[name]
+        get_client(name).delete_object(Bucket=c['bucket'], Key=key)
+    except Exception:
+        pass
+
+# ── Health check ──────────────────────────────────────────────────────────────
+def hc_one(name):
     """
-    Check one CSP. Returns (name, online: bool, latency_ms: float, error: str|None).
-    Tries HC_RETRIES times with HC_TIMEOUT seconds each.
+    Check one CSP. Tries HC_RETRIES times with HC_TIMEOUT seconds each.
+    Returns (name, online, latency_ms, error_or_None).
+    If the endpoint is unreachable (simulated outage) it will genuinely fail.
     """
-    c = CSP_CONFIG[name]
+    c = _live_config[name]
     for attempt in range(1, HC_RETRIES + 1):
         t0 = time.perf_counter()
         try:
-            make_client(name).head_bucket(Bucket=c['bucket'])
+            get_client(name).head_bucket(Bucket=c['bucket'])
             ms = round((time.perf_counter() - t0) * 1000, 1)
             return name, True, ms, None
         except Exception as e:
+            ms = round((time.perf_counter() - t0) * 1000, 1)
             if attempt == HC_RETRIES:
-                ms = round((time.perf_counter() - t0) * 1000, 1)
-                return name, False, ms, str(e)
-            time.sleep(1)  # brief pause before retry
+                return name, False, ms, str(e)[:120]
+            time.sleep(1)
 
-def run_health_checks():
-    """
-    Run health checks on all CSPs in parallel.
-    Returns dict: {name: {"online": bool, "latency_ms": float, "error": str|None}}
-    """
+def run_hc():
+    """Run HC on all CSPs in parallel. Returns {name: {online, latency_ms, error}}."""
     results = {}
     with ThreadPoolExecutor(max_workers=3) as ex:
-        futures = {ex.submit(health_check_one, name): name for name in CL}
-        for f in as_completed(futures):
-            name, online, ms, err = f.result()
+        for name, online, ms, err in [f.result() for f in
+                                       as_completed([ex.submit(hc_one, n) for n in CL])]:
             results[name] = {"online": online, "latency_ms": ms, "error": err}
     return results
 
-def print_health(hc):
-    for name, r in hc.items():
-        status = "✓" if r["online"] else "✗ OFFLINE"
-        err = f" [{r['error'][:60]}]" if r.get("error") else ""
-        print(f"  {name:<10} ({CSP_CONFIG[name]['provider']:<30}) {status} {r['latency_ms']:.0f}ms{err}")
+def print_hc(hc, label=""):
+    if label:
+        print(f"  [{label}]")
+    for name in CL:
+        r = hc[name]
+        sym = "✓" if r["online"] else "✗ OFFLINE"
+        err = f" → {r['error'][:70]}" if r.get("error") else ""
+        print(f"    {name:<10} {sym}  {r['latency_ms']:.0f}ms{err}")
 
-# ── Upload (parallel, per-CSP timing, degraded-safe) ────────────────────────
-def upload(fid, data, hc_status):
+# ── Upload (parallel to all online CSPs) ─────────────────────────────────────
+def upload_file(fid, data, hc):
     """
-    Upload file pieces to all online CSPs in parallel.
-    If a CSP is offline (from hc_status), skip it — other 2 CSPs still receive pieces.
-    Returns: {
-        "success": bool,
-        "degraded": bool (True if 1 CSP was skipped/failed),
-        "offline_on_upload": [name, ...],
-        "per_csp_ms": {name: ms},
-        "total_ms": float,
-        "storage_bytes": int,
-    }
+    Upload pieces to every CSP that HC found online, in parallel.
+
+    TIMING:
+      per_csp_ms[name] = that CSP's individual upload duration
+      total_ms         = wall-clock (start → last thread finishes)
+                       = time of the SLOWEST CSP, because all run in parallel
+
+    If a CSP that HC said was online then errors during upload (e.g. mid-transfer
+    failure), it is recorded in upload_errors and treated as offline for this file.
     """
     n = 9
     sz = math.ceil(len(data) / n)
     pieces = [data[i * sz:(i + 1) * sz] for i in range(n)]
 
     master_key = secrets.token_bytes(32)
-    piece_keys  = [derive_key(master_key, i) for i in range(n)]
-    nonces      = [secrets.token_bytes(12) for _ in range(n)]
-    aad         = [f"{fid}:{i}".encode() for i in range(n)]
-    ciphers     = [AESGCM(piece_keys[i]).encrypt(nonces[i], pieces[i], aad[i]) for i in range(n)]
-    shards      = [erasure_encode(c) for c in ciphers]   # shards[piece_idx][shard_idx]
-    shares      = shamir_split(master_key)
+    piece_keys = [derive_key(master_key, i) for i in range(n)]
+    nonces     = [secrets.token_bytes(12) for _ in range(n)]
+    aad        = [f"{fid}:{i}".encode() for i in range(n)]
+    ciphers    = [AESGCM(piece_keys[i]).encrypt(nonces[i], pieces[i], aad[i]) for i in range(n)]
+    shards     = [erasure_encode(c) for c in ciphers]   # shards[piece][0/1/2]
+    shares     = shamir_split(master_key)
 
-    offline_on_upload = [name for name in CL if not hc_status[name]["online"]]
-    total_bytes = 0
     per_csp_ms  = {}
-    errors      = {}
+    upload_errors = {}
+    total_bytes = 0
+    _lock = __import__('threading').Lock()
 
-    def upload_csp(ci, name):
+    def upload_one_csp(ci, name):
         nonlocal total_bytes
-        if not hc_status[name]["online"]:
-            return  # skip offline CSP
+        if not hc[name]["online"]:
+            return   # CSP blocked — skip entirely
         t0 = time.perf_counter()
         try:
-            nxt_start = ((ci + 1) % 3) * 3
-            own_start = ci * 3
+            nxt = ((ci + 1) % 3) * 3
+            own = ci * 3
             for pi in range(n):
                 put_obj(name, f"{fid}/s{ci}_p{pi}", shards[pi][ci])
-                total_bytes += len(shards[pi][ci])
-            for ki in range(nxt_start, nxt_start + 3):        # primary keys (next cloud's pieces)
-                kd = piece_keys[ki] + nonces[ki]
-                put_obj(name, f"{fid}/kp{ki}", kd)
-                total_bytes += len(kd)
-            for ki in range(own_start, own_start + 3):         # backup keys (own pieces)
-                kd = piece_keys[ki] + nonces[ki]
-                put_obj(name, f"{fid}/kb{ki}", kd)
-                total_bytes += len(kd)
+            for ki in range(nxt, nxt + 3):                  # primary keys (next CSP's pieces)
+                put_obj(name, f"{fid}/kp{ki}", piece_keys[ki] + nonces[ki])
+            for ki in range(own, own + 3):                   # backup keys (own pieces)
+                put_obj(name, f"{fid}/kb{ki}", piece_keys[ki] + nonces[ki])
             share_raw = bytes([shares[ci][0]]) + shares[ci][1].to_bytes(32, 'big')
             put_obj(name, f"{fid}/sh{ci}", share_raw)
-            total_bytes += len(share_raw)
-            per_csp_ms[name] = round((time.perf_counter() - t0) * 1000, 1)
+            elapsed = round((time.perf_counter() - t0) * 1000, 1)
+            with _lock:
+                per_csp_ms[name] = elapsed
+                # count bytes uploaded by this CSP
+                for pi in range(n):
+                    total_bytes += len(shards[pi][ci])
+                total_bytes += 3 * (32 + 12) * 2   # keys+nonces
+                total_bytes += 33                   # share
         except Exception as e:
-            per_csp_ms[name] = round((time.perf_counter() - t0) * 1000, 1)
-            errors[name] = str(e)
+            elapsed = round((time.perf_counter() - t0) * 1000, 1)
+            with _lock:
+                per_csp_ms[name] = elapsed
+                upload_errors[name] = str(e)[:120]
 
-    t_total_start = time.perf_counter()
+    t_wall_start = time.perf_counter()
     with ThreadPoolExecutor(max_workers=3) as ex:
-        futs = [ex.submit(upload_csp, i, name) for i, name in enumerate(CL)]
+        futs = [ex.submit(upload_one_csp, i, name) for i, name in enumerate(CL)]
         for f in as_completed(futs):
             f.result()
-    total_ms = round((time.perf_counter() - t_total_start) * 1000, 1)
+    total_ms = round((time.perf_counter() - t_wall_start) * 1000, 1)
 
-    failed = list(errors.keys())
-    all_offline = offline_on_upload + failed
-    online_count = len(CL) - len(all_offline)
+    offline_csps = [n for n in CL if not hc[n]["online"] or n in upload_errors]
+    online_count = len(CL) - len(offline_csps)
 
     return {
-        "success": online_count >= 2,            # need ≥2 CSPs for erasure to work
-        "degraded": len(all_offline) > 0,
-        "offline_on_upload": all_offline,
-        "upload_errors": errors,
+        "success": online_count >= 2,
+        "degraded": len(offline_csps) > 0,
+        "offline_csps": offline_csps,
+        "upload_errors": upload_errors,
         "per_csp_ms": per_csp_ms,
+        # total_ms = wall-clock = slowest CSP (they ran in parallel)
         "total_ms": total_ms,
         "storage_bytes": total_bytes,
+        "note_timing": "total_ms = slowest CSP (parallel); per_csp_ms = each CSP individually",
     }
 
-# ── Download (dynamic skip based on live HC) ─────────────────────────────────
-def download(fid, hc_status, force_skip=None):
+# ── Download ──────────────────────────────────────────────────────────────────
+def download_file(fid, hc):
     """
-    Download and reconstruct file.
-    Skips CSPs that HC marked offline, or force_skip (for erasure test).
-    Returns (data: bytes, per_csp_ms: dict, total_ms: float) or raises.
+    Download from all online CSPs. Automatically skips any CSP that HC marked offline.
+    Uses XOR erasure to reconstruct missing shard if 1 CSP is offline.
     """
-    offline_idx = None
-    if force_skip:
-        offline_idx = CL.index(force_skip)
-    else:
-        for i, name in enumerate(CL):
-            if not hc_status[name]["online"]:
-                offline_idx = i
-                break  # skip first offline (assumes at most 1 offline)
-
+    offline_idx = next((i for i, name in enumerate(CL) if not hc[name]["online"]), None)
     avail = [(i, name) for i, name in enumerate(CL) if i != offline_idx]
     if len(avail) < 2:
-        raise RuntimeError("Fewer than 2 CSPs online — cannot reconstruct")
+        raise RuntimeError(f"Only {len(avail)} CSP online — cannot reconstruct (need ≥2)")
 
     aids = [i for i, _ in avail]
     shard_data = {}
@@ -315,20 +324,18 @@ def download(fid, hc_status, force_skip=None):
         elif backup_ci != offline_idx:
             key_data[pi] = get_obj(CL[backup_ci], f"{fid}/kb{pi}")
         else:
-            raise RuntimeError(f"key_{pi}: all sources offline")
+            raise RuntimeError(f"key_{pi}: all key sources offline")
 
-    t_total_start = time.perf_counter()
+    t_wall = time.perf_counter()
     with ThreadPoolExecutor(max_workers=len(avail)) as ex:
-        futs = [ex.submit(fetch_csp, ci, name) for ci, name in avail]
-        for f in as_completed(futs):
+        for f in as_completed([ex.submit(fetch_csp, ci, n) for ci, n in avail]):
             f.result()
-
     with ThreadPoolExecutor(max_workers=4) as ex:
-        futs = [ex.submit(fetch_key, pi) for pi in range(9)]
-        for f in as_completed(futs):
+        for f in as_completed([ex.submit(fetch_key, pi) for pi in range(9)]):
             f.result()
 
-    master_key = shamir_recover([pack_share(share_data[aids[0]]), pack_share(share_data[aids[1]])])
+    master_key = shamir_recover([pack_share(share_data[aids[0]]),
+                                  pack_share(share_data[aids[1]])])
     output = []
     for pi in range(9):
         sa = shard_data[(aids[0], pi)]
@@ -338,13 +345,14 @@ def download(fid, hc_status, force_skip=None):
         plain = AESGCM(kn[:32]).decrypt(kn[32:44], cipher, f"{fid}:{pi}".encode())
         output.append(plain)
 
-    total_ms = round((time.perf_counter() - t_total_start) * 1000, 1)
-    return b"".join(output), per_csp_ms, total_ms
+    total_ms = round((time.perf_counter() - t_wall) * 1000, 1)
+    skipped = CL[offline_idx] if offline_idx is not None else None
+    return b"".join(output), per_csp_ms, total_ms, skipped
 
 # ── Cleanup ───────────────────────────────────────────────────────────────────
-def cleanup(fid, online_csps):
+def cleanup(fid, csps_that_received_data):
     for ci, name in enumerate(CL):
-        if name not in online_csps:
+        if name not in csps_that_received_data:
             continue
         for pi in range(9):
             del_obj(name, f"{fid}/s{ci}_p{pi}")
@@ -356,169 +364,187 @@ def cleanup(fid, online_csps):
             del_obj(name, f"{fid}/kb{ki}")
         del_obj(name, f"{fid}/sh{ci}")
 
-# ── Storage ratio ─────────────────────────────────────────────────────────────
-def storage_ratio(storage_bytes, file_size_bytes):
-    """
-    1.50x means 50% overhead — permanent cost of XOR erasure coding.
-    Formula: (data_shards + parity_shard) / original = 3/2 = 1.5x
-    This does NOT change when all CSPs are online — the parity is always stored.
-    """
-    return round(storage_bytes / file_size_bytes, 3)
+# ── Simulate outage: block one CSP by replacing its endpoint ─────────────────
+BLOCKED_ENDPOINT = "http://0.0.0.0:1"   # unreachable → HC will genuinely fail
+
+def block_csp(name):
+    """Replace CSP endpoint with unreachable address. HC will fail naturally."""
+    global _live_config
+    _live_config[name] = dict(_live_config[name])
+    _live_config[name]['endpoint'] = BLOCKED_ENDPOINT
+
+def restore_csp(name):
+    """Restore real endpoint after iteration."""
+    global _live_config
+    _live_config[name] = dict(CSP_CONFIG[name])
 
 # ── Single iteration ──────────────────────────────────────────────────────────
-def run_iteration(fid, file_size_bytes, iter_num, erasure_skip_csp):
+def run_iteration(fid, file_size_bytes, iter_num, scenario, blocked_csp=None):
     """
-    One full iteration:
-    1. HC (pre-upload): determine which CSPs are online
-    2. Upload to online CSPs in parallel
-    3. Normal download (no skip)
-    4. HC (pre-erasure-download): re-check
-    5. Erasure download skipping erasure_skip_csp
-    6. Cleanup
+    scenario = "NORMAL"  : all 3 CSPs online, full upload + full download
+    scenario = "ERASURE" : one CSP is genuinely blocked (endpoint replaced),
+                           system detects via HC and adapts automatically
+
+    For ERASURE:
+      - blocked_csp endpoint → 0.0.0.0 (unreachable)
+      - HC detects it offline (all 3 retries fail with connection error)
+      - Upload skips it (only 2 CSPs receive pieces)
+      - Download skips it and uses XOR to reconstruct missing shard
+      - Endpoint restored afterward
     """
+    global _live_config
+    _live_config = {n: dict(CSP_CONFIG[n]) for n in CL}  # fresh copy each iteration
+
+    if scenario == "ERASURE" and blocked_csp:
+        print(f"  [simulating {blocked_csp} OFFLINE — endpoint → unreachable]")
+        block_csp(blocked_csp)
+
     data_original = secrets.token_bytes(file_size_bytes)
-    sha256_original = hashlib.sha256(data_original).hexdigest()
+    sha256_ref    = hashlib.sha256(data_original).hexdigest()
 
-    # ── 1. Pre-upload health check ──
-    t_hc1 = time.perf_counter()
-    hc1 = run_health_checks()
-    hc1_ms = round((time.perf_counter() - t_hc1) * 1000, 1)
+    try:
+        # ── Pre-upload HC ──
+        t0 = time.perf_counter()
+        hc = run_hc()
+        hc_ms = round((time.perf_counter() - t0) * 1000, 1)
+        print_hc(hc, label=f"HC it{iter_num:02d} {scenario}")
 
-    online_csps = [name for name in CL if hc1[name]["online"]]
-    if len(online_csps) < 2:
-        raise RuntimeError(f"Only {len(online_csps)} CSP(s) online — need ≥2 to upload")
+        online_csps = [n for n in CL if hc[n]["online"]]
+        if len(online_csps) < 2:
+            raise RuntimeError(f"Only {len(online_csps)} CSP(s) online after HC — aborting iteration")
 
-    # ── 2. Upload ──
-    up = upload(fid, data_original, hc1)
-    if not up["success"]:
-        raise RuntimeError(f"Upload failed: only {3 - len(up['offline_on_upload'])} CSP(s) received data")
+        # ── Upload ──
+        up = upload_file(fid, data_original, hc)
+        if not up["success"]:
+            raise RuntimeError("Upload failed — fewer than 2 CSPs received data")
 
-    # ── 3. Normal download ──
-    data_normal, per_csp_ndl, ndl_ms = download(fid, hc1, force_skip=None)
-    integrity_normal = (hashlib.sha256(data_normal).hexdigest() == sha256_original)
+        csps_with_data = [n for n in CL if n in up["per_csp_ms"] and n not in up["upload_errors"]]
 
-    # ── 4. Pre-erasure HC ──
-    t_hc2 = time.perf_counter()
-    hc2 = run_health_checks()
-    hc2_ms = round((time.perf_counter() - t_hc2) * 1000, 1)
+        # ── Download (system uses same HC result, skips offline CSP automatically) ──
+        data_dl, per_csp_dl, dl_ms, skipped = download_file(fid, hc)
+        integrity_ok = (hashlib.sha256(data_dl).hexdigest() == sha256_ref)
 
-    # ── 5. Erasure download (skip predetermined CSP for controlled experiment) ──
-    data_erasure, per_csp_edl, edl_ms = download(fid, hc2, force_skip=erasure_skip_csp)
-    integrity_erasure = (hashlib.sha256(data_erasure).hexdigest() == sha256_original)
+        ratio = round(up["storage_bytes"] / file_size_bytes, 3) if up["storage_bytes"] > 0 else None
 
-    # ── 6. Cleanup ──
-    cleanup(fid, online_csps)
+        return {
+            "iteration": iter_num,
+            "scenario": scenario,
+            "file_size_mb": file_size_bytes // (1024 * 1024),
+            "file_size_bytes": file_size_bytes,
+            "blocked_csp": blocked_csp,
+            "skipped_on_download": skipped,
 
-    ratio = storage_ratio(up["storage_bytes"], file_size_bytes)
+            # Upload
+            "upload_total_ms": up["total_ms"],
+            "upload_per_csp_ms": up["per_csp_ms"],
+            "upload_degraded": up["degraded"],
+            "upload_offline_csps": up["offline_csps"],
+            "upload_note": "total_ms = slowest CSP (parallel uploads); per_csp_ms = each CSP alone",
 
-    return {
-        "iteration": iter_num,
-        "file_size_bytes": file_size_bytes,
-        "file_size_mb": file_size_bytes // (1024 * 1024),
-        "erasure_skip_csp": erasure_skip_csp,
+            # Download
+            "download_ms": dl_ms,
+            "download_per_csp_ms": per_csp_dl,
+            "integrity_ok": integrity_ok,
 
-        # Upload
-        "upload_total_ms": up["total_ms"],
-        "upload_per_csp_ms": up["per_csp_ms"],
-        "upload_degraded": up["degraded"],
-        "upload_offline_csps": up["offline_on_upload"],
+            # Health check
+            "hc_ms": hc_ms,
+            "hc_results": hc,
 
-        # Normal download
-        "normal_dl_ms": ndl_ms,
-        "normal_dl_per_csp_ms": per_csp_ndl,
-        "integrity_normal": integrity_normal,
+            # Storage
+            "storage_bytes": up["storage_bytes"],
+            "storage_ratio": ratio,
+            "overhead_pct": round((ratio - 1) * 100, 1) if ratio else None,
+            "upload_mbps": round((file_size_bytes * 8) / (up["total_ms"] / 1000) / 1e6, 2),
+        }
 
-        # Erasure download
-        "erasure_dl_ms": edl_ms,
-        "erasure_dl_per_csp_ms": per_csp_edl,
-        "integrity_erasure": integrity_erasure,
-
-        # Health checks
-        "hc_pre_upload_ms": hc1_ms,
-        "hc_pre_erasure_ms": hc2_ms,
-        "hc_pre_upload": hc1,
-        "hc_pre_erasure": hc2,
-
-        # Storage
-        "storage_bytes": up["storage_bytes"],
-        "storage_ratio": ratio,
-        "overhead_pct": round((ratio - 1) * 100, 1),
-
-        # Upload speed
-        "upload_mbps": round((file_size_bytes * 8) / (up["total_ms"] / 1000) / 1e6, 2),
-    }
+    finally:
+        if scenario == "ERASURE" and blocked_csp:
+            restore_csp(blocked_csp)
+            _live_config[blocked_csp] = dict(CSP_CONFIG[blocked_csp])
+        cleanup(fid, [n for n in CL if CSP_CONFIG[n] is not None])
 
 # ── Main ──────────────────────────────────────────────────────────────────────
 print("=" * 75)
 print("T10 v2 — Data Availability via Erasure Coding (Real CSPs)")
 print("NSS M2 | Kyoto Institute of Technology | Noah Kimaru | Masuda Hideo")
 print("=" * 75)
-print(f"CSPs: {', '.join(f'{n} ({CSP_CONFIG[n][\"provider\"]})' for n in CL)}")
-print(f"File sizes: {FILE_SIZES} MB | Iterations: {ITERATIONS}")
-print(f"HC timeout: {HC_TIMEOUT}s × {HC_RETRIES} retries | Results: {RESULT_FILE}")
+print(f"CSPs      : {', '.join(f'{n} ({CSP_CONFIG[n][\"provider\"]})' for n in CL)}")
+print(f"Sizes     : {FILE_SIZES} MB  |  Iterations: {ITERATIONS}")
+print(f"HC policy : {HC_TIMEOUT}s timeout × {HC_RETRIES} retries before OFFLINE")
+print(f"Upload    : PARALLEL (total = slowest CSP's time)")
+print(f"Erasure   : genuine endpoint block → HC detects → system adapts")
+print(f"Results   : {RESULT_FILE}")
 print()
 
-# Initial health check
-print("── Initial Health Check ──")
-init_hc = run_health_checks()
-print_health(init_hc)
-offline_initial = [n for n in CL if not init_hc[n]["online"]]
-if len(offline_initial) > 1:
-    print(f"\n⚠ WARNING: {offline_initial} offline — need ≥2 CSPs. Aborting.")
+# Init live config
+_live_config = {n: dict(CSP_CONFIG[n]) for n in CL}
+
+# Initial sanity HC
+print("── Initial Health Check ──────────────────────────────────────────────")
+init_hc = run_hc()
+print_hc(init_hc)
+init_offline = [n for n in CL if not init_hc[n]["online"]]
+if len(init_offline) > 1:
+    print(f"\n⚠ {init_offline} offline at start — need ≥2 CSPs. Aborting.")
     exit(1)
 print()
+
+# Erasure skip rotation across iterations: B2, R2, Wasabi, B2, R2
+ERASURE_ROTATION = [CL[i % 3] for i in range(ITERATIONS)]
 
 all_results = {}
 
 for smb in FILE_SIZES:
     fs_bytes = smb * 1024 * 1024
     sk = f"{smb}mb"
-    all_results[sk] = []
+    all_results[sk] = {"NORMAL": [], "ERASURE": []}
 
-    # Erasure skip rotation: B2, R2, Wasabi across iterations
-    skip_rotation = [CL[i % 3] for i in range(ITERATIONS)]
-
-    print(f"{'─' * 75}")
+    print(f"\n{'═' * 75}")
     print(f"  FILE SIZE: {smb} MB")
-    print(f"{'─' * 75}")
-    hdr = f"  {'It':<5} {'UL(ms)':>8} {'N-DL':>8} {'E-DL':>8} {'HC1':>6} {'HC2':>6} "
-    hdr += f"{'Ratio':>7} {'Mbps':>6}  N  E  Skip"
-    print(hdr)
+    print(f"{'═' * 75}")
 
-    for it in range(1, ITERATIONS + 1):
-        fid = f"t10v2_{smb}mb_it{it:03d}_{int(time.time())}"
-        skip_csp = skip_rotation[it - 1]
+    for scenario in ["NORMAL", "ERASURE"]:
+        print(f"\n  ── Scenario: {scenario} ──")
+        hdr = f"  {'It':<5} {'UL(ms)':>9} {'DL(ms)':>9} {'HC(ms)':>7} "
+        hdr += f"{'Ratio':>7} {'Mbps':>6}  OK  Skip  Wasabi-UL  B2-UL  R2-UL"
+        print(hdr)
 
-        try:
-            r = run_iteration(fid, fs_bytes, it, skip_csp)
-            all_results[sk].append(r)
+        for it in range(1, ITERATIONS + 1):
+            fid = f"t10v2_{scenario[:1]}_{smb}mb_it{it:03d}_{int(time.time())}"
+            blocked = ERASURE_ROTATION[it - 1] if scenario == "ERASURE" else None
 
-            n_ok = "✓" if r["integrity_normal"]  else "✗"
-            e_ok = "✓" if r["integrity_erasure"] else "✗"
-            deg  = " DEGRADED" if r["upload_degraded"] else ""
-            print(f"  it{it:02d}  {r['upload_total_ms']:>8.0f} {r['normal_dl_ms']:>8.0f} "
-                  f"{r['erasure_dl_ms']:>8.0f} {r['hc_pre_upload_ms']:>6.0f} "
-                  f"{r['hc_pre_erasure_ms']:>6.0f} {r['storage_ratio']:>7.2f}x "
-                  f"{r['upload_mbps']:>6.2f}  {n_ok}  {e_ok}  {skip_csp}{deg}")
+            try:
+                r = run_iteration(fid, fs_bytes, it, scenario, blocked_csp=blocked)
+                all_results[sk][scenario].append(r)
 
-        except Exception as e:
-            print(f"  it{it:02d}  ERROR: {e}")
-            all_results[sk].append({"iteration": it, "file_size_mb": smb, "error": str(e)})
+                ok = "✓" if r["integrity_ok"] else "✗"
+                skip = r["skipped_on_download"] or "—"
+                pms = r["upload_per_csp_ms"]
+                w_ul = f"{pms.get('Wasabi', '-'):>8}"
+                b_ul = f"{pms.get('B2', '-'):>8}"
+                r_ul = f"{pms.get('R2', '-'):>8}"
+                deg = " DEG" if r["upload_degraded"] else ""
+                print(f"  it{it:02d}  {r['upload_total_ms']:>9.0f} {r['download_ms']:>9.0f} "
+                      f"{r['hc_ms']:>7.0f} {r['storage_ratio']:>7.2f}x "
+                      f"{r['upload_mbps']:>6.2f}  {ok}   {skip:<6}{w_ul}{b_ul}{r_ul}{deg}")
 
-        # Save after every iteration
-        with open(RESULT_FILE, "w") as f:
-            json.dump(all_results, f, indent=2)
+            except Exception as e:
+                print(f"  it{it:02d}  ERROR: {e}")
+                all_results[sk][scenario].append({
+                    "iteration": it, "scenario": scenario,
+                    "file_size_mb": smb, "error": str(e)
+                })
 
-    valid = [r for r in all_results[sk] if "integrity_normal" in r]
-    if valid:
-        avg_ul  = statistics.mean(r["upload_total_ms"] for r in valid)
-        avg_ndl = statistics.mean(r["normal_dl_ms"] for r in valid)
-        avg_edl = statistics.mean(r["erasure_dl_ms"] for r in valid)
-        n_ok    = sum(1 for r in valid if r["integrity_normal"])
-        e_ok    = sum(1 for r in valid if r["integrity_erasure"])
-        print(f"  >> {smb}MB avg: UL={avg_ul:.0f}ms N-DL={avg_ndl:.0f}ms E-DL={avg_edl:.0f}ms "
-              f"N={n_ok}/{len(valid)} E={e_ok}/{len(valid)} "
-              f"ratio={statistics.median(r['storage_ratio'] for r in valid):.2f}x")
+            with open(RESULT_FILE, "w") as f:
+                json.dump(all_results, f, indent=2)
+
+        valid = [r for r in all_results[sk][scenario] if "integrity_ok" in r]
+        if valid:
+            avg_ul  = statistics.mean(r["upload_total_ms"] for r in valid)
+            avg_dl  = statistics.mean(r["download_ms"] for r in valid)
+            n_ok    = sum(1 for r in valid if r["integrity_ok"])
+            print(f"  >> {smb}MB {scenario}: avg UL={avg_ul:.0f}ms DL={avg_dl:.0f}ms "
+                  f"integrity={n_ok}/{len(valid)}")
 
 print(f"\n{'=' * 75}")
-print(f"Done. Results saved to: {RESULT_FILE}")
+print(f"Done. Results: {RESULT_FILE}")
