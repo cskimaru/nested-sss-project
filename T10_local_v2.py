@@ -326,12 +326,14 @@ def nss_ec_download(fid, live_config, offline_csp=None):
     # ── Reconstruct offline CSP's pieces from parities ────────────────────
     if offline_csp:
         t0 = time.perf_counter()
-        # Use parity from first available online CSP
-        parity_src_ci, parity_src_name = online[0]
-        parity_src_bucket = live_config[parity_src_name]['bucket']
 
         for j in range(3):
-            blob  = get_obj(parity_src_name, parity_src_bucket,
+            # parity[j] is stored at PARITY_STORE_AT[j] (two CSPs that don't own slot j)
+            # pick whichever of those two is online
+            src_ci     = next(ci for ci in PARITY_STORE_AT[j] if ci != offline_ci)
+            src_name   = CL[src_ci]
+            src_bucket = live_config[src_name]['bucket']
+            blob  = get_obj(src_name, src_bucket,
                             f"{fid}/parity_{j}", live_config)
             l     = [int.from_bytes(blob[k*4:(k+1)*4], 'big') for k in range(3)]
             xdata = blob[12:]
