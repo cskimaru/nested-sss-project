@@ -70,6 +70,9 @@ HC_TIMEOUT = 10    # seconds connect timeout for each HC attempt
 HC_RETRIES = 3     # attempts before declaring OFFLINE
 HC_SLEEP   = 1.0   # seconds between HC retries
 
+# Background health monitor interval (seconds between full sweeps)
+BG_HC_INTERVAL = 5.0
+
 # Parity storage map: parity[j] stored at these CSP indices (NOT the owning index j)
 #   j=0 owned by CSP0 → stored at CSP1 (idx 1) and CSP2 (idx 2)
 #   j=1 owned by CSP1 → stored at CSP0 (idx 0) and CSP2 (idx 2)
@@ -188,6 +191,89 @@ def unblock_csp(cname, live_config):
     """Restore original endpoint."""
     c = CLOUDS_BASE[cname]
     live_config[cname]['endpoint'] = f"http://{SERVER}:{c['port']}"
+
+# ── Background Health Monitor ──────────────────────────────────────────────────
+class HealthRegistry:
+    """
+    Runs HEAD-bucket probes on a background daemon thread every BG_HC_INTERVAL
+    seconds and keeps a shared status record so upload/download operations can
+    read CSP availability instantly — without blocking on on-demand retries.
+
+    Usage:
+        registry = HealthRegistry(live_config)
+        registry.start()          # begin background probing
+        status = registry.read()  # {name: {"online": bool, "latency_ms": float,
+                                  #         "last_checked": epoch_float,
+                                  #         "error": str|None}}
+        registry.stop()           # stop background thread (call at end of test)
+
+    The registry is *read-only* from the caller's side; only the background
+    thread writes to it (under a lock). Operations that need the CSP list can
+    call registry.online_csps() for a ready-made [(ci, name)] list.
+    """
+
+    def __init__(self, live_config):
+        self._live_config = live_config   # shared dict; endpoint may be patched
+        self._lock   = threading.Lock()
+        self._status = {name: {"online": True, "latency_ms": 0.0,
+                               "last_checked": 0.0, "error": None}
+                        for name in CL}
+        self._stop_event = threading.Event()
+        self._thread = threading.Thread(target=self._loop, daemon=True,
+                                        name="HealthRegistry")
+
+    def start(self):
+        """Start background probing immediately (first sweep runs right away)."""
+        self._stop_event.clear()
+        self._thread = threading.Thread(target=self._loop, daemon=True,
+                                        name="HealthRegistry")
+        self._thread.start()
+        # Block until the first sweep is done so callers get real data
+        deadline = time.perf_counter() + HC_TIMEOUT * HC_RETRIES + 2
+        while time.perf_counter() < deadline:
+            if all(self._status[n]["last_checked"] > 0 for n in CL):
+                break
+            time.sleep(0.05)
+
+    def stop(self):
+        """Signal the background thread to exit and join it."""
+        self._stop_event.set()
+        self._thread.join(timeout=2)
+
+    def read(self):
+        """Return a snapshot of the current status dict (thread-safe copy)."""
+        with self._lock:
+            return {n: dict(v) for n, v in self._status.items()}
+
+    def online_csps(self):
+        """Return [(ci, name)] for all currently ONLINE CSPs, ordered by index."""
+        snap = self.read()
+        return [(ci, name) for ci, name in enumerate(CL) if snap[name]["online"]]
+
+    def _probe_one(self, cname):
+        """Probe a single CSP and return (online, latency_ms, error)."""
+        online, ms, err = hc_one(cname, self._live_config)
+        return cname, online, ms, err
+
+    def _sweep(self):
+        """Probe all CSPs in parallel and update the registry."""
+        with ThreadPoolExecutor(max_workers=len(CL)) as ex:
+            futs = {ex.submit(self._probe_one, name): name for name in CL}
+            for f in as_completed(futs):
+                cname, online, ms, err = f.result()
+                with self._lock:
+                    self._status[cname] = {
+                        "online":       online,
+                        "latency_ms":   ms,
+                        "last_checked": time.time(),
+                        "error":        err,
+                    }
+
+    def _loop(self):
+        """Background loop: sweep → sleep BG_HC_INTERVAL → repeat."""
+        while not self._stop_event.is_set():
+            self._sweep()
+            self._stop_event.wait(timeout=BG_HC_INTERVAL)
 
 # ── NSS-EC Upload ──────────────────────────────────────────────────────────────
 def nss_ec_upload(fid, data, live_config):
@@ -441,12 +527,16 @@ def run_iteration(fid, file_size_bytes, offline_csp_name):
     sha256   = hashlib.sha256(data).hexdigest()
     live_cfg = build_live_config()
 
-    # ── Step 1: Pre-upload HC ──────────────────────────────────────────────
-    hc_pre = run_health_checks(live_cfg)
-    for name, (online, ms, err) in hc_pre.items():
-        if not online:
-            raise RuntimeError(f"HC pre-upload: {name} OFFLINE — {err}")
-    hc_pre_ms = {n: ms for n, (_, ms, _) in hc_pre.items()}
+    # ── Step 1: Start background health registry + pre-upload check ───────
+    registry = HealthRegistry(live_cfg)
+    registry.start()   # first sweep runs immediately; blocks until complete
+
+    hc_pre_snap = registry.read()
+    for name, s in hc_pre_snap.items():
+        if not s["online"]:
+            registry.stop()
+            raise RuntimeError(f"HC pre-upload: {name} OFFLINE — {s['error']}")
+    hc_pre_ms = {n: s["latency_ms"] for n, s in hc_pre_snap.items()}
 
     # ── Step 2 & 3: Upload ────────────────────────────────────────────────
     t_up = time.perf_counter()
@@ -461,11 +551,17 @@ def run_iteration(fid, file_size_bytes, offline_csp_name):
     sha256_normal = hashlib.sha256(recovered_normal).hexdigest()
     integrity_normal = (sha256_normal == sha256)
 
-    # ── Step 5: Block the offline CSP + HC ────────────────────────────────
+    # ── Step 5: Block the offline CSP; registry detects it automatically ──
     block_csp(offline_csp_name, live_cfg)
-    hc_post = run_health_checks(live_cfg)
-    hc_post_ms = {n: ms for n, (_, ms, _) in hc_post.items()}
-    offline_confirmed = not hc_post[offline_csp_name][0]
+    # Wait up to one full BG_HC_INTERVAL + 2s for registry to pick up the change
+    deadline = time.perf_counter() + BG_HC_INTERVAL + 2
+    while time.perf_counter() < deadline:
+        if not registry.read()[offline_csp_name]["online"]:
+            break
+        time.sleep(0.1)
+    hc_post_snap = registry.read()
+    hc_post_ms   = {n: s["latency_ms"] for n, s in hc_post_snap.items()}
+    offline_confirmed = not hc_post_snap[offline_csp_name]["online"]
 
     # ── Step 6: Degraded download ──────────────────────────────────────────
     t_dd = time.perf_counter()
@@ -477,6 +573,7 @@ def run_iteration(fid, file_size_bytes, offline_csp_name):
 
     # ── Step 7: Restore + cleanup ──────────────────────────────────────────
     unblock_csp(offline_csp_name, live_cfg)
+    registry.stop()
     cleanup(fid, live_cfg)
 
     return {
@@ -491,6 +588,7 @@ def run_iteration(fid, file_size_bytes, offline_csp_name):
         "overhead_pct":        round((storage_ratio - 1.0) * 100, 1),
         "hc_pre_ms":           hc_pre_ms,
         "hc_post_ms":          hc_post_ms,
+        "bg_hc_interval_s":    BG_HC_INTERVAL,
         "offline_csp":         offline_csp_name,
         "offline_confirmed":   offline_confirmed,
         "integrity_normal":    integrity_normal,
