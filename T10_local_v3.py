@@ -56,7 +56,7 @@ from cryptography.hazmat.primitives import hashes as crypto_hashes
 # ══════════════════════════════════════════════════════════════════════════════
 SERVER       = "133.16.241.50"
 ITERATIONS   = 30            # per file size (10 per offline-CSP scenario)
-FILE_SIZES   = list(range(100, 1001, 100))   # MB
+FILE_SIZES   = [1, 10, 50]   # MB  (1 MB, 10 MB, 50 MB — fast, realistic, shows throughput scaling)
 BG_HC_INTERVAL = 5.0        # seconds between health-check sweeps
 HC_TIMEOUT     = 10.0       # per-probe timeout
 
@@ -87,13 +87,13 @@ NET = {
 
 CLOUDS = {
     'Japan': {'endpoint': f'http://{SERVER}:9000', 'port': 9000,
-              'access_key': 'admin', 'secret_key': 'admin1234',
+              'access_key': 'minioadmin-aws', 'secret_key': 'NestedSSS_AWS_2025!',
               'bucket': 'truenas-s3-01'},
     'APAC':  {'endpoint': f'http://{SERVER}:9010', 'port': 9010,
-              'access_key': 'admin', 'secret_key': 'admin1234',
+              'access_key': 'minioadmin-gcp', 'secret_key': 'NestedSSS_GCP_2025!',
               'bucket': 'truenas-s3-02'},
     'US':    {'endpoint': f'http://{SERVER}:9020', 'port': 9020,
-              'access_key': 'admin', 'secret_key': 'admin1234',
+              'access_key': 'minioadmin-azure', 'secret_key': 'NestedSSS_Azure_2025!',
               'bucket': 'truenas-s3-03'},
 }
 
