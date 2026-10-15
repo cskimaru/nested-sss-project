@@ -277,7 +277,7 @@ def shamir_reconstruct(shares: list[tuple[int,int]]) -> bytes:
     num  = (-x1 * y0 + x0 * y1) % P
     den  = (x0 - x1) % P
     val  = (num * pow(den, P - 2, P)) % P
-    return val.to_bytes(66, 'big')  # 66 bytes covers M521 (521 bits)
+    return val.to_bytes(32, 'big')  # secret was 32 bytes; M521>2^256 guarantees val<2^256
 
 # ══════════════════════════════════════════════════════════════════════════════
 # Reed-Solomon erasure coding  (zfec k=6, n=9)
