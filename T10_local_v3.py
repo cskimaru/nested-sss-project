@@ -56,7 +56,7 @@ from cryptography.hazmat.primitives import hashes as crypto_hashes
 # ══════════════════════════════════════════════════════════════════════════════
 SERVER       = "133.16.241.50"
 ITERATIONS   = 30            # per file size (10 per offline-CSP scenario)
-FILE_SIZES   = [1, 10, 50]   # MB  (1 MB, 10 MB, 50 MB — fast, realistic, shows throughput scaling)
+FILE_SIZES   = list(range(100, 1001, 100))   # MB: 100,200,...,1000
 BG_HC_INTERVAL = 5.0        # seconds between health-check sweeps
 HC_TIMEOUT     = 10.0       # per-probe timeout
 
