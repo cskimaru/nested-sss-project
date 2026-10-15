@@ -104,7 +104,7 @@ PCAP_DIR  = pathlib.Path('/tmp/t10v3_pcap')
 PCAP_DIR.mkdir(exist_ok=True)
 RESULT_FILE = pathlib.Path('/tmp/T10_local_v3_results.json')
 
-P = 2**127 - 1   # Mersenne prime for Shamir secret sharing
+P = 2**521 - 1   # Mersenne prime M521 — larger than any 256-bit secret, no truncation
 
 # ══════════════════════════════════════════════════════════════════════════════
 # Network latency control
@@ -277,7 +277,7 @@ def shamir_reconstruct(shares: list[tuple[int,int]]) -> bytes:
     num  = (-x1 * y0 + x0 * y1) % P
     den  = (x0 - x1) % P
     val  = (num * pow(den, P - 2, P)) % P
-    return val.to_bytes(32, 'big')
+    return val.to_bytes(66, 'big')  # 66 bytes covers M521 (521 bits)
 
 # ══════════════════════════════════════════════════════════════════════════════
 # Reed-Solomon erasure coding  (zfec k=6, n=9)
@@ -587,7 +587,7 @@ def nss_rs_upload(plaintext: bytes, iteration_id: str, live_cfg: dict,
             for other_idx, other_csp in enumerate(CSP_NAMES):
                 if other_idx == share_idx:
                     continue
-                share_val = shares[other_idx][1].to_bytes(32, 'big')
+                share_val = shares[other_idx][1].to_bytes(66, 'big')  # M521 fits in 66 bytes
                 share_key = f'{iteration_id}/shamir_share_{other_idx}_at_{csp_name}'
                 nbytes, rtt = _timed_put(client, bucket, share_key,
                                           share_val, csp_name, samples)
