@@ -657,10 +657,10 @@ class HealthRegistry:
             ok = False           # refused, unreachable or timed out
         lat = (time.perf_counter() - t0) * 1000
         with self._lock:
-            if ok != self._status[cname]:
+            if ok != self._status[cname]:          # only a CHANGE updates who detected it
                 self._changed[cname] = time.time()
+                self._source[cname]  = 'probe'
             self._status[cname]  = ok
-            self._source[cname]  = 'probe'
             self._latency[cname] = lat
             self._checked[cname] = time.time()
 
