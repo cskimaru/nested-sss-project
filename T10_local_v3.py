@@ -100,6 +100,16 @@ CLOUDS = {
 CSP_NAMES = list(CLOUDS.keys())               # ['Japan', 'APAC', 'US']
 ERASURE_ROTATION = [CSP_NAMES[i % 3] for i in range(ITERATIONS)]
 
+# Shamir threshold for the master key (k=2 of n=3)
+SHAMIR_K = 2
+
+# Full rotation key distribution (original NSS design, src/core/nested_sss.py):
+# each CSP stores the AES keys for the NEXT CSP's shards and never for its own.
+#   Japan stores keys for APAC's shards, APAC for US's, US for Japan's.
+# Each CSP also stores exactly ONE Shamir share (its own), so no single CSP
+# ever holds SHAMIR_K shares.
+KEY_ROTATION = {CSP_NAMES[i]: CSP_NAMES[(i + 1) % 3] for i in range(3)}  # holder -> owner
+
 PCAP_DIR  = pathlib.Path('/tmp/t10v3_pcap')
 PCAP_DIR.mkdir(exist_ok=True)
 RESULT_FILE = pathlib.Path('/tmp/T10_local_v3_results.json')
@@ -541,8 +551,11 @@ def nss_rs_upload(plaintext: bytes, iteration_id: str, live_cfg: dict,
     3. Derive per-shard AES key; AES-256-GCM encrypt each RS shard
     4. RS-encode plaintext → 9 shards
     5. Encrypt each shard; upload its shards to owning CSP in parallel
-    6. Upload Shamir share for each CSP to the OTHER two CSPs (cross-stored)
-    Returns: (pre_hash, manifest, upload_metrics)
+    6. Each CSP stores exactly ONE Shamir share (its own)
+    7. Full rotation: each CSP stores the AES keys for the NEXT CSP's shards
+    Returns: (pre_hash, manifest, upload_metrics, wall_ms, mk)
+    mk is returned only so the test harness can run security_audit(); it is
+    never written to any CSP.
     """
     pre_hash = sha256(plaintext)
     mk       = secrets.token_bytes(32)
@@ -550,10 +563,11 @@ def nss_rs_upload(plaintext: bytes, iteration_id: str, live_cfg: dict,
     rs_shards = rs_encode(plaintext)             # 9 shards (RS encoded)
 
     # Encrypt each shard with a derived key
+    shard_keys: dict[int, bytes] = {}
     encrypted_shards: dict[int, bytes] = {}
     for i, shard in enumerate(rs_shards):
-        key  = derive_key(mk, i)
-        encrypted_shards[i] = aes_encrypt(key, shard)
+        shard_keys[i] = derive_key(mk, i)
+        encrypted_shards[i] = aes_encrypt(shard_keys[i], shard)
 
     manifest  = {'iter': iteration_id, 'pre_hash': pre_hash.hex(),
                  'n_shards': RS_N, 'k': RS_K,
@@ -582,15 +596,22 @@ def nss_rs_upload(plaintext: bytes, iteration_id: str, live_cfg: dict,
                                          csp_name, samples)
                 total_bytes += nbytes
 
-            # Cross-store Shamir shares: upload OTHER CSPs' shares here
+            # Exactly ONE Shamir share per CSP: its own. Storing a second
+            # share at any CSP would give it SHAMIR_K=2 shares, enough to
+            # rebuild the master key alone.
             share_idx = CSP_NAMES.index(csp_name)  # 0/1/2
-            for other_idx, other_csp in enumerate(CSP_NAMES):
-                if other_idx == share_idx:
-                    continue
-                share_val = shares[other_idx][1].to_bytes(66, 'big')  # M521 fits in 66 bytes
-                share_key = f'{iteration_id}/shamir_share_{other_idx}_at_{csp_name}'
-                nbytes, rtt = _timed_put(client, bucket, share_key,
-                                          share_val, csp_name, samples)
+            share_val = shares[share_idx][1].to_bytes(66, 'big')  # M521 fits in 66 bytes
+            nbytes, rtt = _timed_put(client, bucket,
+                                     f'{iteration_id}/shamir_share_{share_idx}',
+                                     share_val, csp_name, samples)
+            total_bytes += nbytes
+
+            # Full rotation: keys for the NEXT CSP's shards, never our own
+            owner = KEY_ROTATION[csp_name]
+            for idx in SHARD_LAYOUT[owner]['data'] + SHARD_LAYOUT[owner]['parity']:
+                nbytes, rtt = _timed_put(client, bucket,
+                                         f'{iteration_id}/key_{idx}',
+                                         shard_keys[idx], csp_name, samples)
                 total_bytes += nbytes
 
         pcap_stats = cap.stats if shutil.which('tcpdump') else {'captured': None, 'dropped': None}
@@ -604,7 +625,7 @@ def nss_rs_upload(plaintext: bytes, iteration_id: str, live_cfg: dict,
             upload_metrics[csp] = {**metrics, 'pcap': pcap}
     wall_ms = (time.perf_counter() - t_wall_0) * 1000
 
-    return pre_hash, manifest, upload_metrics, wall_ms
+    return pre_hash, manifest, upload_metrics, wall_ms, mk
 
 # ══════════════════════════════════════════════════════════════════════════════
 # Download (normal and degraded with RS reconstruction)
@@ -629,17 +650,15 @@ def _fetch_shards(csp_name: str, shard_indices: list[int],
 
 def _fetch_shamir_share(online_csps: list[str], target_csp_idx: int,
                         iteration_id: str, live_cfg: dict) -> int:
-    """Fetch a Shamir share for target_csp_idx from any online CSP."""
-    for csp in online_csps:
-        try:
-            cfg    = live_cfg[csp]
-            client = make_client(csp, cfg)
-            key    = f'{iteration_id}/shamir_share_{target_csp_idx}_at_{csp}'
-            resp   = client.get_object(Bucket=cfg['bucket'], Key=key)
-            return int.from_bytes(resp['Body'].read(), 'big')
-        except Exception:
-            continue
-    raise RuntimeError(f'Cannot fetch Shamir share for CSP index {target_csp_idx}')
+    """Fetch the Shamir share held by CSP target_csp_idx (each CSP holds only its own)."""
+    csp = CSP_NAMES[target_csp_idx]
+    if csp not in online_csps:
+        raise RuntimeError(f'CSP {csp} holding Shamir share {target_csp_idx} is offline')
+    cfg    = live_cfg[csp]
+    client = make_client(csp, cfg)
+    resp   = client.get_object(Bucket=cfg['bucket'],
+                               Key=f'{iteration_id}/shamir_share_{target_csp_idx}')
+    return int.from_bytes(resp['Body'].read(), 'big')
 
 def nss_rs_download(iteration_id: str, live_cfg: dict, registry: HealthRegistry,
                     pcap_save: bool = False):
@@ -658,8 +677,11 @@ def nss_rs_download(iteration_id: str, live_cfg: dict, registry: HealthRegistry,
         for idx in SHARD_LAYOUT[csp]['data'] + SHARD_LAYOUT[csp]['parity']:
             reachable[idx] = csp
 
-    # Pick RS_K shards
-    chosen = dict(list(reachable.items())[:RS_K])
+    # Pick RS_K shards, preferring the systematic data shards 0..RS_K-1.
+    # With all 3 CSPs online this reads 2 data shards from EACH CSP; parity
+    # shards are used only when a CSP is offline.
+    order  = sorted(reachable, key=lambda i: (i >= RS_K, i))
+    chosen = {i: reachable[i] for i in order[:RS_K]}
 
     # Group by CSP
     by_csp: dict[str, list[int]] = {}
@@ -695,8 +717,7 @@ def nss_rs_download(iteration_id: str, live_cfg: dict, registry: HealthRegistry,
     # Reconstruct master key from any 2 Shamir shares
     shares_vals = []
     for csp_idx in shares_to_fetch:
-        target_csp = CSP_NAMES[csp_idx]
-        # fetch share that was cross-stored at an online CSP
+        # fetch the share stored at that (online) CSP
         val = _fetch_shamir_share(online, csp_idx, iteration_id, live_cfg)
         shares_vals.append((csp_idx + 1, val))   # (x, y) pairs
     mk = shamir_reconstruct(shares_vals)
@@ -716,6 +737,66 @@ def nss_rs_download(iteration_id: str, live_cfg: dict, registry: HealthRegistry,
 # ══════════════════════════════════════════════════════════════════════════════
 # Cleanup
 # ══════════════════════════════════════════════════════════════════════════════
+def security_audit(iteration_id: str, live_cfg: dict, mk: bytes) -> dict:
+    """
+    Inspect what each CSP ACTUALLY stores for this iteration and check that
+    no single CSP can rebuild the master key or decrypt its own shards.
+
+    For each CSP:
+      shares_held             number of Shamir shares in its bucket (must be < SHAMIR_K)
+      key_indices_held        shard indices whose AES keys it stores
+      holds_key_for_own_shard True if any stored key belongs to its own shards (must be False)
+      stored_keys_valid       stored key bytes equal HKDF(mk, idx) and match no own-shard key
+      can_decrypt_alone       can_rebuild_master_key OR holds_key_for_own_shard
+    Overall:
+      rotation_complete       every shard key is stored exactly once, at the rotation holder
+      single_csp_can_decrypt  True if ANY CSP can decrypt alone (must be False)
+    Only the small share and key objects are read; shards are not downloaded.
+    """
+    report: dict = {'per_csp': {}}
+    key_locations: dict[int, list[str]] = {}
+    for csp in CSP_NAMES:
+        cfg    = live_cfg[csp]
+        client = make_client(csp, cfg)
+        bucket = cfg['bucket']
+        resp   = client.list_objects_v2(Bucket=bucket, Prefix=iteration_id + '/')
+        names  = [o['Key'].split('/', 1)[1] for o in resp.get('Contents', [])]
+
+        own_idx   = set(SHARD_LAYOUT[csp]['data'] + SHARD_LAYOUT[csp]['parity'])
+        own_keys  = {derive_key(mk, i) for i in own_idx}
+        shares    = [n for n in names if n.startswith('shamir_share_')]
+        key_idx   = sorted(int(n.split('_', 1)[1]) for n in names if n.startswith('key_'))
+
+        keys_valid = True
+        for i in key_idx:
+            key_locations.setdefault(i, []).append(csp)
+            val = client.get_object(Bucket=bucket,
+                                    Key=f'{iteration_id}/key_{i}')['Body'].read()
+            if val in own_keys or val != derive_key(mk, i):
+                keys_valid = False
+
+        can_rebuild  = len(shares) >= SHAMIR_K
+        holds_own    = bool(own_idx & set(key_idx))
+        report['per_csp'][csp] = {
+            'shares_held':             len(shares),
+            'key_indices_held':        key_idx,
+            'own_shard_indices':       sorted(own_idx),
+            'can_rebuild_master_key':  can_rebuild,
+            'holds_key_for_own_shard': holds_own,
+            'stored_keys_valid':       keys_valid,
+            'can_decrypt_alone':       can_rebuild or holds_own,
+        }
+
+    expected = {i: [h] for h, o in KEY_ROTATION.items()
+                for i in SHARD_LAYOUT[o]['data'] + SHARD_LAYOUT[o]['parity']}
+    report['rotation_complete'] = (key_locations == expected)
+    report['single_csp_can_decrypt'] = any(v['can_decrypt_alone']
+                                           for v in report['per_csp'].values())
+    report['passed'] = (report['rotation_complete']
+                        and not report['single_csp_can_decrypt']
+                        and all(v['stored_keys_valid'] for v in report['per_csp'].values()))
+    return report
+
 def cleanup_objects(iteration_id: str, live_cfg: dict):
     """Delete all uploaded objects for this iteration from all online CSPs."""
     def del_csp(csp_name):
@@ -746,7 +827,8 @@ def run_iteration(file_size_mb: int, iter_num: int, offline_csp: str,
       3. Start HealthRegistry → wait for first sweep (all 3 CSPs probed)
       4. Record pre-upload HC latencies
       5. RS-encode + AES-encrypt + Shamir split + parallel upload (with pcap)
-      6. Normal download from all 3 online CSPs → RS decode → verify SHA-256
+         then security_audit(): no single CSP can rebuild MK or decrypt its shards
+      6. Normal download of data shards 0-5 from all 3 CSPs → verify SHA-256
       7. Simulate CSP failure: block offline_csp endpoint
       8. Wait BG_HC_INTERVAL × 2 for registry to detect the failure
       9. Record post-block HC latencies
@@ -768,9 +850,13 @@ def run_iteration(file_size_mb: int, iter_num: int, offline_csp: str,
 
     # Step 5: Upload
     t_up0 = time.perf_counter()
-    pre_hash, manifest, up_metrics, up_wall = nss_rs_upload(
+    pre_hash, manifest, up_metrics, up_wall, mk = nss_rs_upload(
         plaintext, iter_id, live_cfg, pcap_save=save_pcap_this_iter)
     up_wall = (time.perf_counter() - t_up0) * 1000
+
+    # Security audit of what each CSP stores (not part of any timing)
+    audit = security_audit(iter_id, live_cfg, mk)
+    del mk
 
     # Step 6: Normal download
     t_dl0 = time.perf_counter()
@@ -818,6 +904,7 @@ def run_iteration(file_size_mb: int, iter_num: int, offline_csp: str,
         'offline_confirmed':   offline_confirmed,
         'integrity_normal':    integrity_normal,
         'integrity_degraded':  integrity_degraded,
+        'security_audit':      audit,
         'rs_backend':          'zfec',
         'rs_k':                RS_K,
         'rs_m':                RS_M,
@@ -853,8 +940,10 @@ def run_iteration(file_size_mb: int, iter_num: int, offline_csp: str,
     # Step 12: Cleanup
     cleanup_objects(iter_id, live_cfg)
 
-    mark = '✓' if (integrity_normal and integrity_degraded and offline_confirmed) else '✗'
-    print(f'  up={up_wall:>7.0f}ms  ndl={dl_wall_norm:>7.0f}ms  dgr={dgr_wall:>7.0f}ms  {mark}')
+    mark = '✓' if (integrity_normal and integrity_degraded and offline_confirmed
+                   and audit['passed']) else '✗'
+    sec  = 'audit ok' if audit['passed'] else 'AUDIT FAIL'
+    print(f'  up={up_wall:>7.0f}ms  ndl={dl_wall_norm:>7.0f}ms  dgr={dgr_wall:>7.0f}ms  {sec}  {mark}')
     return result
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -917,7 +1006,7 @@ def main():
     print('SUMMARY')
     print('=' * 70)
     print(f'{"Size":>8}  {"Upload ms":>10}  {"Normal dl":>10}  {"Degraded dl":>12}  '
-          f'{"Ovhd":>6}  {"Integ":>9}')
+          f'{"Ovhd":>6}  {"Integ":>9}  {"Audit":>7}')
     print('-' * 70)
     for size_mb in FILE_SIZES:
         key  = f'{size_mb}mb'
@@ -929,8 +1018,9 @@ def main():
         avg_dgr = mean(r['degraded_dl']['wall_ms'] for r in rows)
         ovhd    = avg_dgr / avg_ndl if avg_ndl else 0
         integ   = sum(1 for r in rows if r['integrity_normal'] and r['integrity_degraded'])
+        audit_n = sum(1 for r in rows if r['security_audit']['passed'])
         print(f'{size_mb:>6} MB  {avg_up:>10.0f}  {avg_ndl:>10.0f}  {avg_dgr:>12.0f}  '
-              f'{ovhd:>5.1f}x  {integ:>4}/{len(rows)}')
+              f'{ovhd:>5.1f}x  {integ:>4}/{len(rows)}  {audit_n:>3}/{len(rows)}')
 
     print(f'\nFull results: {RESULT_FILE}')
     print(f'pcap files  : {PCAP_DIR}')
