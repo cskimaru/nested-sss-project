@@ -13,6 +13,13 @@ RS codec: zfec k=6 m=3 n=9  (any 2 of 3 CSPs → 6 shards → full reconstructio
   CSP-A: data shards [2, 3] + parity shard [7]
   CSP-U: data shards [4, 5] + parity shard [8]
 
+Realistic client behaviour:
+  long-lived health registry (background probes every BG_HC_INTERVAL s plus
+  passive failure reports), so upload and download read a ready snapshot;
+  upload pre-flight refuses placement when a CSP is down; download fails over
+  to parity shards if a CSP dies mid-transfer; upload and download bandwidth
+  both shaped (tc egress + IFB ingress); AES-GCM AAD binds shards to file/index.
+
 Keys (original NSS design):
   independent random AES-256-GCM key per shard; MK = XOR of all 9 keys;
   MK Shamir-split (k=2, n=3), one share per CSP; each shard key stored at the
@@ -64,6 +71,17 @@ ITERATIONS   = 30            # per file size (10 per offline-CSP scenario)
 FILE_SIZES   = list(range(100, 1001, 100))   # MB: 100,200,...,1000
 BG_HC_INTERVAL = 5.0        # seconds between health-check sweeps
 HC_TIMEOUT     = 10.0       # per-probe timeout
+
+# Outage simulation. A blocked CSP's endpoint is replaced with this address.
+# 'http://0.0.0.0:1' gives an immediate connection refusal. A non-routable
+# address such as 'http://10.255.255.1:9000' instead makes requests hang until
+# HC_TIMEOUT, which is closer to a provider that silently stops responding.
+BLOCK_ENDPOINT = 'http://0.0.0.0:1'
+
+# Also measure a download that starts right after the outage, before the
+# registry has noticed it (stale registry). The client then discovers the
+# failure itself, reports it to the registry and fails over to the other CSPs.
+MEASURE_STALE_FAILOVER = True
 
 # Reed-Solomon: k=6 data shards, m=3 parity shards, n=9 total
 # Any k=6 available shards are enough to reconstruct the original k data shards.
@@ -204,7 +222,56 @@ def setup_tc_netem():
               'handle', str(mark), 'fw', 'classid', classid])
 
     _TC_ACTIVE = True
-    print('[tc] netem+htb rules active')
+    print('[tc] netem+htb rules active (upload direction)')
+    setup_tc_ingress(iface)
+    return True
+
+_TC_INGRESS = False
+IFB_DEV = 'ifb0'
+
+def setup_tc_ingress(iface: str) -> bool:
+    """
+    Cap DOWNLOAD bandwidth per CSP as well. Egress rules only shape traffic the
+    client sends, so without this, data coming back from MinIO is not limited.
+    Incoming packets are redirected to an IFB device and shaped there by source
+    port. Delay is applied once on egress, so the RTT stays as configured.
+    """
+    global _TC_INGRESS
+    _run(['modprobe', 'ifb'])
+    if _run(['ip', 'link', 'show', IFB_DEV]).returncode != 0:
+        if _run(['ip', 'link', 'add', IFB_DEV, 'type', 'ifb']).returncode != 0:
+            print('[tc] ingress shaping unavailable (no ifb), downloads NOT bandwidth capped')
+            return False
+    _run(['ip', 'link', 'set', IFB_DEV, 'up'])
+    _run(['tc', 'qdisc', 'del', 'dev', iface, 'ingress'])
+    _run(['tc', 'qdisc', 'del', 'dev', IFB_DEV, 'root'])
+    steps = [
+        ['tc', 'qdisc', 'add', 'dev', iface, 'handle', 'ffff:', 'ingress'],
+        ['tc', 'filter', 'add', 'dev', iface, 'parent', 'ffff:', 'protocol', 'ip',
+         'u32', 'match', 'u32', '0', '0', 'action', 'mirred', 'egress',
+         'redirect', 'dev', IFB_DEV],
+        ['tc', 'qdisc', 'add', 'dev', IFB_DEV, 'root', 'handle', '1:', 'htb', 'default', '99'],
+        ['tc', 'class', 'add', 'dev', IFB_DEV, 'parent', '1:', 'classid', '1:99',
+         'htb', 'rate', '10gbit'],
+    ]
+    for port, (csp, classid) in {9000: ('Japan', '1:10'), 9010: ('APAC', '1:20'),
+                                 9020: ('US', '1:30')}.items():
+        rate = f"{NET[csp]['rate_mbit']}mbit"
+        steps.append(['tc', 'class', 'add', 'dev', IFB_DEV, 'parent', '1:',
+                      'classid', classid, 'htb', 'rate', rate, 'burst', '64k'])
+        steps.append(['tc', 'filter', 'add', 'dev', IFB_DEV, 'parent', '1:',
+                      'protocol', 'ip', 'prio', '1', 'u32',
+                      'match', 'ip', 'sport', str(port), '0xffff', 'flowid', classid])
+    for cmd in steps:
+        r = _run(cmd)
+        if r.returncode != 0:
+            print(f'[tc] ingress shaping failed at: {" ".join(cmd)}')
+            print(f'     {r.stderr.strip()}')
+            print('[tc] downloads NOT bandwidth capped')
+            _run(['tc', 'qdisc', 'del', 'dev', iface, 'ingress'])
+            return False
+    _TC_INGRESS = True
+    print('[tc] ingress shaping active (download direction)')
     return True
 
 def setup_ipfw_dummynet():
@@ -241,6 +308,9 @@ def teardown_network():
     if _TC_ACTIVE:
         iface = _detect_interface()
         _run(['tc', 'qdisc', 'del', 'dev', iface, 'root'])
+        _run(['tc', 'qdisc', 'del', 'dev', iface, 'ingress'])
+        if _TC_INGRESS:
+            _run(['tc', 'qdisc', 'del', 'dev', IFB_DEV, 'root'])
         for port in [9000, 9010, 9020]:
             for direction in ['dport', 'sport']:
                 _run(['iptables', '-t', 'mangle', '-D', 'OUTPUT', '-p', 'tcp',
@@ -277,13 +347,17 @@ def xor_keys(keys: list[bytes]) -> bytes:
             out[j] ^= k[j]
     return bytes(out)
 
-def aes_encrypt(key: bytes, plaintext: bytes):
+def aes_encrypt(key: bytes, plaintext: bytes, aad: bytes):
+    """AES-256-GCM. aad binds the ciphertext to its file id and shard index."""
     nonce = secrets.token_bytes(12)
-    ct    = AESGCM(key).encrypt(nonce, plaintext, None)
+    ct    = AESGCM(key).encrypt(nonce, plaintext, aad)
     return nonce + ct
 
-def aes_decrypt(key: bytes, blob: bytes):
-    return AESGCM(key).decrypt(blob[:12], blob[12:], None)
+def aes_decrypt(key: bytes, blob: bytes, aad: bytes):
+    return AESGCM(key).decrypt(blob[:12], blob[12:], aad)
+
+def shard_aad(iteration_id: str, idx: int) -> bytes:
+    return f'{iteration_id}:shard:{idx}'.encode()
 
 # ── Shamir secret sharing over GF(p) ─────────────────────────────────────────
 def _pow_mod(base, exp, mod):
@@ -493,11 +567,26 @@ def perf_stats(latency_samples: list[float], total_bytes: int):
 # Background Health Registry
 # ══════════════════════════════════════════════════════════════════════════════
 class HealthRegistry:
+    """
+    Long-lived background view of which CSPs are reachable, as a real client
+    library would keep it. Upload and download read the latest snapshot
+    instantly instead of probing at request time.
+
+    Two signals update it:
+      active   a sweep probes every CSP every BG_HC_INTERVAL seconds
+      passive  a failed transfer calls report_failure(), which marks the CSP
+               offline at once; the next successful probe brings it back
+    Any HTTP response (including 403 for an unauthenticated probe) counts as
+    online. Only connection errors and timeouts count as offline.
+    """
     def __init__(self, live_cfg: dict):
         self._cfg      = live_cfg
         self._lock     = threading.Lock()
         self._status   = {c: True for c in live_cfg}
         self._latency  = {c: 0.0  for c in live_cfg}
+        self._checked  = {c: 0.0  for c in live_cfg}     # time of last probe
+        self._changed  = {c: time.time() for c in live_cfg}
+        self._source   = {c: 'probe' for c in live_cfg}  # what set the status
         self._ready    = threading.Event()
         self._stop_evt = threading.Event()
         self._thread   = threading.Thread(target=self._loop, daemon=True)
@@ -517,22 +606,54 @@ class HealthRegistry:
     def online_csps(self):
         return [c for c, ok in self.read()[0].items() if ok]
 
+    def snapshot_age_ms(self) -> float:
+        """How old the oldest probe result in the snapshot is."""
+        with self._lock:
+            return (time.time() - min(self._checked.values())) * 1000
+
+    def status_info(self, cname: str) -> dict:
+        with self._lock:
+            return {'online': self._status[cname], 'source': self._source[cname],
+                    'changed_at': self._changed[cname]}
+
+    def report_failure(self, cname: str):
+        """Passive signal from a failed transfer: mark offline immediately."""
+        with self._lock:
+            if self._status[cname]:
+                self._status[cname]  = False
+                self._changed[cname] = time.time()
+                self._source[cname]  = 'passive'
+
+    def wait_until(self, cname: str, online: bool, timeout: float) -> float | None:
+        """Wait until the registry shows cname as online/offline. Returns ms or None."""
+        t0 = time.time()
+        while time.time() - t0 < timeout:
+            if self.read()[0][cname] == online:
+                return (time.time() - t0) * 1000
+            time.sleep(0.1)
+        return None
+
     def _probe_one(self, cname: str):
+        import urllib.request, urllib.error
         ep  = self._cfg[cname]['endpoint']
         bkt = self._cfg[cname]['bucket']
-        url = f'{ep}/{bkt}'
         t0  = time.perf_counter()
         try:
-            import urllib.request
-            req = urllib.request.Request(url, method='HEAD')
+            req = urllib.request.Request(f'{ep}/{bkt}', method='HEAD')
             urllib.request.urlopen(req, timeout=HC_TIMEOUT)
-            ok  = True
+            ok = True
+        except urllib.error.HTTPError:
+            ok = True            # server answered (e.g. 403), so it is up
         except Exception:
-            ok  = False
+            ok = False           # refused, unreachable or timed out
         lat = (time.perf_counter() - t0) * 1000
         with self._lock:
+            if ok != self._status[cname]:
+                self._changed[cname] = time.time()
             self._status[cname]  = ok
+            self._source[cname]  = 'probe'
             self._latency[cname] = lat
+            self._checked[cname] = time.time()
 
     def _sweep(self):
         threads = [threading.Thread(target=self._probe_one, args=(c,))
@@ -553,7 +674,7 @@ def build_live_cfg():
     return {c: dict(CLOUDS[c]) for c in CSP_NAMES}
 
 def block_csp(name: str, live_cfg: dict):
-    live_cfg[name]['endpoint'] = 'http://0.0.0.0:1'
+    live_cfg[name]['endpoint'] = BLOCK_ENDPOINT
 
 def unblock_csp(name: str, live_cfg: dict):
     live_cfg[name]['endpoint'] = CLOUDS[name]['endpoint']
@@ -562,7 +683,7 @@ def unblock_csp(name: str, live_cfg: dict):
 # Upload (RS-encoded, AES-256-GCM encrypted, Shamir key-split)
 # ══════════════════════════════════════════════════════════════════════════════
 def nss_rs_upload(plaintext: bytes, iteration_id: str, live_cfg: dict,
-                  pcap_save: bool = False):
+                  registry: 'HealthRegistry', pcap_save: bool = False):
     """
     1. SHA-256 pre-hash
     2. RS-encode plaintext → 9 shards (6 data + 3 parity)
@@ -570,9 +691,16 @@ def nss_rs_upload(plaintext: bytes, iteration_id: str, live_cfg: dict,
     4. MK = XOR of all 9 shard keys; Shamir-split MK into 3 shares (k=2)
     5. Each CSP stores: its 3 encrypted shards, exactly ONE Shamir share (its
        own), and the keys of every shard it does NOT store (key rotation)
-    Returns: (pre_hash, manifest, upload_metrics, wall_ms, shard_keys)
+    Pre-flight: the placement needs all 3 CSPs. Their state is read from the
+    health registry snapshot (no probe at request time). If one is offline the
+    upload is refused at once instead of failing part way through.
+    Returns: (pre_hash, manifest, upload_metrics, wall_ms, shard_keys, stored_bytes)
     shard_keys is returned only so the test harness can run security_audit().
     """
+    offline = [c for c in CSP_NAMES if c not in registry.online_csps()]
+    if offline:
+        raise RuntimeError(f'Upload refused: {offline} offline per health registry')
+
     pre_hash  = sha256(plaintext)
     rs_shards = rs_encode(plaintext)             # 9 shards (RS encoded)
 
@@ -581,7 +709,7 @@ def nss_rs_upload(plaintext: bytes, iteration_id: str, live_cfg: dict,
     encrypted_shards: dict[int, bytes] = {}
     for i, shard in enumerate(rs_shards):
         shard_keys[i] = secrets.token_bytes(32)
-        encrypted_shards[i] = aes_encrypt(shard_keys[i], shard)
+        encrypted_shards[i] = aes_encrypt(shard_keys[i], shard, shard_aad(iteration_id, i))
     mk     = xor_keys([shard_keys[i] for i in range(RS_N)])
     shares = shamir_split(mk)                    # [(1,val),(2,val),(3,val)]
 
@@ -599,7 +727,8 @@ def nss_rs_upload(plaintext: bytes, iteration_id: str, live_cfg: dict,
         layout  = SHARD_LAYOUT[csp_name]
         samples = []          # shard transfers only (throughput, jitter)
         meta_samples = []     # small key / share objects, reported separately
-        total_bytes = 0
+        total_bytes = 0       # shard bytes
+        meta_bytes  = 0       # key + share bytes
         port    = CLOUDS[csp_name]['port']
         pcap_f  = str(PCAP_DIR / f'{iteration_id}_{csp_name}_upload.pcap') \
                   if pcap_save else None
@@ -618,29 +747,37 @@ def nss_rs_upload(plaintext: bytes, iteration_id: str, live_cfg: dict,
             # rebuild the master key alone.
             share_idx = CSP_NAMES.index(csp_name)  # 0/1/2
             share_val = shares[share_idx][1].to_bytes(66, 'big')  # M521 fits in 66 bytes
-            _timed_put(client, bucket, f'{iteration_id}/shamir_share_{share_idx}',
-                       share_val, csp_name, meta_samples)
+            n, _ = _timed_put(client, bucket, f'{iteration_id}/shamir_share_{share_idx}',
+                              share_val, csp_name, meta_samples)
+            meta_bytes += n
 
             # Key rotation: store keys only for shards held by OTHER CSPs
             for idx in range(RS_N):
                 if csp_name in key_holders(idx):
-                    _timed_put(client, bucket, f'{iteration_id}/key_{idx}',
-                               shard_keys[idx], csp_name, meta_samples)
+                    n, _ = _timed_put(client, bucket, f'{iteration_id}/key_{idx}',
+                                      shard_keys[idx], csp_name, meta_samples)
+                    meta_bytes += n
 
         pcap_stats = cap.stats if shutil.which('tcpdump') else {'captured': None, 'dropped': None}
         stats = perf_stats(samples, total_bytes)
         stats['meta_ms'] = round(sum(meta_samples), 2)
+        stats['stored_bytes'] = total_bytes + meta_bytes
         return csp_name, stats, pcap_stats
 
     t_wall_0 = time.perf_counter()
     with ThreadPoolExecutor(max_workers=3) as ex:
         futures = {ex.submit(upload_csp, c): c for c in CSP_NAMES}
         for f in as_completed(futures):
-            csp, metrics, pcap = f.result()
+            try:
+                csp, metrics, pcap = f.result()
+            except Exception:
+                registry.report_failure(futures[f])
+                raise
             upload_metrics[csp] = {**metrics, 'pcap': pcap}
     wall_ms = (time.perf_counter() - t_wall_0) * 1000
+    stored_bytes = sum(m['stored_bytes'] for m in upload_metrics.values())
 
-    return pre_hash, manifest, upload_metrics, wall_ms, shard_keys
+    return pre_hash, manifest, upload_metrics, wall_ms, shard_keys, stored_bytes
 
 # ══════════════════════════════════════════════════════════════════════════════
 # Download (normal and degraded with RS reconstruction)
@@ -655,89 +792,117 @@ def nss_rs_download(iteration_id: str, live_cfg: dict, registry: HealthRegistry,
                     pcap_save: bool = False):
     """
     Download and reconstruct from the online CSPs (needs at least 2).
-      1. Choose RS_K=6 shards, preferring data shards 0-5 (all 3 CSPs when online)
-      2. In parallel per CSP: fetch its chosen shards, the shard keys it holds
+      1. Read the online set from the health registry snapshot (no probing)
+      2. Choose RS_K=6 shards, preferring data shards 0-5 (all 3 CSPs when online)
+      3. In parallel per CSP: fetch its chosen shards, the shard keys it holds
          that are still missing, and its Shamir share (2 shares in total)
-      3. MK from 2 Shamir shares; check MK == XOR of all 9 recovered keys
-      4. AES-256-GCM decrypt the 6 shards, RS-decode
-    Returns: (plaintext, dl_metrics, per_csp_pcap, wall_ms, key_set_verified)
+      4. If a CSP fails during the transfer: report it to the registry, keep
+         what already arrived, and fetch the missing shards (parity), keys and
+         share from the remaining CSPs (failover)
+      5. MK from 2 Shamir shares; check MK == XOR of all 9 recovered keys
+      6. AES-256-GCM decrypt the 6 shards (AAD checked), RS-decode
+    Returns: (plaintext, dl_metrics, per_csp_pcap, wall_ms, key_set_verified, failover)
+    failover lists the CSPs that failed during this download (empty normally).
     """
-    online = registry.online_csps()
-    if len(online) < 2:
-        raise RuntimeError(f'Only {len(online)} CSP(s) online; need >= 2')
-
-    # 1. shards: prefer systematic data shards 0..RS_K-1, parity only if needed
-    reachable = {idx: SHARD_HOME[idx] for idx in range(RS_N) if SHARD_HOME[idx] in online}
-    order     = sorted(reachable, key=lambda i: (i >= RS_K, i))
-    chosen    = order[:RS_K]
-
-    # 2. plan per online CSP: shards, keys (first online holder), share
-    plan = {c: {'shards': [], 'keys': [], 'share': False} for c in online}
-    for idx in chosen:
-        plan[SHARD_HOME[idx]]['shards'].append(idx)
-    for idx in range(RS_N):                     # all 9 keys, for the MK check
-        holder = next(c for c in key_holders(idx) if c in online)
-        plan[holder]['keys'].append(idx)
-    for c in online[:SHAMIR_K]:
-        plan[c]['share'] = True
-
     enc_shards: dict[int, bytes] = {}
     keys:       dict[int, bytes] = {}
-    shares_xy:  list[tuple[int, int]] = []
+    shares_xy:  dict[str, tuple[int, int]] = {}
     dl_metrics: dict[str, dict] = {}
     per_csp_pcap: dict[str, dict] = {}
+    failed: list[str] = []
     lock = threading.Lock()
 
-    def fetch_csp(csp_name: str):
+    def fetch_csp(csp_name: str, todo: dict):
         cfg     = live_cfg[csp_name]
         client  = make_client(csp_name, cfg)
         bucket  = cfg['bucket']
         port    = CLOUDS[csp_name]['port']
         samples, meta_samples = [], []
-        got_shards, got_keys, got_share = {}, {}, None
+        got_bytes = 0
         pcap_f  = str(PCAP_DIR / f'{iteration_id}_{csp_name}_dl.pcap') \
                   if pcap_save else None
-        with PcapCapture(csp_name, port, pcap_f) as cap:
-            for idx in plan[csp_name]['shards']:
-                data, _ = _timed_get(client, bucket, f'{iteration_id}/shard_{idx}',
-                                     csp_name, samples)
-                got_shards[idx] = data
-            for idx in plan[csp_name]['keys']:
-                got_keys[idx] = _get_small(csp_name, f'{iteration_id}/key_{idx}',
-                                           live_cfg, meta_samples)
-            if plan[csp_name]['share']:
-                x = CSP_NAMES.index(csp_name)
-                raw = _get_small(csp_name, f'{iteration_id}/shamir_share_{x}',
-                                 live_cfg, meta_samples)
-                got_share = (x + 1, int.from_bytes(raw, 'big'))
-        stats = perf_stats(samples, sum(len(v) for v in got_shards.values()))
+        try:
+            with PcapCapture(csp_name, port, pcap_f) as cap:
+                for idx in todo['shards']:
+                    data, _ = _timed_get(client, bucket, f'{iteration_id}/shard_{idx}',
+                                         csp_name, samples)
+                    got_bytes += len(data)
+                    with lock: enc_shards[idx] = data
+                for idx in todo['keys']:
+                    k = _get_small(csp_name, f'{iteration_id}/key_{idx}', live_cfg, meta_samples)
+                    with lock: keys[idx] = k
+                if todo['share']:
+                    x   = CSP_NAMES.index(csp_name)
+                    raw = _get_small(csp_name, f'{iteration_id}/shamir_share_{x}',
+                                     live_cfg, meta_samples)
+                    with lock: shares_xy[csp_name] = (x + 1, int.from_bytes(raw, 'big'))
+        except Exception:
+            registry.report_failure(csp_name)      # passive health signal
+            with lock: failed.append(csp_name)
+            return
+        stats = perf_stats(samples, got_bytes)
         stats['meta_ms'] = round(sum(meta_samples), 2)
         pcap = cap.stats if shutil.which('tcpdump') else {'captured': None, 'dropped': None}
         with lock:
-            enc_shards.update(got_shards)
-            keys.update(got_keys)
-            if got_share:
-                shares_xy.append(got_share)
-            dl_metrics[csp_name]   = stats
+            if csp_name in dl_metrics:          # second round: merge
+                dl_metrics[csp_name]['failover_round'] = stats
+            else:
+                dl_metrics[csp_name] = stats
             per_csp_pcap[csp_name] = pcap
 
     t_wall_0 = time.perf_counter()
-    with ThreadPoolExecutor(max_workers=3) as ex:
-        for f in as_completed([ex.submit(fetch_csp, c) for c in online]):
-            f.result()
+    for _round in range(2):                      # first attempt + one failover round
+        online = [c for c in registry.online_csps() if c not in failed]
+        if len(online) < 2:
+            raise RuntimeError(f'Only {len(online)} CSP(s) reachable; need >= 2')
 
-    # 3. master key from 2 shares; verify it binds the complete key set
-    mk = shamir_reconstruct(sorted(shares_xy))
+        # what is still missing
+        reachable = {i: SHARD_HOME[i] for i in range(RS_N)
+                     if SHARD_HOME[i] in online and i not in enc_shards}
+        need      = RS_K - len(enc_shards)
+        order     = sorted(reachable, key=lambda i: (i >= RS_K, i))
+        plan = {c: {'shards': [], 'keys': [], 'share': False} for c in online}
+        for idx in order[:max(need, 0)]:
+            plan[SHARD_HOME[idx]]['shards'].append(idx)
+        for idx in range(RS_N):
+            if idx not in keys:
+                holder = next((c for c in key_holders(idx) if c in online), None)
+                if holder is None:
+                    raise RuntimeError(f'No online holder for the key of shard {idx}')
+                plan[holder]['keys'].append(idx)
+        share_slots = SHAMIR_K - len(shares_xy)
+        for c in online:
+            if share_slots > 0 and c not in shares_xy:
+                plan[c]['share'] = True
+                share_slots -= 1
+
+        jobs = {c: t for c, t in plan.items() if t['shards'] or t['keys'] or t['share']}
+        if not jobs:
+            break
+        with ThreadPoolExecutor(max_workers=3) as ex:
+            for f in as_completed([ex.submit(fetch_csp, c, t) for c, t in jobs.items()]):
+                f.result()
+        if (len(enc_shards) >= RS_K and len(keys) == RS_N
+                and len(shares_xy) >= SHAMIR_K):
+            break
+
+    if len(enc_shards) < RS_K or len(keys) < RS_N or len(shares_xy) < SHAMIR_K:
+        raise RuntimeError('Download could not collect enough shards, keys or shares')
+
+    # MK from 2 shares; verify it binds the complete key set
+    mk = shamir_reconstruct(sorted(shares_xy.values())[:SHAMIR_K])
     key_set_verified = (xor_keys([keys[i] for i in range(RS_N)]) == mk)
     if not key_set_verified:
         raise RuntimeError('Recovered shard keys do not match the master key')
 
-    # 4. decrypt + RS decode
-    plain_shards = {idx: aes_decrypt(keys[idx], blob) for idx, blob in enc_shards.items()}
+    # decrypt (AAD binds each shard to this file and index) + RS decode
+    use = sorted(enc_shards)[:RS_K]
+    plain_shards = {i: aes_decrypt(keys[i], enc_shards[i], shard_aad(iteration_id, i))
+                    for i in use}
     plaintext = rs_decode(plain_shards)
     wall_ms   = (time.perf_counter() - t_wall_0) * 1000
 
-    return plaintext, dl_metrics, per_csp_pcap, wall_ms, key_set_verified
+    return plaintext, dl_metrics, per_csp_pcap, wall_ms, key_set_verified, failed
 
 # ══════════════════════════════════════════════════════════════════════════════
 # Cleanup
@@ -826,84 +991,97 @@ def cleanup_objects(iteration_id: str, live_cfg: dict):
 # Single iteration
 # ══════════════════════════════════════════════════════════════════════════════
 def run_iteration(file_size_mb: int, iter_num: int, offline_csp: str,
+                  live_cfg: dict, reg: HealthRegistry,
                   save_pcap_this_iter: bool = False):
     """
-    Steps:
-      1. Generate random plaintext; SHA-256 pre-hash
-      2. Build per-iteration live config
-      3. Start HealthRegistry → wait for first sweep (all 3 CSPs probed)
-      4. Record pre-upload HC latencies
-      5. RS-encode, random key per shard + AES-encrypt, MK = XOR of keys,
-         Shamir split MK, parallel upload (with pcap)
-         then security_audit(): no single CSP can rebuild MK or decrypt its shards
-      6. Normal download of data shards 0-5 from all 3 CSPs → verify SHA-256
-      7. Simulate CSP failure: block offline_csp endpoint
-      8. Wait BG_HC_INTERVAL × 2 for registry to detect the failure
-      9. Record post-block HC latencies
-     10. Degraded download from 2 remaining CSPs → RS reconstruction → verify
-     11. Restore endpoint; stop registry
-     12. Cleanup uploaded objects; return result dict
+    One iteration against a long-lived health registry (started once in main):
+      1. Wait until the registry shows all 3 CSPs online (recovery from the
+         previous iteration's outage), record snapshot age
+      2. Upload: RS-encode, random key per shard, AES-256-GCM with AAD,
+         MK = XOR of keys, Shamir split, key rotation; pre-flight from registry
+      3. security_audit(): no single CSP can rebuild MK or decrypt its shards
+      4. Normal download of data shards 0-5 from all 3 CSPs, verify SHA-256
+      5. Outage: block offline_csp
+      6. (MEASURE_STALE_FAILOVER) download immediately, before the registry has
+         noticed: the client hits the dead CSP, reports it, and fails over
+      7. Wait until the registry shows the CSP offline (detection time and
+         whether a probe or the failed transfer detected it)
+      8. Degraded download with the registry already aware, RS reconstruction
+      9. Restore the CSP; the next iteration waits for the registry to see it
+     10. Cleanup; return result dict
     """
     iter_id  = f'it{iter_num:03d}_{file_size_mb}mb'
     print(f'  iter {iter_num:>3d}  {file_size_mb:>4d} MB  offline={offline_csp}', end='', flush=True)
 
     plaintext = secrets.token_bytes(file_size_mb * 1024 * 1024)
-    live_cfg  = build_live_cfg()
 
-    # Step 3–4: HealthRegistry + pre-upload HC
-    reg = HealthRegistry(live_cfg)
-    reg.start()
+    # 1. registry state before upload (no probing here)
+    for c in CSP_NAMES:
+        if reg.wait_until(c, True, BG_HC_INTERVAL * 3 + HC_TIMEOUT) is None:
+            raise RuntimeError(f'{c} did not come back online')
+    snapshot_age_ms = round(reg.snapshot_age_ms(), 1)
     _, hc_pre = reg.read()
     hc_pre_ms = {c: round(v, 2) for c, v in hc_pre.items()}
 
-    # Step 5: Upload
+    # 2. upload
     t_up0 = time.perf_counter()
-    pre_hash, manifest, up_metrics, up_wall, shard_keys = nss_rs_upload(
-        plaintext, iter_id, live_cfg, pcap_save=save_pcap_this_iter)
+    pre_hash, manifest, up_metrics, _, shard_keys, stored_bytes = nss_rs_upload(
+        plaintext, iter_id, live_cfg, reg, pcap_save=save_pcap_this_iter)
     up_wall = (time.perf_counter() - t_up0) * 1000
 
-    # Security audit of what each CSP stores (not part of any timing)
+    # 3. security audit (not timed)
     audit = security_audit(iter_id, live_cfg, shard_keys)
     del shard_keys
 
-    # Step 6: Normal download
+    # 4. normal download
     t_dl0 = time.perf_counter()
-    dl_plain, dl_metrics_norm, pcap_norm, dl_wall_norm, keys_ok_norm = nss_rs_download(
+    dl_plain, dl_metrics_norm, pcap_norm, _, keys_ok_norm, _ = nss_rs_download(
         iter_id, live_cfg, reg, pcap_save=save_pcap_this_iter)
     integrity_normal = (sha256(dl_plain) == pre_hash)
     dl_wall_norm = (time.perf_counter() - t_dl0) * 1000
 
-    # Step 7–9: Simulate failure
+    # 5. outage
     block_csp(offline_csp, live_cfg)
-    wait_deadline = time.time() + BG_HC_INTERVAL * 2 + 1.0
-    while time.time() < wait_deadline:
-        time.sleep(0.5)
-        online = reg.online_csps()
-        if offline_csp not in online:
-            break
+    t_block = time.time()
+
+    # 6. download with a stale registry (failover inside the transfer)
+    stale = None
+    if MEASURE_STALE_FAILOVER:
+        registry_knew = offline_csp not in reg.online_csps()
+        t0 = time.perf_counter()
+        st_plain, st_metrics, _, _, keys_ok_st, st_failed = nss_rs_download(
+            iter_id, live_cfg, reg)
+        stale = {
+            'wall_ms':            round((time.perf_counter() - t0) * 1000, 2),
+            'registry_knew':      registry_knew,
+            'failed_during_transfer': st_failed,
+            'integrity':          sha256(st_plain) == pre_hash and keys_ok_st,
+            'per_csp':            st_metrics,
+        }
+
+    # 7. registry detection
+    remaining = max(0.0, BG_HC_INTERVAL * 2 + HC_TIMEOUT - (time.time() - t_block))
+    reg.wait_until(offline_csp, False, remaining)
+    info = reg.status_info(offline_csp)
+    offline_confirmed = not info['online']
+    detect_ms   = round((info['changed_at'] - t_block) * 1000, 1) if offline_confirmed else None
+    detected_by = info['source'] if offline_confirmed else None
     _, hc_post = reg.read()
-    offline_confirmed = (offline_csp not in reg.online_csps())
     hc_post_ms = {c: round(v, 2) for c, v in hc_post.items()}
 
-    # Step 10: Degraded download
+    # 8. degraded download (registry already aware)
     t_dgr0 = time.perf_counter()
-    dgr_plain, dl_metrics_dgr, pcap_dgr, _, keys_ok_dgr = nss_rs_download(
+    dgr_plain, dl_metrics_dgr, pcap_dgr, _, keys_ok_dgr, dgr_failed = nss_rs_download(
         iter_id, live_cfg, reg, pcap_save=save_pcap_this_iter)
     integrity_degraded = (sha256(dgr_plain) == pre_hash)
     dgr_wall = (time.perf_counter() - t_dgr0) * 1000
 
-    # Step 11: Restore
+    # 9. restore; time until the registry sees the CSP again
     unblock_csp(offline_csp, live_cfg)
-    reg.stop()
+    recover_ms = reg.wait_until(offline_csp, True, BG_HC_INTERVAL * 2 + HC_TIMEOUT)
 
-    # Storage
-    shard_bytes  = sum(len(enc_shard)
-                       for csp in CSP_NAMES
-                       for enc_shard in [])   # we don't retain shards; approx below
-    # approx: RS 9 shards each ≈ ceil(file_size/k) + header
-    approx_shard = math.ceil(file_size_mb * 1024 * 1024 / RS_K) + 8
-    stored_bytes = approx_shard * RS_N   # 9 shards
-    ratio        = stored_bytes / (file_size_mb * 1024 * 1024)
+    original = file_size_mb * 1024 * 1024
+    ratio    = stored_bytes / original
 
     result = {
         'iteration':           iter_num,
@@ -919,8 +1097,8 @@ def run_iteration(file_size_mb: int, iter_num: int, offline_csp: str,
         'rs_m':                RS_M,
         'rs_n':                RS_N,
         'storage': {
-            'stored_bytes':  stored_bytes,
-            'original_bytes': file_size_mb * 1024 * 1024,
+            'stored_bytes':   stored_bytes,          # shards + keys + shares, as uploaded
+            'original_bytes': original,
             'ratio':          round(ratio, 4),
             'overhead_pct':   round((ratio - 1) * 100, 2),
         },
@@ -932,9 +1110,18 @@ def run_iteration(file_size_mb: int, iter_num: int, offline_csp: str,
             'wall_ms': round(dl_wall_norm, 2),
             'per_csp': dl_metrics_norm,
         },
+        'stale_registry_dl': stale,
         'degraded_dl': {
             'wall_ms': round(dgr_wall, 2),
             'per_csp': dl_metrics_dgr,
+            'failed_during_transfer': dgr_failed,
+        },
+        'registry': {
+            'snapshot_age_ms_at_upload': snapshot_age_ms,
+            'detect_ms':    detect_ms,
+            'detected_by':  detected_by,        # 'probe' or 'passive'
+            'recover_ms':   round(recover_ms, 1) if recover_ms is not None else None,
+            'probe_interval_s': BG_HC_INTERVAL,
         },
         'hc': {
             'pre_ms':  hc_pre_ms,
@@ -943,16 +1130,20 @@ def run_iteration(file_size_mb: int, iter_num: int, offline_csp: str,
         'network_mode':  ('tc_netem' if _TC_ACTIVE
                           else 'ipfw_dummynet' if _IPFW_ACTIVE
                           else 'python_latency'),
+        'download_bandwidth_capped': bool(_TC_INGRESS or _IPFW_ACTIVE),
         'network_profiles': NET,
     }
 
-    # Step 12: Cleanup
+    # 10. cleanup
     cleanup_objects(iter_id, live_cfg)
 
-    mark = '✓' if (integrity_normal and integrity_degraded and offline_confirmed
-                   and keys_ok_norm and keys_ok_dgr and audit['passed']) else '✗'
+    ok = (integrity_normal and integrity_degraded and offline_confirmed
+          and keys_ok_norm and keys_ok_dgr and audit['passed']
+          and (stale is None or stale['integrity']))
     sec  = 'audit ok' if audit['passed'] else 'AUDIT FAIL'
-    print(f'  up={up_wall:>7.0f}ms  ndl={dl_wall_norm:>7.0f}ms  dgr={dgr_wall:>7.0f}ms  {sec}  {mark}')
+    st   = f"  stale={stale['wall_ms']:>7.0f}ms" if stale else ''
+    print(f'  up={up_wall:>7.0f}ms  ndl={dl_wall_norm:>7.0f}ms{st}  dgr={dgr_wall:>7.0f}ms'
+          f'  det={detected_by or "none"}  {sec}  {"✓" if ok else "✗"}')
     return result
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -985,6 +1176,15 @@ def main():
     import atexit
     atexit.register(teardown_network)
 
+    # One long-lived health registry and config for the whole run, as a real
+    # client keeps it. Iterations read its snapshot instead of probing.
+    live_cfg = build_live_cfg()
+    reg = HealthRegistry(live_cfg)
+    reg.start()
+    print(f'[registry] probing every {BG_HC_INTERVAL:.0f} s, online: {reg.online_csps()}')
+    if not _TC_INGRESS and not _IPFW_ACTIVE:
+        print('[network] WARNING downloads are not bandwidth capped in this mode')
+
     all_results: dict[str, list] = {}
 
     try:
@@ -996,11 +1196,17 @@ def main():
             for i in range(ITERATIONS):
                 offline_csp      = ERASURE_ROTATION[i]
                 save_pcap        = (i == 0)   # full pcap only for first iteration
-                result = run_iteration(file_size_mb, i + 1, offline_csp, save_pcap)
+                try:
+                    result = run_iteration(file_size_mb, i + 1, offline_csp,
+                                           live_cfg, reg, save_pcap)
+                except Exception as e:
+                    print(f'  ERROR: {e}')
+                    for c in CSP_NAMES:              # never leave a CSP blocked
+                        unblock_csp(c, live_cfg)
+                    result = {'iteration': i + 1, 'file_size_mb': file_size_mb,
+                              'offline_csp': offline_csp, 'error': str(e)}
                 all_results[key].append(result)
-
-                # Checkpoint after every file-size block
-            RESULT_FILE.write_text(json.dumps(all_results, indent=2))
+                RESULT_FILE.write_text(json.dumps(all_results, indent=2))  # checkpoint
             print(f'  Results saved → {RESULT_FILE}')
 
     except KeyboardInterrupt:
@@ -1008,28 +1214,34 @@ def main():
         RESULT_FILE.write_text(json.dumps(all_results, indent=2))
 
     finally:
+        reg.stop()
         teardown_network()
 
     # Print summary
     print('\n' + '=' * 70)
     print('SUMMARY')
     print('=' * 70)
-    print(f'{"Size":>8}  {"Upload ms":>10}  {"Normal dl":>10}  {"Degraded dl":>12}  '
-          f'{"Ovhd":>6}  {"Integ":>9}  {"Audit":>7}')
-    print('-' * 70)
+    print(f'{"Size":>8}  {"Upload":>8}  {"Normal":>8}  {"Stale":>8}  {"Degraded":>9}  '
+          f'{"Ovhd":>5}  {"Integ":>7}  {"Audit":>7}  {"Errors":>6}')
+    print(f'{"":>8}  {"ms":>8}  {"dl ms":>8}  {"dl ms":>8}  {"dl ms":>9}')
+    print('-' * 86)
     for size_mb in FILE_SIZES:
         key  = f'{size_mb}mb'
-        rows = all_results.get(key, [])
+        allr = all_results.get(key, [])
+        rows = [r for r in allr if 'error' not in r]
         if not rows:
             continue
         avg_up  = mean(r['upload']['wall_ms']    for r in rows)
         avg_ndl = mean(r['normal_dl']['wall_ms'] for r in rows)
         avg_dgr = mean(r['degraded_dl']['wall_ms'] for r in rows)
+        stale   = [r['stale_registry_dl']['wall_ms'] for r in rows if r.get('stale_registry_dl')]
+        avg_st  = f'{mean(stale):>8.0f}' if stale else f'{"n/a":>8}'
         ovhd    = avg_dgr / avg_ndl if avg_ndl else 0
         integ   = sum(1 for r in rows if r['integrity_normal'] and r['integrity_degraded'])
         audit_n = sum(1 for r in rows if r['security_audit']['passed'])
-        print(f'{size_mb:>6} MB  {avg_up:>10.0f}  {avg_ndl:>10.0f}  {avg_dgr:>12.0f}  '
-              f'{ovhd:>5.1f}x  {integ:>4}/{len(rows)}  {audit_n:>3}/{len(rows)}')
+        print(f'{size_mb:>6} MB  {avg_up:>8.0f}  {avg_ndl:>8.0f}  {avg_st}  {avg_dgr:>9.0f}  '
+              f'{ovhd:>4.1f}x  {integ:>3}/{len(rows):<3}  {audit_n:>3}/{len(rows):<3}  '
+              f'{len(allr) - len(rows):>6}')
 
     print(f'\nFull results: {RESULT_FILE}')
     print(f'pcap files  : {PCAP_DIR}')
