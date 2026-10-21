@@ -13,6 +13,11 @@ RS codec: zfec k=6 m=3 n=9  (any 2 of 3 CSPs → 6 shards → full reconstructio
   CSP-A: data shards [2, 3] + parity shard [7]
   CSP-U: data shards [4, 5] + parity shard [8]
 
+Keys (original NSS design):
+  independent random AES-256-GCM key per shard; MK = XOR of all 9 keys;
+  MK Shamir-split (k=2, n=3), one share per CSP; each shard key stored at the
+  two CSPs that do NOT hold that shard, never at the shard's own CSP.
+
 Network control priority:
   1. tc netem + htb via iptables fw marks  (Linux, requires root + iproute2)
   2. ipfw dummynet pipes                   (FreeBSD / TrueNAS CORE, requires root)
@@ -103,12 +108,22 @@ ERASURE_ROTATION = [CSP_NAMES[i % 3] for i in range(ITERATIONS)]
 # Shamir threshold for the master key (k=2 of n=3)
 SHAMIR_K = 2
 
-# Full rotation key distribution (original NSS design, src/core/nested_sss.py):
-# each CSP stores the AES keys for the NEXT CSP's shards and never for its own.
-#   Japan stores keys for APAC's shards, APAC for US's, US for Japan's.
-# Each CSP also stores exactly ONE Shamir share (its own), so no single CSP
-# ever holds SHAMIR_K shares.
-KEY_ROTATION = {CSP_NAMES[i]: CSP_NAMES[(i + 1) % 3] for i in range(3)}  # holder -> owner
+# Key scheme (original NSS design, src/core/nested_sss.py):
+#   * each of the 9 shards gets its own independent random AES-256 key K_i
+#   * master key MK = K_0 XOR K_1 XOR ... XOR K_8
+#   * MK is split with Shamir (k=2, n=3); each CSP stores exactly ONE share
+#   * key rotation: K_i is NEVER stored at the CSP that stores shard i
+#
+# Because the K_i are independent, MK cannot regenerate them; MK is used to
+# verify that the recovered keys are the complete, untampered key set.
+# For Reed-Solomon recovery to work with any one CSP offline, every key the
+# two surviving CSPs need must still be reachable. With one copy per key that
+# is impossible (whichever CSP holds it may be the one that is offline), so
+# each K_i is stored at BOTH CSPs that do not hold shard i. That is the only
+# placement that keeps every key off its shard's CSP and survives any outage.
+def key_holders(shard_idx: int) -> list[str]:
+    """CSPs that store the key for shard_idx: every CSP except its owner."""
+    return [c for c in CSP_NAMES if c != SHARD_HOME[shard_idx]]
 
 PCAP_DIR  = pathlib.Path('/tmp/t10v3_pcap')
 PCAP_DIR.mkdir(exist_ok=True)
@@ -254,10 +269,13 @@ def _inject_latency(csp_name):
 def sha256(data: bytes) -> bytes:
     return hashlib.sha256(data).digest()
 
-def derive_key(master_key: bytes, shard_index: int) -> bytes:
-    hkdf = HKDF(algorithm=crypto_hashes.SHA256(), length=32, salt=None,
-                info=f'nss-shard-{shard_index}'.encode())
-    return hkdf.derive(master_key)
+def xor_keys(keys: list[bytes]) -> bytes:
+    """Master key MK = K_0 XOR K_1 XOR ... XOR K_8 (original NSS design)."""
+    out = bytearray(32)
+    for k in keys:
+        for j in range(32):
+            out[j] ^= k[j]
+    return bytes(out)
 
 def aes_encrypt(key: bytes, plaintext: bytes):
     nonce = secrets.token_bytes(12)
@@ -547,27 +565,25 @@ def nss_rs_upload(plaintext: bytes, iteration_id: str, live_cfg: dict,
                   pcap_save: bool = False):
     """
     1. SHA-256 pre-hash
-    2. Generate 32-byte master key; Shamir-split into 3 shares
-    3. Derive per-shard AES key; AES-256-GCM encrypt each RS shard
-    4. RS-encode plaintext → 9 shards
-    5. Encrypt each shard; upload its shards to owning CSP in parallel
-    6. Each CSP stores exactly ONE Shamir share (its own)
-    7. Full rotation: each CSP stores the AES keys for the NEXT CSP's shards
-    Returns: (pre_hash, manifest, upload_metrics, wall_ms, mk)
-    mk is returned only so the test harness can run security_audit(); it is
-    never written to any CSP.
+    2. RS-encode plaintext → 9 shards (6 data + 3 parity)
+    3. Generate an independent random AES-256 key per shard; AES-256-GCM encrypt
+    4. MK = XOR of all 9 shard keys; Shamir-split MK into 3 shares (k=2)
+    5. Each CSP stores: its 3 encrypted shards, exactly ONE Shamir share (its
+       own), and the keys of every shard it does NOT store (key rotation)
+    Returns: (pre_hash, manifest, upload_metrics, wall_ms, shard_keys)
+    shard_keys is returned only so the test harness can run security_audit().
     """
-    pre_hash = sha256(plaintext)
-    mk       = secrets.token_bytes(32)
-    shares   = shamir_split(mk)                  # [(1,val),(2,val),(3,val)]
+    pre_hash  = sha256(plaintext)
     rs_shards = rs_encode(plaintext)             # 9 shards (RS encoded)
 
-    # Encrypt each shard with a derived key
+    # Independent random key per shard, then MK = XOR of all keys
     shard_keys: dict[int, bytes] = {}
     encrypted_shards: dict[int, bytes] = {}
     for i, shard in enumerate(rs_shards):
-        shard_keys[i] = derive_key(mk, i)
+        shard_keys[i] = secrets.token_bytes(32)
         encrypted_shards[i] = aes_encrypt(shard_keys[i], shard)
+    mk     = xor_keys([shard_keys[i] for i in range(RS_N)])
+    shares = shamir_split(mk)                    # [(1,val),(2,val),(3,val)]
 
     manifest  = {'iter': iteration_id, 'pre_hash': pre_hash.hex(),
                  'n_shards': RS_N, 'k': RS_K,
@@ -581,7 +597,8 @@ def nss_rs_upload(plaintext: bytes, iteration_id: str, live_cfg: dict,
         client  = make_client(csp_name, cfg)
         bucket  = cfg['bucket']
         layout  = SHARD_LAYOUT[csp_name]
-        samples = []
+        samples = []          # shard transfers only (throughput, jitter)
+        meta_samples = []     # small key / share objects, reported separately
         total_bytes = 0
         port    = CLOUDS[csp_name]['port']
         pcap_f  = str(PCAP_DIR / f'{iteration_id}_{csp_name}_upload.pcap') \
@@ -601,21 +618,19 @@ def nss_rs_upload(plaintext: bytes, iteration_id: str, live_cfg: dict,
             # rebuild the master key alone.
             share_idx = CSP_NAMES.index(csp_name)  # 0/1/2
             share_val = shares[share_idx][1].to_bytes(66, 'big')  # M521 fits in 66 bytes
-            nbytes, rtt = _timed_put(client, bucket,
-                                     f'{iteration_id}/shamir_share_{share_idx}',
-                                     share_val, csp_name, samples)
-            total_bytes += nbytes
+            _timed_put(client, bucket, f'{iteration_id}/shamir_share_{share_idx}',
+                       share_val, csp_name, meta_samples)
 
-            # Full rotation: keys for the NEXT CSP's shards, never our own
-            owner = KEY_ROTATION[csp_name]
-            for idx in SHARD_LAYOUT[owner]['data'] + SHARD_LAYOUT[owner]['parity']:
-                nbytes, rtt = _timed_put(client, bucket,
-                                         f'{iteration_id}/key_{idx}',
-                                         shard_keys[idx], csp_name, samples)
-                total_bytes += nbytes
+            # Key rotation: store keys only for shards held by OTHER CSPs
+            for idx in range(RS_N):
+                if csp_name in key_holders(idx):
+                    _timed_put(client, bucket, f'{iteration_id}/key_{idx}',
+                               shard_keys[idx], csp_name, meta_samples)
 
         pcap_stats = cap.stats if shutil.which('tcpdump') else {'captured': None, 'dropped': None}
-        return csp_name, perf_stats(samples, total_bytes), pcap_stats
+        stats = perf_stats(samples, total_bytes)
+        stats['meta_ms'] = round(sum(meta_samples), 2)
+        return csp_name, stats, pcap_stats
 
     t_wall_0 = time.perf_counter()
     with ThreadPoolExecutor(max_workers=3) as ex:
@@ -625,131 +640,121 @@ def nss_rs_upload(plaintext: bytes, iteration_id: str, live_cfg: dict,
             upload_metrics[csp] = {**metrics, 'pcap': pcap}
     wall_ms = (time.perf_counter() - t_wall_0) * 1000
 
-    return pre_hash, manifest, upload_metrics, wall_ms, mk
+    return pre_hash, manifest, upload_metrics, wall_ms, shard_keys
 
 # ══════════════════════════════════════════════════════════════════════════════
 # Download (normal and degraded with RS reconstruction)
 # ══════════════════════════════════════════════════════════════════════════════
-def _fetch_shards(csp_name: str, shard_indices: list[int],
-                  iteration_id: str, live_cfg: dict,
-                  samples: list[float], pcap_save: bool):
-    """Fetch encrypted shards from one CSP; return {idx: bytes}."""
+def _get_small(csp_name: str, key: str, live_cfg: dict, samples: list[float]) -> bytes:
     cfg    = live_cfg[csp_name]
     client = make_client(csp_name, cfg)
-    bucket = cfg['bucket']
-    port   = CLOUDS[csp_name]['port']
-    pcap_f = str(PCAP_DIR / f'{iteration_id}_{csp_name}_dl.pcap') \
-             if pcap_save else None
-    result = {}
-    with PcapCapture(csp_name, port, pcap_f) as cap:
-        for idx in shard_indices:
-            key  = f'{iteration_id}/shard_{idx}'
-            data, rtt = _timed_get(client, bucket, key, csp_name, samples)
-            result[idx] = data
-    return result, cap.stats if shutil.which('tcpdump') else {'captured': None, 'dropped': None}
-
-def _fetch_shamir_share(online_csps: list[str], target_csp_idx: int,
-                        iteration_id: str, live_cfg: dict) -> int:
-    """Fetch the Shamir share held by CSP target_csp_idx (each CSP holds only its own)."""
-    csp = CSP_NAMES[target_csp_idx]
-    if csp not in online_csps:
-        raise RuntimeError(f'CSP {csp} holding Shamir share {target_csp_idx} is offline')
-    cfg    = live_cfg[csp]
-    client = make_client(csp, cfg)
-    resp   = client.get_object(Bucket=cfg['bucket'],
-                               Key=f'{iteration_id}/shamir_share_{target_csp_idx}')
-    return int.from_bytes(resp['Body'].read(), 'big')
+    data, _ = _timed_get(client, cfg['bucket'], key, csp_name, samples)
+    return data
 
 def nss_rs_download(iteration_id: str, live_cfg: dict, registry: HealthRegistry,
                     pcap_save: bool = False):
     """
-    Download and reconstruct from the online CSPs.
-    Uses RS_K=6 shards from any available CSPs.
-    Returns: (plaintext, dl_metrics, per_csp_pcap)
+    Download and reconstruct from the online CSPs (needs at least 2).
+      1. Choose RS_K=6 shards, preferring data shards 0-5 (all 3 CSPs when online)
+      2. In parallel per CSP: fetch its chosen shards, the shard keys it holds
+         that are still missing, and its Shamir share (2 shares in total)
+      3. MK from 2 Shamir shares; check MK == XOR of all 9 recovered keys
+      4. AES-256-GCM decrypt the 6 shards, RS-decode
+    Returns: (plaintext, dl_metrics, per_csp_pcap, wall_ms, key_set_verified)
     """
     online = registry.online_csps()
     if len(online) < 2:
-        raise RuntimeError(f'Only {len(online)} CSP(s) online; need ≥ 2')
+        raise RuntimeError(f'Only {len(online)} CSP(s) online; need >= 2')
 
-    # Collect which shards we can reach
-    reachable: dict[int, str] = {}   # shard_idx → csp_name
-    for csp in online:
-        for idx in SHARD_LAYOUT[csp]['data'] + SHARD_LAYOUT[csp]['parity']:
-            reachable[idx] = csp
+    # 1. shards: prefer systematic data shards 0..RS_K-1, parity only if needed
+    reachable = {idx: SHARD_HOME[idx] for idx in range(RS_N) if SHARD_HOME[idx] in online}
+    order     = sorted(reachable, key=lambda i: (i >= RS_K, i))
+    chosen    = order[:RS_K]
 
-    # Pick RS_K shards, preferring the systematic data shards 0..RS_K-1.
-    # With all 3 CSPs online this reads 2 data shards from EACH CSP; parity
-    # shards are used only when a CSP is offline.
-    order  = sorted(reachable, key=lambda i: (i >= RS_K, i))
-    chosen = {i: reachable[i] for i in order[:RS_K]}
+    # 2. plan per online CSP: shards, keys (first online holder), share
+    plan = {c: {'shards': [], 'keys': [], 'share': False} for c in online}
+    for idx in chosen:
+        plan[SHARD_HOME[idx]]['shards'].append(idx)
+    for idx in range(RS_N):                     # all 9 keys, for the MK check
+        holder = next(c for c in key_holders(idx) if c in online)
+        plan[holder]['keys'].append(idx)
+    for c in online[:SHAMIR_K]:
+        plan[c]['share'] = True
 
-    # Group by CSP
-    by_csp: dict[str, list[int]] = {}
-    for idx, csp in chosen.items():
-        by_csp.setdefault(csp, []).append(idx)
+    enc_shards: dict[int, bytes] = {}
+    keys:       dict[int, bytes] = {}
+    shares_xy:  list[tuple[int, int]] = []
+    dl_metrics: dict[str, dict] = {}
+    per_csp_pcap: dict[str, dict] = {}
+    lock = threading.Lock()
 
-    # Determine csp_idx → online csp index mapping for Shamir share recovery
-    csp_idx_map = {name: i for i, name in enumerate(CSP_NAMES)}
-    shamir_online_indices = [csp_idx_map[c] for c in online]
-    # We need 2 Shamir shares to reconstruct master key
-    shares_to_fetch = shamir_online_indices[:2]
-
-    all_enc_shards: dict[int, bytes] = {}
-    dl_metrics: dict[str, dict]       = {}
-    per_csp_pcap: dict[str, dict]     = {}
+    def fetch_csp(csp_name: str):
+        cfg     = live_cfg[csp_name]
+        client  = make_client(csp_name, cfg)
+        bucket  = cfg['bucket']
+        port    = CLOUDS[csp_name]['port']
+        samples, meta_samples = [], []
+        got_shards, got_keys, got_share = {}, {}, None
+        pcap_f  = str(PCAP_DIR / f'{iteration_id}_{csp_name}_dl.pcap') \
+                  if pcap_save else None
+        with PcapCapture(csp_name, port, pcap_f) as cap:
+            for idx in plan[csp_name]['shards']:
+                data, _ = _timed_get(client, bucket, f'{iteration_id}/shard_{idx}',
+                                     csp_name, samples)
+                got_shards[idx] = data
+            for idx in plan[csp_name]['keys']:
+                got_keys[idx] = _get_small(csp_name, f'{iteration_id}/key_{idx}',
+                                           live_cfg, meta_samples)
+            if plan[csp_name]['share']:
+                x = CSP_NAMES.index(csp_name)
+                raw = _get_small(csp_name, f'{iteration_id}/shamir_share_{x}',
+                                 live_cfg, meta_samples)
+                got_share = (x + 1, int.from_bytes(raw, 'big'))
+        stats = perf_stats(samples, sum(len(v) for v in got_shards.values()))
+        stats['meta_ms'] = round(sum(meta_samples), 2)
+        pcap = cap.stats if shutil.which('tcpdump') else {'captured': None, 'dropped': None}
+        with lock:
+            enc_shards.update(got_shards)
+            keys.update(got_keys)
+            if got_share:
+                shares_xy.append(got_share)
+            dl_metrics[csp_name]   = stats
+            per_csp_pcap[csp_name] = pcap
 
     t_wall_0 = time.perf_counter()
-
-    def fetch_csp(csp_name, indices):
-        samples = []
-        shards, pcap = _fetch_shards(csp_name, indices, iteration_id,
-                                     live_cfg, samples, pcap_save)
-        return csp_name, shards, perf_stats(samples, sum(len(v) for v in shards.values())), pcap
-
     with ThreadPoolExecutor(max_workers=3) as ex:
-        futures = {ex.submit(fetch_csp, c, idxs): c for c, idxs in by_csp.items()}
-        for f in as_completed(futures):
-            csp, shards, metrics, pcap = f.result()
-            all_enc_shards.update(shards)
-            dl_metrics[csp]   = metrics
-            per_csp_pcap[csp] = pcap
+        for f in as_completed([ex.submit(fetch_csp, c) for c in online]):
+            f.result()
 
-    # Reconstruct master key from any 2 Shamir shares
-    shares_vals = []
-    for csp_idx in shares_to_fetch:
-        # fetch the share stored at that (online) CSP
-        val = _fetch_shamir_share(online, csp_idx, iteration_id, live_cfg)
-        shares_vals.append((csp_idx + 1, val))   # (x, y) pairs
-    mk = shamir_reconstruct(shares_vals)
+    # 3. master key from 2 shares; verify it binds the complete key set
+    mk = shamir_reconstruct(sorted(shares_xy))
+    key_set_verified = (xor_keys([keys[i] for i in range(RS_N)]) == mk)
+    if not key_set_verified:
+        raise RuntimeError('Recovered shard keys do not match the master key')
 
-    # Decrypt each encrypted shard
-    plain_shards: dict[int, bytes] = {}
-    for idx, enc_blob in all_enc_shards.items():
-        key = derive_key(mk, idx)
-        plain_shards[idx] = aes_decrypt(key, enc_blob)
-
-    # RS decode
+    # 4. decrypt + RS decode
+    plain_shards = {idx: aes_decrypt(keys[idx], blob) for idx, blob in enc_shards.items()}
     plaintext = rs_decode(plain_shards)
     wall_ms   = (time.perf_counter() - t_wall_0) * 1000
 
-    return plaintext, dl_metrics, per_csp_pcap, wall_ms
+    return plaintext, dl_metrics, per_csp_pcap, wall_ms, key_set_verified
 
 # ══════════════════════════════════════════════════════════════════════════════
 # Cleanup
 # ══════════════════════════════════════════════════════════════════════════════
-def security_audit(iteration_id: str, live_cfg: dict, mk: bytes) -> dict:
+def security_audit(iteration_id: str, live_cfg: dict, shard_keys: dict[int, bytes]) -> dict:
     """
     Inspect what each CSP ACTUALLY stores for this iteration and check that
-    no single CSP can rebuild the master key or decrypt its own shards.
+    no single CSP can rebuild the master key or decrypt any shard it stores.
 
     For each CSP:
-      shares_held             number of Shamir shares in its bucket (must be < SHAMIR_K)
-      key_indices_held        shard indices whose AES keys it stores
-      holds_key_for_own_shard True if any stored key belongs to its own shards (must be False)
-      stored_keys_valid       stored key bytes equal HKDF(mk, idx) and match no own-shard key
+      shares_held             Shamir shares in its bucket (must be < SHAMIR_K)
+      key_indices_held        shard indices whose keys it stores
+      holds_key_for_own_shard True if it stores a key for one of its own shards (must be False)
+      stored_keys_valid       every stored key equals the real key of that shard
       can_decrypt_alone       can_rebuild_master_key OR holds_key_for_own_shard
     Overall:
-      rotation_complete       every shard key is stored exactly once, at the rotation holder
+      rotation_complete       each key is stored exactly at the CSPs other than its shard's
       single_csp_can_decrypt  True if ANY CSP can decrypt alone (must be False)
     Only the small share and key objects are read; shards are not downloaded.
     """
@@ -762,21 +767,23 @@ def security_audit(iteration_id: str, live_cfg: dict, mk: bytes) -> dict:
         resp   = client.list_objects_v2(Bucket=bucket, Prefix=iteration_id + '/')
         names  = [o['Key'].split('/', 1)[1] for o in resp.get('Contents', [])]
 
-        own_idx   = set(SHARD_LAYOUT[csp]['data'] + SHARD_LAYOUT[csp]['parity'])
-        own_keys  = {derive_key(mk, i) for i in own_idx}
-        shares    = [n for n in names if n.startswith('shamir_share_')]
-        key_idx   = sorted(int(n.split('_', 1)[1]) for n in names if n.startswith('key_'))
+        own_idx  = set(SHARD_LAYOUT[csp]['data'] + SHARD_LAYOUT[csp]['parity'])
+        own_keys = {shard_keys[i] for i in own_idx}
+        shares   = [n for n in names if n.startswith('shamir_share_')]
+        key_idx  = sorted(int(n.split('_', 1)[1]) for n in names if n.startswith('key_'))
 
-        keys_valid = True
+        keys_valid, holds_own_bytes = True, False
         for i in key_idx:
             key_locations.setdefault(i, []).append(csp)
             val = client.get_object(Bucket=bucket,
                                     Key=f'{iteration_id}/key_{i}')['Body'].read()
-            if val in own_keys or val != derive_key(mk, i):
+            if val != shard_keys[i]:
                 keys_valid = False
+            if val in own_keys:
+                holds_own_bytes = True
 
-        can_rebuild  = len(shares) >= SHAMIR_K
-        holds_own    = bool(own_idx & set(key_idx))
+        can_rebuild = len(shares) >= SHAMIR_K
+        holds_own   = bool(own_idx & set(key_idx)) or holds_own_bytes
         report['per_csp'][csp] = {
             'shares_held':             len(shares),
             'key_indices_held':        key_idx,
@@ -787,9 +794,9 @@ def security_audit(iteration_id: str, live_cfg: dict, mk: bytes) -> dict:
             'can_decrypt_alone':       can_rebuild or holds_own,
         }
 
-    expected = {i: [h] for h, o in KEY_ROTATION.items()
-                for i in SHARD_LAYOUT[o]['data'] + SHARD_LAYOUT[o]['parity']}
-    report['rotation_complete'] = (key_locations == expected)
+    expected = {i: key_holders(i) for i in range(RS_N)}
+    report['rotation_complete'] = ({i: sorted(v) for i, v in key_locations.items()}
+                                   == {i: sorted(v) for i, v in expected.items()})
     report['single_csp_can_decrypt'] = any(v['can_decrypt_alone']
                                            for v in report['per_csp'].values())
     report['passed'] = (report['rotation_complete']
@@ -826,7 +833,8 @@ def run_iteration(file_size_mb: int, iter_num: int, offline_csp: str,
       2. Build per-iteration live config
       3. Start HealthRegistry → wait for first sweep (all 3 CSPs probed)
       4. Record pre-upload HC latencies
-      5. RS-encode + AES-encrypt + Shamir split + parallel upload (with pcap)
+      5. RS-encode, random key per shard + AES-encrypt, MK = XOR of keys,
+         Shamir split MK, parallel upload (with pcap)
          then security_audit(): no single CSP can rebuild MK or decrypt its shards
       6. Normal download of data shards 0-5 from all 3 CSPs → verify SHA-256
       7. Simulate CSP failure: block offline_csp endpoint
@@ -850,17 +858,17 @@ def run_iteration(file_size_mb: int, iter_num: int, offline_csp: str,
 
     # Step 5: Upload
     t_up0 = time.perf_counter()
-    pre_hash, manifest, up_metrics, up_wall, mk = nss_rs_upload(
+    pre_hash, manifest, up_metrics, up_wall, shard_keys = nss_rs_upload(
         plaintext, iter_id, live_cfg, pcap_save=save_pcap_this_iter)
     up_wall = (time.perf_counter() - t_up0) * 1000
 
     # Security audit of what each CSP stores (not part of any timing)
-    audit = security_audit(iter_id, live_cfg, mk)
-    del mk
+    audit = security_audit(iter_id, live_cfg, shard_keys)
+    del shard_keys
 
     # Step 6: Normal download
     t_dl0 = time.perf_counter()
-    dl_plain, dl_metrics_norm, pcap_norm, dl_wall_norm = nss_rs_download(
+    dl_plain, dl_metrics_norm, pcap_norm, dl_wall_norm, keys_ok_norm = nss_rs_download(
         iter_id, live_cfg, reg, pcap_save=save_pcap_this_iter)
     integrity_normal = (sha256(dl_plain) == pre_hash)
     dl_wall_norm = (time.perf_counter() - t_dl0) * 1000
@@ -879,7 +887,7 @@ def run_iteration(file_size_mb: int, iter_num: int, offline_csp: str,
 
     # Step 10: Degraded download
     t_dgr0 = time.perf_counter()
-    dgr_plain, dl_metrics_dgr, pcap_dgr, _ = nss_rs_download(
+    dgr_plain, dl_metrics_dgr, pcap_dgr, _, keys_ok_dgr = nss_rs_download(
         iter_id, live_cfg, reg, pcap_save=save_pcap_this_iter)
     integrity_degraded = (sha256(dgr_plain) == pre_hash)
     dgr_wall = (time.perf_counter() - t_dgr0) * 1000
@@ -904,6 +912,7 @@ def run_iteration(file_size_mb: int, iter_num: int, offline_csp: str,
         'offline_confirmed':   offline_confirmed,
         'integrity_normal':    integrity_normal,
         'integrity_degraded':  integrity_degraded,
+        'key_set_verified':    keys_ok_norm and keys_ok_dgr,
         'security_audit':      audit,
         'rs_backend':          'zfec',
         'rs_k':                RS_K,
@@ -941,7 +950,7 @@ def run_iteration(file_size_mb: int, iter_num: int, offline_csp: str,
     cleanup_objects(iter_id, live_cfg)
 
     mark = '✓' if (integrity_normal and integrity_degraded and offline_confirmed
-                   and audit['passed']) else '✗'
+                   and keys_ok_norm and keys_ok_dgr and audit['passed']) else '✗'
     sec  = 'audit ok' if audit['passed'] else 'AUDIT FAIL'
     print(f'  up={up_wall:>7.0f}ms  ndl={dl_wall_norm:>7.0f}ms  dgr={dgr_wall:>7.0f}ms  {sec}  {mark}')
     return result
