@@ -490,20 +490,30 @@ def stage_s4_full_nss(file_size_mb: int, reps: int) -> dict:
         wall = res['wall_s']
         per  = res['per_csp']
         print(f'  rep {rep+1}/{reps}: wall={wall:.1f}s  '
-              + '  '.join(f'{c}={per[c]["mbps"]:.1f}MB/s' for c in CSP_NAMES))
+              + '  '.join(
+                  f'{c}={per[c]["mbps"]:.1f}MB/s({per[c]["bytes"]/1e6:.0f}MB)'
+                  for c in CSP_NAMES))
         for c in CSP_NAMES:
             wall_list[c].append(per[c]['mbps'])
 
     results = {}
     for csp_name in CSP_NAMES:
-        cap  = NET[csp_name]['rate_mbit']
-        s    = stats(wall_list[csp_name])
-        util = utilisation_pct(s.get('mean', 0), cap)
+        cap      = NET[csp_name]['rate_mbit']
+        cap_mbps = cap / 8.0
+        s        = stats(wall_list[csp_name])
+        util     = utilisation_pct(s.get('mean', 0), cap)
+        # Each CSP holds 3 of 9 shards → ~33% of file bytes
+        csp_share_pct = round(100.0 * (len(SHARD_LAYOUT[csp_name]['data'])
+                                       + len(SHARD_LAYOUT[csp_name]['parity']))
+                              / RS_N, 1)
         results[csp_name] = {
             'mbps': s, 'cap_mbit': cap,
             'avg_util_pct': round(util, 1),
+            'csp_data_share_pct': csp_share_pct,
         }
-        print(f'  {csp_name} AVG: {s.get("mean",0):.2f} MB/s  utilisation={util:.1f}%')
+        print(f'  {csp_name} AVG: {s.get("mean",0):.2f} MB/s  '
+              f'utilisation={util:.1f}%  '
+              f'(CSP payload={csp_share_pct:.0f}% of file; cap={cap_mbps:.0f} MB/s)')
 
     return results
 

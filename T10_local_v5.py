@@ -404,15 +404,21 @@ def make_client(csp_name: str, cfg: dict):
 def throughput_mbps(nbytes: int, elapsed_ms: float) -> float:
     return 0.0 if elapsed_ms <= 0 else (nbytes / 1e6) / (elapsed_ms / 1000.0)
 
-def perf_stats(samples: list[float], total_bytes: int) -> dict:
+def perf_stats(samples: list[float], total_bytes: int,
+               wall_ms: float | None = None) -> dict:
+    """
+    wall_ms: actual elapsed wall-clock time in ms for this CSP's upload.
+             When shards run in parallel, wall_ms = max(shard_RTTs) not sum.
+             If None, falls back to sum(samples) for backward compatibility.
+    """
     if not samples:
         return {'mean_ms': 0, 'throughput_mbps': 0, 'samples': 0}
-    total_ms = sum(samples)
+    elapsed_ms = wall_ms if wall_ms is not None else sum(samples)
     return {
         'mean_ms':         round(mean(samples), 2),
         'min_ms':          round(min(samples), 2),
         'max_ms':          round(max(samples), 2),
-        'throughput_mbps': round(throughput_mbps(total_bytes, total_ms), 3),
+        'throughput_mbps': round(throughput_mbps(total_bytes, elapsed_ms), 3),
         'samples':         len(samples),
     }
 
@@ -608,7 +614,8 @@ def nss_rs_upload(plaintext: bytes, iteration_id: str, live_cfg: dict,
         with PcapCapture(csp_name, port, pcap_f) as cap:
             shard_indices = layout['data'] + layout['parity']
 
-            # V5: parallel shard uploads within this CSP
+            # V5: parallel shard uploads — measure actual wall time (not sum of RTTs)
+            t_csp_start = time.perf_counter()
             with ThreadPoolExecutor(max_workers=3) as inner:
                 futs = [inner.submit(put_shard, idx) for idx in shard_indices]
                 for f in as_completed(futs):
@@ -621,9 +628,11 @@ def nss_rs_upload(plaintext: bytes, iteration_id: str, live_cfg: dict,
             client.put_object(Bucket=bucket, Key=share_key, Body=share_val)
             samples.append((time.perf_counter() - t0) * 1000)
             total_bytes += len(share_val)
+            csp_wall_ms = (time.perf_counter() - t_csp_start) * 1000
 
         pcap_stats = cap.stats
-        return csp_name, perf_stats(samples, total_bytes), pcap_stats
+        # Pass actual wall time so parallel shard RTTs are not double-counted
+        return csp_name, perf_stats(samples, total_bytes, wall_ms=csp_wall_ms), pcap_stats
 
     t_wall_0 = time.perf_counter()
     with ThreadPoolExecutor(max_workers=3) as ex:
