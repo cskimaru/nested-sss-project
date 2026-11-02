@@ -327,8 +327,7 @@ def _nss_upload(plaintext: bytes, tag: str, transfer_cfg: TransferConfig,
     3. Shamir SSS split 32-byte master key (k=2, n=3 over GF(M521))
        share i stored ONLY at CSP i  (1 share per CSP < k=2 threshold)
     4. Upload to all 3 CSPs in parallel (inter-CSP ThreadPoolExecutor)
-       parallel_intra_csp=True  → 3 shards within each CSP also in parallel (v5)
-       parallel_intra_csp=False → 3 shards uploaded sequentially (v4 baseline)
+       parallel_intra_csp=True  → 3 shards within each CSP uploaded in parallel
 
     Returns per-CSP dict with actual bytes sent and per-CSP wall time.
     """
@@ -368,16 +367,11 @@ def _nss_upload(plaintext: bytes, tag: str, transfer_cfg: TransferConfig,
 
         t_start = time.perf_counter()
 
-        if parallel_intra_csp:
-            # v5: upload this CSP's 3 shards concurrently
-            with ThreadPoolExecutor(max_workers=3) as inner:
-                futs = [inner.submit(put_shard, idx) for idx in shard_indices]
-                for f in as_completed(futs):
-                    f.result()
-        else:
-            # baseline: upload shards sequentially (one by one)
-            for idx in shard_indices:
-                put_shard(idx)
+        # Upload this CSP's 3 shards concurrently (intra-CSP parallelism)
+        with ThreadPoolExecutor(max_workers=3) as inner:
+            futs = [inner.submit(put_shard, idx) for idx in shard_indices]
+            for f in as_completed(futs):
+                f.result()
 
         # Store Shamir share i at CSP i only (security: 1 share < k=2 threshold)
         share_val = shares[csp_i][1].to_bytes(66, 'big')
@@ -465,20 +459,20 @@ def stage_s2_raw_boto3(file_size_mb: int, reps: int) -> dict:
     """
     Full NSS-EC with DEFAULT boto3 TransferConfig (8 MB multipart, no TCP tuning).
     Baseline — reproduces T10 v4 throughput problem.
-    All 3 CSPs upload in parallel; shards within each CSP are sequential.
+    All 3 CSPs and all intra-CSP shards upload in parallel.
     """
     return _run_nss_stage('S2', file_size_mb, reps, CFG_DEFAULT,
-                          parallel_intra_csp=False)
+                          parallel_intra_csp=True)
 
 
 def stage_s3_tuned_boto3(file_size_mb: int, reps: int, tcp_tuned: bool) -> dict:
     """
     Full NSS-EC with TCP-tuned 64-MB sysctl buffers + 32-MB multipart.
-    Shards within each CSP still sequential — isolates TCP+multipart gain.
+    All 3 CSPs and all intra-CSP shards upload in parallel.
     """
     label = 'S3' if tcp_tuned else 'S3(no-tcp)'
     return _run_nss_stage(label, file_size_mb, reps, CFG_TUNED,
-                          parallel_intra_csp=False)
+                          parallel_intra_csp=True)
 
 # ══════════════════════════════════════════════════════════════════════════════
 # Stage S4 — Full NSS-EC v5: TCP-tuned + parallel intra-CSP shard uploads
