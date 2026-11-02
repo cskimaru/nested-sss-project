@@ -1,36 +1,33 @@
 #!/usr/bin/env python3
 """
 T14 local v1 — Diagnostic Throughput Proof
-Four progressive stages prove that TCP buffer tuning (not hardware limits or
-the NSS-EC stack) accounts for the throughput improvement from T10 v4 → v5.
+Four progressive stages, all applying the FULL NSS-EC pipeline
+(RS encode → AES-256-GCM per shard → Shamir SSS master key →
+parallel upload to 3 CSPs), varying only the boto3 config and TCP tuning.
 
-Stage S1  Raw TCP baseline via iperf3
-          Direct iperf3 measurement of available bandwidth to MinIO host.
-          No tc shaping: shows raw link capacity before any restrictions.
-          Then WITH tc shaping: confirms bandwidth caps are applied.
+Stage S1  iperf3 raw bandwidth baseline
+          Measures raw link capacity to MinIO host before and after tc shaping.
 
-Stage S2  Raw boto3 upload (default TCP buffers, single-PUT, no tc tuning)
-          Measures boto3 S3 put_object speed with Linux default 128-KB windows.
-          Reproduces the T10 v4 throughput problem baseline.
+Stage S2  Full NSS-EC — default boto3 (no TCP tuning, 8-MB multipart)
+          Baseline: reproduces the T10 v4 throughput problem.
+          All 3 CSPs upload in parallel. Per-CSP throughput measured
+          against each CSP's actual bytes sent.
 
-Stage S3  TCP-tuned boto3 upload (sysctl 64-MB buffers, TransferConfig multipart)
-          Same boto3 upload but with TCP buffer sysctl applied.
-          Expected: significant improvement vs S2 on high-BDP links (APAC, US).
+Stage S3  Full NSS-EC — TCP-tuned (64-MB sysctl buffers, 32-MB multipart,
+          sequential intra-CSP shard uploads)
+          Shows improvement from TCP + multipart tuning alone.
 
-Stage S4  Full NSS-EC v5 upload (RS encode + AES encrypt + Shamir + TCP-tuned)
-          One full T10 v5 upload pass with all optimisations.
-          Proves full stack with encryption adds minimal overhead vs S3.
+Stage S4  Full NSS-EC v5 — TCP-tuned + parallel intra-CSP shard uploads
+          All T10 v5 optimisations applied. Shows improvement from
+          parallelising the 3 shards within each CSP.
 
-Each stage tests all three CSPs (Japan port 9000, APAC port 9010, US port 9020).
-File sizes tested: 100 MB, 500 MB, 1 000 MB.
-Repetitions per cell: 5 (fast diagnostic, not production 30-rep run).
-
-Expected outcome
-  S1 (iperf3, no tc) ≈ link speed (near 1 Gbit Japan, 100 Mbit APAC, 50 Mbit US)
-  S1 (iperf3, with tc) ≈ cap speed
-  S2 (raw boto3, default buffers) < 40% of cap on APAC/US (TCP starvation)
-  S3 (TCP-tuned boto3)            ≥ 82% of cap on all CSPs
-  S4 (full NSS-EC tuned)         ≥ 78% of cap (small overhead for RS+AES)
+NSS-EC pipeline (identical across S2/S3/S4):
+  1. RS encode plaintext → 9 shards (k=6, m=3, n=9; any 6 reconstruct)
+  2. AES-256-GCM encrypt each shard with HKDF-SHA256 derived key
+  3. Shamir SSS split 32-byte master key (k=2, n=3 over GF(M521))
+     — share i stored ONLY at CSP i (below k=2 threshold per CSP)
+  4. SHARD_LAYOUT: Japan [0,1,6]  APAC [2,3,7]  US [4,5,8]
+  5. Upload to all 3 CSPs in parallel (inter-CSP ThreadPoolExecutor)
 
 Results: results/T14_local_v1_results.json
 """
@@ -320,202 +317,179 @@ def stage_s1_iperf3() -> dict:
 # ══════════════════════════════════════════════════════════════════════════════
 # Stage S2 — Raw boto3 upload with default TCP buffers
 # ══════════════════════════════════════════════════════════════════════════════
-def stage_s2_raw_boto3(file_size_mb: int, reps: int) -> dict:
+def _nss_upload(plaintext: bytes, tag: str, transfer_cfg: TransferConfig,
+                parallel_intra_csp: bool) -> dict:
     """
-    Upload file_size_mb of random data to each CSP using default boto3 settings.
-    No TCP tuning.  Single upload_fileobj call.  Measures raw throughput.
+    Full NSS-EC upload pipeline — identical research stack for S2, S3, S4.
+
+    1. RS encode → 9 shards  (k=6 data, m=3 parity, n=9 total)
+    2. AES-256-GCM encrypt each shard with HKDF-SHA256 derived key
+    3. Shamir SSS split 32-byte master key (k=2, n=3 over GF(M521))
+       share i stored ONLY at CSP i  (1 share per CSP < k=2 threshold)
+    4. Upload to all 3 CSPs in parallel (inter-CSP ThreadPoolExecutor)
+       parallel_intra_csp=True  → 3 shards within each CSP also in parallel (v5)
+       parallel_intra_csp=False → 3 shards uploaded sequentially (v4 baseline)
+
+    Returns per-CSP dict with actual bytes sent and per-CSP wall time.
     """
-    print(f'\n[S2] Raw boto3 (default TCP buffers) — {file_size_mb} MB')
-    results = {}
+    # ── cryptographic preparation ───────────────────────────────────────────
+    mk     = secrets.token_bytes(32)          # 256-bit master key
+    shares = shamir_split(mk)                 # [(1,v1),(2,v2),(3,v3)]
 
-    for csp_name in CSP_NAMES:
-        cfg    = CLOUDS[csp_name]
-        client = make_client(csp_name, read_timeout=300)
-        bucket = cfg['bucket']
-        ensure_bucket(client, bucket)
-        cap    = NET[csp_name]['rate_mbit']
-        mbps_list = []
-
-        for rep in range(reps):
-            data = secrets.token_bytes(file_size_mb * 1024 * 1024)
-            key  = f't14_s2_{file_size_mb}mb_rep{rep}'
-            t0   = time.perf_counter()
-            client.upload_fileobj(io.BytesIO(data), bucket, key, Config=CFG_DEFAULT)
-            elapsed = time.perf_counter() - t0
-            mbps = throughput_mbps(len(data), elapsed)
-            util = utilisation_pct(mbps, cap)
-            mbps_list.append(mbps)
-            delete_object(client, bucket, key)
-            print(f'  {csp_name} rep {rep+1}/{reps}: {mbps:.2f} MB/s ({util:.1f}% of {cap} Mbit cap)')
-
-        s = stats(mbps_list)
-        avg_util = utilisation_pct(s.get('mean', 0), cap)
-        results[csp_name] = {
-            'mbps': s, 'cap_mbit': cap,
-            'avg_util_pct': round(avg_util, 1),
-        }
-        print(f'  {csp_name} AVG: {s.get("mean", 0):.2f} MB/s  utilisation={avg_util:.1f}%')
-
-    return results
-
-# ══════════════════════════════════════════════════════════════════════════════
-# Stage S3 — TCP-tuned boto3 upload
-# ══════════════════════════════════════════════════════════════════════════════
-def stage_s3_tuned_boto3(file_size_mb: int, reps: int, tcp_tuned: bool) -> dict:
-    """
-    Same as S2 but with TCP sysctl buffers raised and TransferConfig multipart.
-    tcp_tuned tells the caller whether tuning was successfully applied.
-    """
-    label = 'TCP-tuned boto3' if tcp_tuned else 'boto3 (TCP tuning skipped — not root)'
-    print(f'\n[S3] {label} — {file_size_mb} MB')
-    results = {}
-
-    for csp_name in CSP_NAMES:
-        cfg    = CLOUDS[csp_name]
-        client = make_client(csp_name, read_timeout=600)
-        bucket = cfg['bucket']
-        ensure_bucket(client, bucket)
-        cap    = NET[csp_name]['rate_mbit']
-        mbps_list = []
-
-        for rep in range(reps):
-            data = secrets.token_bytes(file_size_mb * 1024 * 1024)
-            key  = f't14_s3_{file_size_mb}mb_rep{rep}'
-            t0   = time.perf_counter()
-            client.upload_fileobj(io.BytesIO(data), bucket, key, Config=CFG_TUNED)
-            elapsed = time.perf_counter() - t0
-            mbps = throughput_mbps(len(data), elapsed)
-            util = utilisation_pct(mbps, cap)
-            mbps_list.append(mbps)
-            delete_object(client, bucket, key)
-            print(f'  {csp_name} rep {rep+1}/{reps}: {mbps:.2f} MB/s ({util:.1f}% of {cap} Mbit cap)')
-
-        s = stats(mbps_list)
-        avg_util = utilisation_pct(s.get('mean', 0), cap)
-        results[csp_name] = {
-            'mbps': s, 'cap_mbit': cap,
-            'avg_util_pct': round(avg_util, 1),
-            'tcp_tuned':    tcp_tuned,
-        }
-        print(f'  {csp_name} AVG: {s.get("mean", 0):.2f} MB/s  utilisation={avg_util:.1f}%')
-
-    return results
-
-# ══════════════════════════════════════════════════════════════════════════════
-# Stage S4 — Full NSS-EC v5 upload (TCP-tuned)
-# ══════════════════════════════════════════════════════════════════════════════
-def _full_nss_upload(plaintext: bytes, tag: str) -> dict:
-    """Minimal T10 v5 upload: RS encode + AES + Shamir (share i at CSP i) + parallel intra-CSP."""
-    mk     = secrets.token_bytes(32)
-    shares = shamir_split(mk)
-
-    shards_raw = rs_encode(plaintext)
-    enc_shards: dict[int, bytes] = {
-        i: aes_encrypt(derive_key(mk, i), s) for i, s in enumerate(shards_raw)
+    shards_raw = rs_encode(plaintext)         # 9 shards
+    enc_shards = {
+        i: aes_encrypt(derive_key(mk, i), s)  # AES-256-GCM per shard
+        for i, s in enumerate(shards_raw)
     }
 
     per_csp: dict[str, dict] = {}
 
     def upload_csp(csp_name: str):
         cfg    = CLOUDS[csp_name]
-        client = make_client(csp_name)
+        client = make_client(csp_name, read_timeout=600)
         bucket = cfg['bucket']
+        ensure_bucket(client, bucket)
         csp_i  = CSP_NAMES.index(csp_name)
         layout = SHARD_LAYOUT[csp_name]
-        lock   = threading.Lock()
-        total  = [0]
-        t_csp0 = time.perf_counter()
+        shard_indices = layout['data'] + layout['parity']
 
-        def put_shard(idx):
+        total_bytes = 0
+        lock = threading.Lock()
+
+        def put_shard(idx: int):
             blob = enc_shards[idx]
-            key  = f'{tag}/shard_{idx}'
-            client.upload_fileobj(io.BytesIO(blob), bucket, key, Config=CFG_TUNED)
+            client.upload_fileobj(
+                io.BytesIO(blob), bucket, f'{tag}/shard_{idx}',
+                Config=transfer_cfg,
+            )
             with lock:
-                total[0] += len(blob)
+                nonlocal total_bytes
+                total_bytes += len(blob)
 
-        with ThreadPoolExecutor(max_workers=3) as inner:
-            futs = [inner.submit(put_shard, idx)
-                    for idx in layout['data'] + layout['parity']]
-            for f in as_completed(futs):
-                f.result()
+        t_start = time.perf_counter()
 
-        # Upload own Shamir share
+        if parallel_intra_csp:
+            # v5: upload this CSP's 3 shards concurrently
+            with ThreadPoolExecutor(max_workers=3) as inner:
+                futs = [inner.submit(put_shard, idx) for idx in shard_indices]
+                for f in as_completed(futs):
+                    f.result()
+        else:
+            # baseline: upload shards sequentially (one by one)
+            for idx in shard_indices:
+                put_shard(idx)
+
+        # Store Shamir share i at CSP i only (security: 1 share < k=2 threshold)
         share_val = shares[csp_i][1].to_bytes(66, 'big')
-        client.put_object(Bucket=bucket, Key=f'{tag}/shamir_{csp_i}', Body=share_val)
-        total[0] += len(share_val)
+        client.put_object(Bucket=bucket, Key=f'{tag}/shamir_{csp_i}',
+                          Body=share_val)
+        total_bytes += len(share_val)
 
-        elapsed = time.perf_counter() - t_csp0
-        return csp_name, total[0], elapsed
+        elapsed = time.perf_counter() - t_start
 
-    t_wall0 = time.perf_counter()
-    csp_results = {}
+        # Cleanup
+        try:
+            resp = client.list_objects_v2(Bucket=bucket, Prefix=f'{tag}/')
+            keys = [o['Key'] for o in resp.get('Contents', [])]
+            if keys:
+                client.delete_objects(Bucket=bucket,
+                    Delete={'Objects': [{'Key': k} for k in keys]})
+        except Exception:
+            pass
+
+        return csp_name, total_bytes, elapsed
+
+    # ── parallel inter-CSP upload ────────────────────────────────────────────
+    t_wall = time.perf_counter()
     with ThreadPoolExecutor(max_workers=3) as ex:
         futures = {ex.submit(upload_csp, c): c for c in CSP_NAMES}
         for f in as_completed(futures):
             csp, nbytes, elapsed = f.result()
-            csp_results[csp] = {
-                'bytes': nbytes,
+            mbps = throughput_mbps(nbytes, elapsed)
+            per_csp[csp] = {
+                'bytes':     nbytes,
                 'elapsed_s': round(elapsed, 3),
-                'mbps': round(throughput_mbps(nbytes, elapsed), 3),
+                'mbps':      round(mbps, 3),
             }
-    wall_s = time.perf_counter() - t_wall0
 
-    # Cleanup
-    def del_csp(csp_name):
-        cfg    = CLOUDS[csp_name]
-        client = make_client(csp_name)
-        try:
-            resp = client.list_objects_v2(Bucket=cfg['bucket'], Prefix=f'{tag}/')
-            keys = [o['Key'] for o in resp.get('Contents', [])]
-            if keys:
-                client.delete_objects(Bucket=cfg['bucket'],
-                    Delete={'Objects': [{'Key': k} for k in keys]})
-        except Exception:
-            pass
-    threads = [threading.Thread(target=del_csp, args=(c,)) for c in CSP_NAMES]
-    for t in threads: t.start()
-    for t in threads: t.join()
+    return {'per_csp': per_csp, 'wall_s': round(time.perf_counter() - t_wall, 3)}
 
-    return {'per_csp': csp_results, 'wall_s': round(wall_s, 3)}
 
-def stage_s4_full_nss(file_size_mb: int, reps: int) -> dict:
-    """Full NSS-EC v5 upload: RS + AES + Shamir + parallel intra-CSP + TCP-tuned."""
-    print(f'\n[S4] Full NSS-EC v5 (tuned) — {file_size_mb} MB')
-    wall_list = {c: [] for c in CSP_NAMES}
+def _run_nss_stage(stage_label: str, file_size_mb: int, reps: int,
+                   transfer_cfg: TransferConfig,
+                   parallel_intra_csp: bool) -> dict:
+    """
+    Run `reps` repetitions of the full NSS-EC upload for a given file size,
+    collect per-CSP throughput, print results and return summary dict.
+    """
+    print(f'\n[{stage_label}] Full NSS-EC — {file_size_mb} MB')
+    mbps_lists = {c: [] for c in CSP_NAMES}
 
     for rep in range(reps):
-        data = secrets.token_bytes(file_size_mb * 1024 * 1024)
-        tag  = f't14_s4_{file_size_mb}mb_rep{rep}'
-        res  = _full_nss_upload(data, tag)
-        wall = res['wall_s']
+        tag = f't14_{stage_label.lower()}_{file_size_mb}mb_rep{rep}'
+        res = _nss_upload(
+            secrets.token_bytes(file_size_mb * 1024 * 1024),
+            tag, transfer_cfg, parallel_intra_csp,
+        )
         per  = res['per_csp']
-        print(f'  rep {rep+1}/{reps}: wall={wall:.1f}s  '
-              + '  '.join(
+        wall = res['wall_s']
+        print(f'  rep {rep+1}/{reps}: wall={wall:.1f}s  ' +
+              '  '.join(
                   f'{c}={per[c]["mbps"]:.1f}MB/s({per[c]["bytes"]/1e6:.0f}MB)'
                   for c in CSP_NAMES))
         for c in CSP_NAMES:
-            wall_list[c].append(per[c]['mbps'])
+            mbps_lists[c].append(per[c]['mbps'])
 
     results = {}
     for csp_name in CSP_NAMES:
         cap      = NET[csp_name]['rate_mbit']
         cap_mbps = cap / 8.0
-        s        = stats(wall_list[csp_name])
+        s        = stats(mbps_lists[csp_name])
         util     = utilisation_pct(s.get('mean', 0), cap)
-        # Each CSP holds 3 of 9 shards → ~33% of file bytes
-        csp_share_pct = round(100.0 * (len(SHARD_LAYOUT[csp_name]['data'])
-                                       + len(SHARD_LAYOUT[csp_name]['parity']))
-                              / RS_N, 1)
+        n_shards = (len(SHARD_LAYOUT[csp_name]['data'])
+                    + len(SHARD_LAYOUT[csp_name]['parity']))
+        payload_pct = round(n_shards / RS_N * 100, 1)
         results[csp_name] = {
             'mbps': s, 'cap_mbit': cap,
-            'avg_util_pct': round(util, 1),
-            'csp_data_share_pct': csp_share_pct,
+            'avg_util_pct':       round(util, 1),
+            'csp_payload_pct':    payload_pct,
+            'parallel_intra_csp': parallel_intra_csp,
         }
         print(f'  {csp_name} AVG: {s.get("mean",0):.2f} MB/s  '
               f'utilisation={util:.1f}%  '
-              f'(CSP payload={csp_share_pct:.0f}% of file; cap={cap_mbps:.0f} MB/s)')
-
+              f'(payload={payload_pct:.0f}% of file  cap={cap_mbps:.0f} MB/s)')
     return results
+
+
+def stage_s2_raw_boto3(file_size_mb: int, reps: int) -> dict:
+    """
+    Full NSS-EC with DEFAULT boto3 TransferConfig (8 MB multipart, no TCP tuning).
+    Baseline — reproduces T10 v4 throughput problem.
+    All 3 CSPs upload in parallel; shards within each CSP are sequential.
+    """
+    return _run_nss_stage('S2', file_size_mb, reps, CFG_DEFAULT,
+                          parallel_intra_csp=False)
+
+
+def stage_s3_tuned_boto3(file_size_mb: int, reps: int, tcp_tuned: bool) -> dict:
+    """
+    Full NSS-EC with TCP-tuned 64-MB sysctl buffers + 32-MB multipart.
+    Shards within each CSP still sequential — isolates TCP+multipart gain.
+    """
+    label = 'S3' if tcp_tuned else 'S3(no-tcp)'
+    return _run_nss_stage(label, file_size_mb, reps, CFG_TUNED,
+                          parallel_intra_csp=False)
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Stage S4 — Full NSS-EC v5: TCP-tuned + parallel intra-CSP shard uploads
+# ══════════════════════════════════════════════════════════════════════════════
+def stage_s4_full_nss(file_size_mb: int, reps: int) -> dict:
+    """
+    Full NSS-EC v5: all T10 v5 optimisations applied.
+    TCP-tuned (64-MB buffers) + 32-MB multipart + parallel intra-CSP shards.
+    """
+    return _run_nss_stage('S4', file_size_mb, reps, CFG_TUNED,
+                          parallel_intra_csp=True)
 
 # ══════════════════════════════════════════════════════════════════════════════
 # Comparison summary
