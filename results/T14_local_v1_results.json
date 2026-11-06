@@ -1,0 +1,393 @@
+{
+  "s1_no_tc": {
+    "no_tc_5s": {
+      "error": "iperf3 failed (server not running?)"
+    },
+    "no_tc_10s": {
+      "error": "iperf3 failed (server not running?)"
+    }
+  },
+  "s1_with_tc": {
+    "no_tc_5s": {
+      "error": "iperf3 failed (server not running?)"
+    },
+    "no_tc_10s": {
+      "error": "iperf3 failed (server not running?)"
+    }
+  },
+  "100mb": {
+    "s2": {
+      "Japan": {
+        "mbps": {
+          "mean": 63.437,
+          "min": 61.525,
+          "max": 64.722,
+          "stdev": 1.294,
+          "n": 5
+        },
+        "cap_mbit": 1000,
+        "avg_util_pct": 50.7,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      },
+      "APAC": {
+        "mbps": {
+          "mean": 3.143,
+          "min": 2.728,
+          "max": 3.777,
+          "stdev": 0.484,
+          "n": 5
+        },
+        "cap_mbit": 100,
+        "avg_util_pct": 25.1,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      },
+      "US": {
+        "mbps": {
+          "mean": 1.89,
+          "min": 1.699,
+          "max": 2.014,
+          "stdev": 0.117,
+          "n": 5
+        },
+        "cap_mbit": 50,
+        "avg_util_pct": 30.2,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      }
+    },
+    "s3": {
+      "Japan": {
+        "mbps": {
+          "mean": 49.54,
+          "min": 39.168,
+          "max": 60.711,
+          "stdev": 10.126,
+          "n": 5
+        },
+        "cap_mbit": 1000,
+        "avg_util_pct": 39.6,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      },
+      "APAC": {
+        "mbps": {
+          "mean": 3.068,
+          "min": 2.284,
+          "max": 4.697,
+          "stdev": 0.94,
+          "n": 5
+        },
+        "cap_mbit": 100,
+        "avg_util_pct": 24.5,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      },
+      "US": {
+        "mbps": {
+          "mean": 1.457,
+          "min": 0.872,
+          "max": 2.196,
+          "stdev": 0.565,
+          "n": 5
+        },
+        "cap_mbit": 50,
+        "avg_util_pct": 23.3,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      }
+    },
+    "s4": {
+      "Japan": {
+        "mbps": {
+          "mean": 53.613,
+          "min": 43.327,
+          "max": 62.365,
+          "stdev": 7.328,
+          "n": 5
+        },
+        "cap_mbit": 1000,
+        "avg_util_pct": 42.9,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      },
+      "APAC": {
+        "mbps": {
+          "mean": 2.999,
+          "min": 1.966,
+          "max": 4.292,
+          "stdev": 0.87,
+          "n": 5
+        },
+        "cap_mbit": 100,
+        "avg_util_pct": 24.0,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      },
+      "US": {
+        "mbps": {
+          "mean": 1.077,
+          "min": 0.896,
+          "max": 1.257,
+          "stdev": 0.144,
+          "n": 5
+        },
+        "cap_mbit": 50,
+        "avg_util_pct": 17.2,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      }
+    }
+  },
+  "500mb": {
+    "s2": {
+      "Japan": {
+        "mbps": {
+          "mean": 86.985,
+          "min": 76.845,
+          "max": 93.407,
+          "stdev": 6.601,
+          "n": 5
+        },
+        "cap_mbit": 1000,
+        "avg_util_pct": 69.6,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      },
+      "APAC": {
+        "mbps": {
+          "mean": 9.671,
+          "min": 8.818,
+          "max": 10.285,
+          "stdev": 0.588,
+          "n": 5
+        },
+        "cap_mbit": 100,
+        "avg_util_pct": 77.4,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      },
+      "US": {
+        "mbps": {
+          "mean": 5.097,
+          "min": 4.742,
+          "max": 5.238,
+          "stdev": 0.211,
+          "n": 5
+        },
+        "cap_mbit": 50,
+        "avg_util_pct": 81.6,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      }
+    },
+    "s3": {
+      "Japan": {
+        "mbps": {
+          "mean": 81.181,
+          "min": 78.332,
+          "max": 85.431,
+          "stdev": 2.868,
+          "n": 5
+        },
+        "cap_mbit": 1000,
+        "avg_util_pct": 64.9,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      },
+      "APAC": {
+        "mbps": {
+          "mean": 7.689,
+          "min": 5.929,
+          "max": 10.853,
+          "stdev": 2.235,
+          "n": 5
+        },
+        "cap_mbit": 100,
+        "avg_util_pct": 61.5,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      },
+      "US": {
+        "mbps": {
+          "mean": 2.942,
+          "min": 2.319,
+          "max": 4.022,
+          "stdev": 0.645,
+          "n": 5
+        },
+        "cap_mbit": 50,
+        "avg_util_pct": 47.1,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      }
+    },
+    "s4": {
+      "Japan": {
+        "mbps": {
+          "mean": 78.926,
+          "min": 76.423,
+          "max": 81.131,
+          "stdev": 1.732,
+          "n": 5
+        },
+        "cap_mbit": 1000,
+        "avg_util_pct": 63.1,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      },
+      "APAC": {
+        "mbps": {
+          "mean": 6.435,
+          "min": 4.372,
+          "max": 10.909,
+          "stdev": 2.643,
+          "n": 5
+        },
+        "cap_mbit": 100,
+        "avg_util_pct": 51.5,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      },
+      "US": {
+        "mbps": {
+          "mean": 3.827,
+          "min": 2.499,
+          "max": 4.809,
+          "stdev": 1.002,
+          "n": 5
+        },
+        "cap_mbit": 50,
+        "avg_util_pct": 61.2,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      }
+    }
+  },
+  "1000mb": {
+    "s2": {
+      "Japan": {
+        "mbps": {
+          "mean": 94.548,
+          "min": 92.514,
+          "max": 96.394,
+          "stdev": 1.762,
+          "n": 5
+        },
+        "cap_mbit": 1000,
+        "avg_util_pct": 75.6,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      },
+      "APAC": {
+        "mbps": {
+          "mean": 10.117,
+          "min": 9.516,
+          "max": 10.761,
+          "stdev": 0.543,
+          "n": 5
+        },
+        "cap_mbit": 100,
+        "avg_util_pct": 80.9,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      },
+      "US": {
+        "mbps": {
+          "mean": 5.502,
+          "min": 5.279,
+          "max": 5.741,
+          "stdev": 0.187,
+          "n": 5
+        },
+        "cap_mbit": 50,
+        "avg_util_pct": 88.0,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      }
+    },
+    "s3": {
+      "Japan": {
+        "mbps": {
+          "mean": 85.396,
+          "min": 78.412,
+          "max": 91.299,
+          "stdev": 4.647,
+          "n": 5
+        },
+        "cap_mbit": 1000,
+        "avg_util_pct": 68.3,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      },
+      "APAC": {
+        "mbps": {
+          "mean": 8.739,
+          "min": 7.336,
+          "max": 9.635,
+          "stdev": 0.85,
+          "n": 5
+        },
+        "cap_mbit": 100,
+        "avg_util_pct": 69.9,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      },
+      "US": {
+        "mbps": {
+          "mean": 4.477,
+          "min": 3.9,
+          "max": 4.899,
+          "stdev": 0.41,
+          "n": 5
+        },
+        "cap_mbit": 50,
+        "avg_util_pct": 71.6,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      }
+    },
+    "s4": {
+      "Japan": {
+        "mbps": {
+          "mean": 86.73,
+          "min": 84.335,
+          "max": 89.309,
+          "stdev": 1.776,
+          "n": 5
+        },
+        "cap_mbit": 1000,
+        "avg_util_pct": 69.4,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      },
+      "APAC": {
+        "mbps": {
+          "mean": 8.393,
+          "min": 6.537,
+          "max": 10.764,
+          "stdev": 1.78,
+          "n": 5
+        },
+        "cap_mbit": 100,
+        "avg_util_pct": 67.1,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      },
+      "US": {
+        "mbps": {
+          "mean": 5.005,
+          "min": 4.293,
+          "max": 5.677,
+          "stdev": 0.65,
+          "n": 5
+        },
+        "cap_mbit": 50,
+        "avg_util_pct": 80.1,
+        "csp_payload_pct": 33.3,
+        "parallel_intra_csp": true
+      }
+    }
+  }
+}

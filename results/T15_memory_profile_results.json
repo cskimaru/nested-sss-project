@@ -1,0 +1,2049 @@
+[
+  {
+    "size_bytes": 104857600,
+    "size_label": "100mb",
+    "rep": 1,
+    "obj_key": "t15/100mb/rep1/859a975d",
+    "timestamp": "2026-11-06T07:40:31.164430",
+    "stages": {
+      "generate": {
+        "stage": "generate",
+        "time_s": 0.2846,
+        "peak_alloc_mb": 104.86,
+        "rss_before_mb": 56.48,
+        "rss_after_mb": 156.48,
+        "rss_delta_mb": 100.0,
+        "sys_avail_before": 19275.6,
+        "sys_avail_after": 19168.3,
+        "sys_used_pct": 42.7
+      },
+      "rs_encode": {
+        "stage": "rs_encode",
+        "time_s": 0.3598,
+        "peak_alloc_mb": 262.14,
+        "rss_before_mb": 156.48,
+        "rss_after_mb": 306.5,
+        "rss_delta_mb": 150.01,
+        "sys_avail_before": 19168.3,
+        "sys_avail_after": 18904.1,
+        "sys_used_pct": 43.4
+      },
+      "key_derive": {
+        "stage": "key_derive",
+        "time_s": 0.0006,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 206.49,
+        "rss_after_mb": 207.17,
+        "rss_delta_mb": 0.68,
+        "sys_avail_before": 18904.1,
+        "sys_avail_after": 18904.1,
+        "sys_used_pct": 43.4
+      },
+      "aes_encrypt": {
+        "stage": "aes_encrypt",
+        "time_s": 0.1362,
+        "peak_alloc_mb": 174.76,
+        "rss_before_mb": 207.17,
+        "rss_after_mb": 373.0,
+        "rss_delta_mb": 165.83,
+        "sys_avail_before": 18904.1,
+        "sys_avail_after": 18904.2,
+        "sys_used_pct": 43.4
+      },
+      "shamir_split": {
+        "stage": "shamir_split",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 222.99,
+        "rss_after_mb": 222.99,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 18904.2,
+        "sys_avail_after": 18904.2,
+        "sys_used_pct": 43.4
+      },
+      "upload": {
+        "stage": "upload",
+        "time_s": 1.5933,
+        "peak_alloc_mb": 11.85,
+        "rss_before_mb": 222.99,
+        "rss_after_mb": 245.79,
+        "rss_delta_mb": 22.79,
+        "sys_avail_before": 18904.2,
+        "sys_avail_after": 18880.1,
+        "sys_used_pct": 43.5,
+        "throughput_mbps": 65.81
+      }
+    },
+    "system_ram_start": {
+      "total_mb": 33423.699968,
+      "available_mb": 19275.587584,
+      "used_mb": 14148.112384,
+      "percent": 42.3
+    },
+    "system_ram_end": {
+      "total_mb": 33423.699968,
+      "available_mb": 18880.12288,
+      "used_mb": 14543.577088,
+      "percent": 43.5
+    },
+    "total_time_s": 2.3746
+  },
+  {
+    "size_bytes": 104857600,
+    "size_label": "100mb",
+    "rep": 2,
+    "obj_key": "t15/100mb/rep2/2d820144",
+    "timestamp": "2026-11-06T07:40:33.564147",
+    "stages": {
+      "generate": {
+        "stage": "generate",
+        "time_s": 0.2959,
+        "peak_alloc_mb": 104.86,
+        "rss_before_mb": 229.12,
+        "rss_after_mb": 329.12,
+        "rss_delta_mb": 100.0,
+        "sys_avail_before": 18880.1,
+        "sys_avail_after": 18880.0,
+        "sys_used_pct": 43.5
+      },
+      "rs_encode": {
+        "stage": "rs_encode",
+        "time_s": 0.2934,
+        "peak_alloc_mb": 262.14,
+        "rss_before_mb": 329.12,
+        "rss_after_mb": 329.14,
+        "rss_delta_mb": 0.02,
+        "sys_avail_before": 18880.0,
+        "sys_avail_after": 18880.9,
+        "sys_used_pct": 43.5
+      },
+      "key_derive": {
+        "stage": "key_derive",
+        "time_s": 0.0002,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 229.15,
+        "rss_after_mb": 229.15,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 18880.9,
+        "sys_avail_after": 18880.9,
+        "sys_used_pct": 43.5
+      },
+      "aes_encrypt": {
+        "stage": "aes_encrypt",
+        "time_s": 0.121,
+        "peak_alloc_mb": 174.76,
+        "rss_before_mb": 229.15,
+        "rss_after_mb": 395.8,
+        "rss_delta_mb": 166.65,
+        "sys_avail_before": 18880.9,
+        "sys_avail_after": 18880.7,
+        "sys_used_pct": 43.5
+      },
+      "shamir_split": {
+        "stage": "shamir_split",
+        "time_s": 0.0,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 395.8,
+        "rss_after_mb": 395.8,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 18880.7,
+        "sys_avail_after": 18880.7,
+        "sys_used_pct": 43.5
+      },
+      "upload": {
+        "stage": "upload",
+        "time_s": 1.5276,
+        "peak_alloc_mb": 11.81,
+        "rss_before_mb": 395.8,
+        "rss_after_mb": 397.53,
+        "rss_delta_mb": 1.73,
+        "sys_avail_before": 18880.7,
+        "sys_avail_after": 18882.7,
+        "sys_used_pct": 43.5,
+        "throughput_mbps": 68.64
+      }
+    },
+    "system_ram_start": {
+      "total_mb": 33423.699968,
+      "available_mb": 18880.12288,
+      "used_mb": 14543.577088,
+      "percent": 43.5
+    },
+    "system_ram_end": {
+      "total_mb": 33423.699968,
+      "available_mb": 18882.711552,
+      "used_mb": 14540.988416,
+      "percent": 43.5
+    },
+    "total_time_s": 2.2381
+  },
+  {
+    "size_bytes": 104857600,
+    "size_label": "100mb",
+    "rep": 3,
+    "obj_key": "t15/100mb/rep3/9092d69c",
+    "timestamp": "2026-11-06T07:40:35.827569",
+    "stages": {
+      "generate": {
+        "stage": "generate",
+        "time_s": 0.2825,
+        "peak_alloc_mb": 104.86,
+        "rss_before_mb": 214.32,
+        "rss_after_mb": 314.33,
+        "rss_delta_mb": 100.0,
+        "sys_avail_before": 19075.2,
+        "sys_avail_after": 18968.7,
+        "sys_used_pct": 43.2
+      },
+      "rs_encode": {
+        "stage": "rs_encode",
+        "time_s": 0.3088,
+        "peak_alloc_mb": 262.14,
+        "rss_before_mb": 314.33,
+        "rss_after_mb": 347.54,
+        "rss_delta_mb": 33.21,
+        "sys_avail_before": 18968.7,
+        "sys_avail_after": 18828.1,
+        "sys_used_pct": 43.7
+      },
+      "key_derive": {
+        "stage": "key_derive",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 247.53,
+        "rss_after_mb": 247.53,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 18828.1,
+        "sys_avail_after": 18828.1,
+        "sys_used_pct": 43.7
+      },
+      "aes_encrypt": {
+        "stage": "aes_encrypt",
+        "time_s": 0.1212,
+        "peak_alloc_mb": 174.76,
+        "rss_before_mb": 247.53,
+        "rss_after_mb": 414.2,
+        "rss_delta_mb": 166.67,
+        "sys_avail_before": 18828.1,
+        "sys_avail_after": 18828.1,
+        "sys_used_pct": 43.7
+      },
+      "shamir_split": {
+        "stage": "shamir_split",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 414.2,
+        "rss_after_mb": 414.2,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 18828.1,
+        "sys_avail_after": 18828.1,
+        "sys_used_pct": 43.7
+      },
+      "upload": {
+        "stage": "upload",
+        "time_s": 1.5711,
+        "peak_alloc_mb": 11.86,
+        "rss_before_mb": 414.2,
+        "rss_after_mb": 416.0,
+        "rss_delta_mb": 1.8,
+        "sys_avail_before": 18828.1,
+        "sys_avail_after": 18727.8,
+        "sys_used_pct": 44.0,
+        "throughput_mbps": 66.74
+      }
+    },
+    "system_ram_start": {
+      "total_mb": 33423.699968,
+      "available_mb": 19075.203072,
+      "used_mb": 14348.496896,
+      "percent": 42.9
+    },
+    "system_ram_end": {
+      "total_mb": 33423.699968,
+      "available_mb": 18727.75168,
+      "used_mb": 14695.948288,
+      "percent": 44.0
+    },
+    "total_time_s": 2.2838
+  },
+  {
+    "size_bytes": 104857600,
+    "size_label": "100mb",
+    "rep": 4,
+    "obj_key": "t15/100mb/rep4/c1381c6a",
+    "timestamp": "2026-11-06T07:40:38.134433",
+    "stages": {
+      "generate": {
+        "stage": "generate",
+        "time_s": 0.2818,
+        "peak_alloc_mb": 104.86,
+        "rss_before_mb": 216.12,
+        "rss_after_mb": 316.12,
+        "rss_delta_mb": 100.0,
+        "sys_avail_before": 18817.6,
+        "sys_avail_after": 18817.6,
+        "sys_used_pct": 43.7
+      },
+      "rs_encode": {
+        "stage": "rs_encode",
+        "time_s": 0.311,
+        "peak_alloc_mb": 262.14,
+        "rss_before_mb": 316.12,
+        "rss_after_mb": 349.33,
+        "rss_delta_mb": 33.21,
+        "sys_avail_before": 18817.6,
+        "sys_avail_after": 18694.2,
+        "sys_used_pct": 44.1
+      },
+      "key_derive": {
+        "stage": "key_derive",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 249.33,
+        "rss_after_mb": 249.33,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 18694.2,
+        "sys_avail_after": 18694.2,
+        "sys_used_pct": 44.1
+      },
+      "aes_encrypt": {
+        "stage": "aes_encrypt",
+        "time_s": 0.1222,
+        "peak_alloc_mb": 174.76,
+        "rss_before_mb": 249.33,
+        "rss_after_mb": 416.0,
+        "rss_delta_mb": 166.67,
+        "sys_avail_before": 18694.2,
+        "sys_avail_after": 18694.2,
+        "sys_used_pct": 44.1
+      },
+      "shamir_split": {
+        "stage": "shamir_split",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 416.0,
+        "rss_after_mb": 416.0,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 18694.2,
+        "sys_avail_after": 18694.2,
+        "sys_used_pct": 44.1
+      },
+      "upload": {
+        "stage": "upload",
+        "time_s": 1.5141,
+        "peak_alloc_mb": 11.83,
+        "rss_before_mb": 416.0,
+        "rss_after_mb": 416.95,
+        "rss_delta_mb": 0.95,
+        "sys_avail_before": 18694.2,
+        "sys_avail_after": 18698.4,
+        "sys_used_pct": 44.1,
+        "throughput_mbps": 69.26
+      }
+    },
+    "system_ram_start": {
+      "total_mb": 33423.699968,
+      "available_mb": 18817.572864,
+      "used_mb": 14606.127104,
+      "percent": 43.7
+    },
+    "system_ram_end": {
+      "total_mb": 33423.699968,
+      "available_mb": 18698.354688,
+      "used_mb": 14725.34528,
+      "percent": 44.1
+    },
+    "total_time_s": 2.2293
+  },
+  {
+    "size_bytes": 104857600,
+    "size_label": "100mb",
+    "rep": 5,
+    "obj_key": "t15/100mb/rep5/084c0092",
+    "timestamp": "2026-11-06T07:40:40.388749",
+    "stages": {
+      "generate": {
+        "stage": "generate",
+        "time_s": 0.2854,
+        "peak_alloc_mb": 104.86,
+        "rss_before_mb": 217.07,
+        "rss_after_mb": 317.07,
+        "rss_delta_mb": 100.0,
+        "sys_avail_before": 18913.3,
+        "sys_avail_after": 18838.9,
+        "sys_used_pct": 43.6
+      },
+      "rs_encode": {
+        "stage": "rs_encode",
+        "time_s": 0.3089,
+        "peak_alloc_mb": 262.14,
+        "rss_before_mb": 317.07,
+        "rss_after_mb": 350.28,
+        "rss_delta_mb": 33.21,
+        "sys_avail_before": 18838.9,
+        "sys_avail_after": 18698.4,
+        "sys_used_pct": 44.1
+      },
+      "key_derive": {
+        "stage": "key_derive",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 250.28,
+        "rss_after_mb": 250.28,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 18706.5,
+        "sys_avail_after": 18706.5,
+        "sys_used_pct": 44.0
+      },
+      "aes_encrypt": {
+        "stage": "aes_encrypt",
+        "time_s": 0.1212,
+        "peak_alloc_mb": 174.76,
+        "rss_before_mb": 250.28,
+        "rss_after_mb": 416.95,
+        "rss_delta_mb": 166.67,
+        "sys_avail_before": 18706.5,
+        "sys_avail_after": 18706.5,
+        "sys_used_pct": 44.0
+      },
+      "shamir_split": {
+        "stage": "shamir_split",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 416.95,
+        "rss_after_mb": 416.95,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 18706.5,
+        "sys_avail_after": 18706.5,
+        "sys_used_pct": 44.0
+      },
+      "upload": {
+        "stage": "upload",
+        "time_s": 1.5296,
+        "peak_alloc_mb": 11.84,
+        "rss_before_mb": 416.95,
+        "rss_after_mb": 418.64,
+        "rss_delta_mb": 1.69,
+        "sys_avail_before": 18706.5,
+        "sys_avail_after": 18702.5,
+        "sys_used_pct": 44.0,
+        "throughput_mbps": 68.55
+      }
+    },
+    "system_ram_start": {
+      "total_mb": 33423.699968,
+      "available_mb": 18913.271808,
+      "used_mb": 14510.42816,
+      "percent": 43.4
+    },
+    "system_ram_end": {
+      "total_mb": 33423.699968,
+      "available_mb": 18702.524416,
+      "used_mb": 14721.175552,
+      "percent": 44.0
+    },
+    "total_time_s": 2.2453
+  },
+  {
+    "size_bytes": 314572800,
+    "size_label": "300mb",
+    "rep": 1,
+    "obj_key": "t15/300mb/rep1/65718152",
+    "timestamp": "2026-11-06T07:40:42.657490",
+    "stages": {
+      "generate": {
+        "stage": "generate",
+        "time_s": 0.8366,
+        "peak_alloc_mb": 314.57,
+        "rss_before_mb": 218.76,
+        "rss_after_mb": 518.77,
+        "rss_delta_mb": 300.0,
+        "sys_avail_before": 18780.7,
+        "sys_avail_after": 18624.2,
+        "sys_used_pct": 44.3
+      },
+      "rs_encode": {
+        "stage": "rs_encode",
+        "time_s": 0.8927,
+        "peak_alloc_mb": 471.86,
+        "rss_before_mb": 518.77,
+        "rss_after_mb": 918.8,
+        "rss_delta_mb": 400.03,
+        "sys_avail_before": 18624.2,
+        "sys_avail_after": 18204.2,
+        "sys_used_pct": 45.5
+      },
+      "key_derive": {
+        "stage": "key_derive",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 618.79,
+        "rss_after_mb": 618.79,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 18204.2,
+        "sys_avail_after": 18204.2,
+        "sys_used_pct": 45.5
+      },
+      "aes_encrypt": {
+        "stage": "aes_encrypt",
+        "time_s": 0.5375,
+        "peak_alloc_mb": 524.29,
+        "rss_before_mb": 618.79,
+        "rss_after_mb": 1068.83,
+        "rss_delta_mb": 450.04,
+        "sys_avail_before": 18204.2,
+        "sys_avail_after": 17999.0,
+        "sys_used_pct": 46.1
+      },
+      "shamir_split": {
+        "stage": "shamir_split",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 668.8,
+        "rss_after_mb": 668.8,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 17999.0,
+        "sys_avail_after": 17999.0,
+        "sys_used_pct": 46.1
+      },
+      "upload": {
+        "stage": "upload",
+        "time_s": 4.4613,
+        "peak_alloc_mb": 11.79,
+        "rss_before_mb": 668.8,
+        "rss_after_mb": 669.35,
+        "rss_delta_mb": 0.55,
+        "sys_avail_before": 17999.0,
+        "sys_avail_after": 18028.2,
+        "sys_used_pct": 46.1,
+        "throughput_mbps": 70.51
+      }
+    },
+    "system_ram_start": {
+      "total_mb": 33423.699968,
+      "available_mb": 18780.696576,
+      "used_mb": 14643.003392,
+      "percent": 43.8
+    },
+    "system_ram_end": {
+      "total_mb": 33423.699968,
+      "available_mb": 18028.2368,
+      "used_mb": 15395.463168,
+      "percent": 46.1
+    },
+    "total_time_s": 6.7283
+  },
+  {
+    "size_bytes": 314572800,
+    "size_label": "300mb",
+    "rep": 2,
+    "obj_key": "t15/300mb/rep2/8d46c07f",
+    "timestamp": "2026-11-06T07:40:49.457550",
+    "stages": {
+      "generate": {
+        "stage": "generate",
+        "time_s": 0.8631,
+        "peak_alloc_mb": 314.57,
+        "rss_before_mb": 219.32,
+        "rss_after_mb": 519.32,
+        "rss_delta_mb": 300.0,
+        "sys_avail_before": 18028.4,
+        "sys_avail_after": 18036.6,
+        "sys_used_pct": 46.0
+      },
+      "rs_encode": {
+        "stage": "rs_encode",
+        "time_s": 0.8891,
+        "peak_alloc_mb": 471.86,
+        "rss_before_mb": 519.32,
+        "rss_after_mb": 919.35,
+        "rss_delta_mb": 400.03,
+        "sys_avail_before": 18036.6,
+        "sys_avail_after": 17838.8,
+        "sys_used_pct": 46.6
+      },
+      "key_derive": {
+        "stage": "key_derive",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 619.35,
+        "rss_after_mb": 619.35,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 17838.8,
+        "sys_avail_after": 17838.8,
+        "sys_used_pct": 46.6
+      },
+      "aes_encrypt": {
+        "stage": "aes_encrypt",
+        "time_s": 0.5409,
+        "peak_alloc_mb": 524.29,
+        "rss_before_mb": 619.35,
+        "rss_after_mb": 1069.38,
+        "rss_delta_mb": 450.04,
+        "sys_avail_before": 17838.8,
+        "sys_avail_after": 17634.6,
+        "sys_used_pct": 47.2
+      },
+      "shamir_split": {
+        "stage": "shamir_split",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 669.35,
+        "rss_after_mb": 669.35,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 17634.6,
+        "sys_avail_after": 17634.6,
+        "sys_used_pct": 47.2
+      },
+      "upload": {
+        "stage": "upload",
+        "time_s": 4.4535,
+        "peak_alloc_mb": 11.79,
+        "rss_before_mb": 669.35,
+        "rss_after_mb": 669.78,
+        "rss_delta_mb": 0.43,
+        "sys_avail_before": 17634.6,
+        "sys_avail_after": 17687.3,
+        "sys_used_pct": 47.1,
+        "throughput_mbps": 70.63
+      }
+    },
+    "system_ram_start": {
+      "total_mb": 33423.699968,
+      "available_mb": 18028.367872,
+      "used_mb": 15395.332096,
+      "percent": 46.1
+    },
+    "system_ram_end": {
+      "total_mb": 33423.699968,
+      "available_mb": 17687.32672,
+      "used_mb": 15736.373248,
+      "percent": 47.1
+    },
+    "total_time_s": 6.7468
+  },
+  {
+    "size_bytes": 314572800,
+    "size_label": "300mb",
+    "rep": 3,
+    "obj_key": "t15/300mb/rep3/55e54828",
+    "timestamp": "2026-11-06T07:40:56.291155",
+    "stages": {
+      "generate": {
+        "stage": "generate",
+        "time_s": 0.8404,
+        "peak_alloc_mb": 314.57,
+        "rss_before_mb": 219.75,
+        "rss_after_mb": 519.75,
+        "rss_delta_mb": 300.0,
+        "sys_avail_before": 17687.3,
+        "sys_avail_after": 17703.6,
+        "sys_used_pct": 47.0
+      },
+      "rs_encode": {
+        "stage": "rs_encode",
+        "time_s": 0.8968,
+        "peak_alloc_mb": 471.86,
+        "rss_before_mb": 519.75,
+        "rss_after_mb": 919.78,
+        "rss_delta_mb": 400.03,
+        "sys_avail_before": 17703.6,
+        "sys_avail_after": 17290.2,
+        "sys_used_pct": 48.3
+      },
+      "key_derive": {
+        "stage": "key_derive",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 619.78,
+        "rss_after_mb": 619.78,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 17290.2,
+        "sys_avail_after": 17290.2,
+        "sys_used_pct": 48.3
+      },
+      "aes_encrypt": {
+        "stage": "aes_encrypt",
+        "time_s": 0.5396,
+        "peak_alloc_mb": 524.29,
+        "rss_before_mb": 619.78,
+        "rss_after_mb": 1069.81,
+        "rss_delta_mb": 450.04,
+        "sys_avail_before": 17290.2,
+        "sys_avail_after": 17084.5,
+        "sys_used_pct": 48.9
+      },
+      "shamir_split": {
+        "stage": "shamir_split",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 669.78,
+        "rss_after_mb": 669.78,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 17084.5,
+        "sys_avail_after": 17084.5,
+        "sys_used_pct": 48.9
+      },
+      "upload": {
+        "stage": "upload",
+        "time_s": 4.4159,
+        "peak_alloc_mb": 11.82,
+        "rss_before_mb": 669.78,
+        "rss_after_mb": 672.26,
+        "rss_delta_mb": 2.48,
+        "sys_avail_before": 17084.5,
+        "sys_avail_after": 17175.2,
+        "sys_used_pct": 48.6,
+        "throughput_mbps": 71.24
+      }
+    },
+    "system_ram_start": {
+      "total_mb": 33423.699968,
+      "available_mb": 17687.32672,
+      "used_mb": 15736.373248,
+      "percent": 47.1
+    },
+    "system_ram_end": {
+      "total_mb": 33423.699968,
+      "available_mb": 17175.240704,
+      "used_mb": 16248.459264,
+      "percent": 48.6
+    },
+    "total_time_s": 6.6929
+  },
+  {
+    "size_bytes": 314572800,
+    "size_label": "300mb",
+    "rep": 4,
+    "obj_key": "t15/300mb/rep4/f81ce585",
+    "timestamp": "2026-11-06T07:41:03.077987",
+    "stages": {
+      "generate": {
+        "stage": "generate",
+        "time_s": 0.8342,
+        "peak_alloc_mb": 314.57,
+        "rss_before_mb": 222.22,
+        "rss_after_mb": 522.23,
+        "rss_delta_mb": 300.0,
+        "sys_avail_before": 17435.9,
+        "sys_avail_after": 17435.9,
+        "sys_used_pct": 47.8
+      },
+      "rs_encode": {
+        "stage": "rs_encode",
+        "time_s": 0.8884,
+        "peak_alloc_mb": 471.86,
+        "rss_before_mb": 522.23,
+        "rss_after_mb": 922.26,
+        "rss_delta_mb": 400.03,
+        "sys_avail_before": 17435.9,
+        "sys_avail_after": 17110.9,
+        "sys_used_pct": 48.8
+      },
+      "key_derive": {
+        "stage": "key_derive",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 622.25,
+        "rss_after_mb": 622.25,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 17110.9,
+        "sys_avail_after": 17110.9,
+        "sys_used_pct": 48.8
+      },
+      "aes_encrypt": {
+        "stage": "aes_encrypt",
+        "time_s": 0.5372,
+        "peak_alloc_mb": 524.29,
+        "rss_before_mb": 622.25,
+        "rss_after_mb": 1072.29,
+        "rss_delta_mb": 450.04,
+        "sys_avail_before": 17110.9,
+        "sys_avail_after": 16926.2,
+        "sys_used_pct": 49.4
+      },
+      "shamir_split": {
+        "stage": "shamir_split",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 672.26,
+        "rss_after_mb": 672.26,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 16926.2,
+        "sys_avail_after": 16926.2,
+        "sys_used_pct": 49.4
+      },
+      "upload": {
+        "stage": "upload",
+        "time_s": 5.1415,
+        "peak_alloc_mb": 11.82,
+        "rss_before_mb": 672.26,
+        "rss_after_mb": 672.93,
+        "rss_delta_mb": 0.68,
+        "sys_avail_before": 16926.2,
+        "sys_avail_after": 17059.5,
+        "sys_used_pct": 49.0,
+        "throughput_mbps": 61.18
+      }
+    },
+    "system_ram_start": {
+      "total_mb": 33423.699968,
+      "available_mb": 17435.889664,
+      "used_mb": 15987.810304,
+      "percent": 47.8
+    },
+    "system_ram_end": {
+      "total_mb": 33423.699968,
+      "available_mb": 17059.721216,
+      "used_mb": 16363.978752,
+      "percent": 49.0
+    },
+    "total_time_s": 7.4014999999999995
+  },
+  {
+    "size_bytes": 314572800,
+    "size_label": "300mb",
+    "rep": 5,
+    "obj_key": "t15/300mb/rep5/5a653b04",
+    "timestamp": "2026-11-06T07:41:10.586892",
+    "stages": {
+      "generate": {
+        "stage": "generate",
+        "time_s": 0.8362,
+        "peak_alloc_mb": 314.57,
+        "rss_before_mb": 222.9,
+        "rss_after_mb": 522.9,
+        "rss_delta_mb": 300.0,
+        "sys_avail_before": 17534.2,
+        "sys_avail_after": 17559.3,
+        "sys_used_pct": 47.5
+      },
+      "rs_encode": {
+        "stage": "rs_encode",
+        "time_s": 0.8938,
+        "peak_alloc_mb": 471.86,
+        "rss_before_mb": 522.9,
+        "rss_after_mb": 922.93,
+        "rss_delta_mb": 400.03,
+        "sys_avail_before": 17559.3,
+        "sys_avail_after": 17220.5,
+        "sys_used_pct": 48.5
+      },
+      "key_derive": {
+        "stage": "key_derive",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 622.93,
+        "rss_after_mb": 622.93,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 17220.3,
+        "sys_avail_after": 17220.3,
+        "sys_used_pct": 48.5
+      },
+      "aes_encrypt": {
+        "stage": "aes_encrypt",
+        "time_s": 0.5396,
+        "peak_alloc_mb": 524.29,
+        "rss_before_mb": 622.93,
+        "rss_after_mb": 1072.96,
+        "rss_delta_mb": 450.04,
+        "sys_avail_before": 17220.3,
+        "sys_avail_after": 17014.8,
+        "sys_used_pct": 49.1
+      },
+      "shamir_split": {
+        "stage": "shamir_split",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 672.93,
+        "rss_after_mb": 672.93,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 17014.8,
+        "sys_avail_after": 17014.8,
+        "sys_used_pct": 49.1
+      },
+      "upload": {
+        "stage": "upload",
+        "time_s": 45.2629,
+        "peak_alloc_mb": 11.83,
+        "rss_before_mb": 672.93,
+        "rss_after_mb": 674.09,
+        "rss_delta_mb": 1.16,
+        "sys_avail_before": 17014.8,
+        "sys_avail_after": 18495.8,
+        "sys_used_pct": 44.7,
+        "throughput_mbps": 6.95
+      }
+    },
+    "system_ram_start": {
+      "total_mb": 33423.699968,
+      "available_mb": 17534.193664,
+      "used_mb": 15889.506304,
+      "percent": 47.5
+    },
+    "system_ram_end": {
+      "total_mb": 33423.699968,
+      "available_mb": 18495.799296,
+      "used_mb": 14927.900672,
+      "percent": 44.7
+    },
+    "total_time_s": 47.532700000000006
+  },
+  {
+    "size_bytes": 524288000,
+    "size_label": "500mb",
+    "rep": 1,
+    "obj_key": "t15/500mb/rep1/4e2f4137",
+    "timestamp": "2026-11-06T07:41:58.226936",
+    "stages": {
+      "generate": {
+        "stage": "generate",
+        "time_s": 1.3999,
+        "peak_alloc_mb": 524.29,
+        "rss_before_mb": 224.06,
+        "rss_after_mb": 724.06,
+        "rss_delta_mb": 500.0,
+        "sys_avail_before": 18968.4,
+        "sys_avail_after": 18456.8,
+        "sys_used_pct": 44.8
+      },
+      "rs_encode": {
+        "stage": "rs_encode",
+        "time_s": 1.7676,
+        "peak_alloc_mb": 1310.72,
+        "rss_before_mb": 724.06,
+        "rss_after_mb": 1474.09,
+        "rss_delta_mb": 750.02,
+        "sys_avail_before": 18456.8,
+        "sys_avail_after": 17170.1,
+        "sys_used_pct": 48.6
+      },
+      "key_derive": {
+        "stage": "key_derive",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 974.08,
+        "rss_after_mb": 974.08,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 17375.6,
+        "sys_avail_after": 17375.6,
+        "sys_used_pct": 48.0
+      },
+      "aes_encrypt": {
+        "stage": "aes_encrypt",
+        "time_s": 0.9008,
+        "peak_alloc_mb": 873.81,
+        "rss_before_mb": 974.08,
+        "rss_after_mb": 1724.11,
+        "rss_delta_mb": 750.02,
+        "sys_avail_before": 17375.6,
+        "sys_avail_after": 17351.2,
+        "sys_used_pct": 48.1
+      },
+      "shamir_split": {
+        "stage": "shamir_split",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 974.08,
+        "rss_after_mb": 974.08,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 17464.5,
+        "sys_avail_after": 17464.5,
+        "sys_used_pct": 47.7
+      },
+      "upload": {
+        "stage": "upload",
+        "time_s": 80.4617,
+        "peak_alloc_mb": 11.79,
+        "rss_before_mb": 974.08,
+        "rss_after_mb": 975.14,
+        "rss_delta_mb": 1.06,
+        "sys_avail_before": 17464.5,
+        "sys_avail_after": 18303.8,
+        "sys_used_pct": 45.2,
+        "throughput_mbps": 6.52
+      }
+    },
+    "system_ram_start": {
+      "total_mb": 33423.699968,
+      "available_mb": 18968.403968,
+      "used_mb": 14455.296,
+      "percent": 43.2
+    },
+    "system_ram_end": {
+      "total_mb": 33423.699968,
+      "available_mb": 18303.778816,
+      "used_mb": 15119.921152,
+      "percent": 45.2
+    },
+    "total_time_s": 84.5302
+  },
+  {
+    "size_bytes": 524288000,
+    "size_label": "500mb",
+    "rep": 2,
+    "obj_key": "t15/500mb/rep2/47f51242",
+    "timestamp": "2026-11-06T07:43:22.920447",
+    "stages": {
+      "generate": {
+        "stage": "generate",
+        "time_s": 1.3974,
+        "peak_alloc_mb": 524.29,
+        "rss_before_mb": 225.12,
+        "rss_after_mb": 725.12,
+        "rss_delta_mb": 500.0,
+        "sys_avail_before": 19092.9,
+        "sys_avail_after": 18565.5,
+        "sys_used_pct": 44.5
+      },
+      "rs_encode": {
+        "stage": "rs_encode",
+        "time_s": 1.8298,
+        "peak_alloc_mb": 1310.72,
+        "rss_before_mb": 725.12,
+        "rss_after_mb": 1475.14,
+        "rss_delta_mb": 750.02,
+        "sys_avail_before": 18565.5,
+        "sys_avail_after": 17245.4,
+        "sys_used_pct": 48.4
+      },
+      "key_derive": {
+        "stage": "key_derive",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 975.14,
+        "rss_after_mb": 975.14,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 17517.6,
+        "sys_avail_after": 17517.6,
+        "sys_used_pct": 47.6
+      },
+      "aes_encrypt": {
+        "stage": "aes_encrypt",
+        "time_s": 0.904,
+        "peak_alloc_mb": 873.81,
+        "rss_before_mb": 975.14,
+        "rss_after_mb": 1725.16,
+        "rss_delta_mb": 750.02,
+        "sys_avail_before": 17517.6,
+        "sys_avail_after": 17424.0,
+        "sys_used_pct": 47.9
+      },
+      "shamir_split": {
+        "stage": "shamir_split",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 975.14,
+        "rss_after_mb": 975.14,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 17529.0,
+        "sys_avail_after": 17529.0,
+        "sys_used_pct": 47.6
+      },
+      "upload": {
+        "stage": "upload",
+        "time_s": 29.8082,
+        "peak_alloc_mb": 11.81,
+        "rss_before_mb": 975.14,
+        "rss_after_mb": 975.15,
+        "rss_delta_mb": 0.01,
+        "sys_avail_before": 17529.0,
+        "sys_avail_after": 17769.3,
+        "sys_used_pct": 46.8,
+        "throughput_mbps": 17.59
+      }
+    },
+    "system_ram_start": {
+      "total_mb": 33423.699968,
+      "available_mb": 19092.938752,
+      "used_mb": 14330.761216,
+      "percent": 42.9
+    },
+    "system_ram_end": {
+      "total_mb": 33423.699968,
+      "available_mb": 17769.254912,
+      "used_mb": 15654.445056,
+      "percent": 46.8
+    },
+    "total_time_s": 33.9396
+  },
+  {
+    "size_bytes": 524288000,
+    "size_label": "500mb",
+    "rep": 3,
+    "obj_key": "t15/500mb/rep3/f4e4a696",
+    "timestamp": "2026-11-06T07:43:57.027970",
+    "stages": {
+      "generate": {
+        "stage": "generate",
+        "time_s": 1.4024,
+        "peak_alloc_mb": 524.29,
+        "rss_before_mb": 225.13,
+        "rss_after_mb": 725.13,
+        "rss_delta_mb": 500.0,
+        "sys_avail_before": 18475.0,
+        "sys_avail_after": 18054.9,
+        "sys_used_pct": 46.0
+      },
+      "rs_encode": {
+        "stage": "rs_encode",
+        "time_s": 1.7784,
+        "peak_alloc_mb": 1310.72,
+        "rss_before_mb": 725.13,
+        "rss_after_mb": 1475.16,
+        "rss_delta_mb": 750.02,
+        "sys_avail_before": 18054.9,
+        "sys_avail_after": 16917.5,
+        "sys_used_pct": 49.4
+      },
+      "key_derive": {
+        "stage": "key_derive",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 975.15,
+        "rss_after_mb": 975.15,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 17444.2,
+        "sys_avail_after": 17444.2,
+        "sys_used_pct": 47.8
+      },
+      "aes_encrypt": {
+        "stage": "aes_encrypt",
+        "time_s": 0.907,
+        "peak_alloc_mb": 873.81,
+        "rss_before_mb": 975.15,
+        "rss_after_mb": 1725.18,
+        "rss_delta_mb": 750.02,
+        "sys_avail_before": 17444.2,
+        "sys_avail_after": 16933.9,
+        "sys_used_pct": 49.3
+      },
+      "shamir_split": {
+        "stage": "shamir_split",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 975.15,
+        "rss_after_mb": 975.15,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 17029.0,
+        "sys_avail_after": 17029.0,
+        "sys_used_pct": 49.1
+      },
+      "upload": {
+        "stage": "upload",
+        "time_s": 7.3918,
+        "peak_alloc_mb": 11.82,
+        "rss_before_mb": 975.15,
+        "rss_after_mb": 975.15,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 17029.0,
+        "sys_avail_after": 17157.8,
+        "sys_used_pct": 48.7,
+        "throughput_mbps": 70.93
+      }
+    },
+    "system_ram_start": {
+      "total_mb": 33423.699968,
+      "available_mb": 18475.040768,
+      "used_mb": 14948.6592,
+      "percent": 44.7
+    },
+    "system_ram_end": {
+      "total_mb": 33423.699968,
+      "available_mb": 17157.8368,
+      "used_mb": 16265.863168,
+      "percent": 48.7
+    },
+    "total_time_s": 11.479800000000001
+  },
+  {
+    "size_bytes": 524288000,
+    "size_label": "500mb",
+    "rep": 4,
+    "obj_key": "t15/500mb/rep4/89700381",
+    "timestamp": "2026-11-06T07:44:08.669896",
+    "stages": {
+      "generate": {
+        "stage": "generate",
+        "time_s": 1.3922,
+        "peak_alloc_mb": 524.29,
+        "rss_before_mb": 225.13,
+        "rss_after_mb": 725.13,
+        "rss_delta_mb": 500.0,
+        "sys_avail_before": 17567.7,
+        "sys_avail_after": 17466.7,
+        "sys_used_pct": 47.7
+      },
+      "rs_encode": {
+        "stage": "rs_encode",
+        "time_s": 1.7704,
+        "peak_alloc_mb": 1310.72,
+        "rss_before_mb": 725.13,
+        "rss_after_mb": 1475.16,
+        "rss_delta_mb": 750.02,
+        "sys_avail_before": 17466.7,
+        "sys_avail_after": 16170.2,
+        "sys_used_pct": 51.6
+      },
+      "key_derive": {
+        "stage": "key_derive",
+        "time_s": 0.0002,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 975.15,
+        "rss_after_mb": 975.15,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 16359.9,
+        "sys_avail_after": 16359.9,
+        "sys_used_pct": 51.1
+      },
+      "aes_encrypt": {
+        "stage": "aes_encrypt",
+        "time_s": 0.9098,
+        "peak_alloc_mb": 873.81,
+        "rss_before_mb": 975.15,
+        "rss_after_mb": 1725.18,
+        "rss_delta_mb": 750.02,
+        "sys_avail_before": 16359.9,
+        "sys_avail_after": 16368.3,
+        "sys_used_pct": 51.0
+      },
+      "shamir_split": {
+        "stage": "shamir_split",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 975.15,
+        "rss_after_mb": 975.15,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 16481.8,
+        "sys_avail_after": 16481.8,
+        "sys_used_pct": 50.7
+      },
+      "upload": {
+        "stage": "upload",
+        "time_s": 7.3208,
+        "peak_alloc_mb": 11.82,
+        "rss_before_mb": 975.15,
+        "rss_after_mb": 975.16,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 16481.8,
+        "sys_avail_after": 16715.6,
+        "sys_used_pct": 50.0,
+        "throughput_mbps": 71.62
+      }
+    },
+    "system_ram_start": {
+      "total_mb": 33423.699968,
+      "available_mb": 17567.653888,
+      "used_mb": 15856.04608,
+      "percent": 47.4
+    },
+    "system_ram_end": {
+      "total_mb": 33423.699968,
+      "available_mb": 16715.55072,
+      "used_mb": 16708.149248,
+      "percent": 50.0
+    },
+    "total_time_s": 11.3935
+  },
+  {
+    "size_bytes": 524288000,
+    "size_label": "500mb",
+    "rep": 5,
+    "obj_key": "t15/500mb/rep5/eda13a63",
+    "timestamp": "2026-11-06T07:44:20.218929",
+    "stages": {
+      "generate": {
+        "stage": "generate",
+        "time_s": 1.4055,
+        "peak_alloc_mb": 524.29,
+        "rss_before_mb": 225.13,
+        "rss_after_mb": 725.14,
+        "rss_delta_mb": 500.0,
+        "sys_avail_before": 17509.2,
+        "sys_avail_after": 17013.2,
+        "sys_used_pct": 49.1
+      },
+      "rs_encode": {
+        "stage": "rs_encode",
+        "time_s": 1.7928,
+        "peak_alloc_mb": 1310.72,
+        "rss_before_mb": 725.14,
+        "rss_after_mb": 1475.16,
+        "rss_delta_mb": 750.02,
+        "sys_avail_before": 17013.2,
+        "sys_avail_after": 15766.8,
+        "sys_used_pct": 52.8
+      },
+      "key_derive": {
+        "stage": "key_derive",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 975.16,
+        "rss_after_mb": 975.16,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 15989.6,
+        "sys_avail_after": 15989.6,
+        "sys_used_pct": 52.2
+      },
+      "aes_encrypt": {
+        "stage": "aes_encrypt",
+        "time_s": 0.8976,
+        "peak_alloc_mb": 873.81,
+        "rss_before_mb": 975.16,
+        "rss_after_mb": 1725.18,
+        "rss_delta_mb": 750.02,
+        "sys_avail_before": 15989.6,
+        "sys_avail_after": 15981.6,
+        "sys_used_pct": 52.2
+      },
+      "shamir_split": {
+        "stage": "shamir_split",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 975.16,
+        "rss_after_mb": 975.16,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 16090.0,
+        "sys_avail_after": 16090.0,
+        "sys_used_pct": 51.9
+      },
+      "upload": {
+        "stage": "upload",
+        "time_s": 45.488,
+        "peak_alloc_mb": 11.81,
+        "rss_before_mb": 975.16,
+        "rss_after_mb": 975.66,
+        "rss_delta_mb": 0.5,
+        "sys_avail_before": 16090.0,
+        "sys_avail_after": 17831.2,
+        "sys_used_pct": 46.7,
+        "throughput_mbps": 11.53
+      }
+    },
+    "system_ram_start": {
+      "total_mb": 33423.699968,
+      "available_mb": 17509.244928,
+      "used_mb": 15914.45504,
+      "percent": 47.6
+    },
+    "system_ram_end": {
+      "total_mb": 33423.699968,
+      "available_mb": 17831.223296,
+      "used_mb": 15592.476672,
+      "percent": 46.7
+    },
+    "total_time_s": 49.5841
+  },
+  {
+    "size_bytes": 838860800,
+    "size_label": "800mb",
+    "rep": 1,
+    "obj_key": "t15/800mb/rep1/d0a21bd2",
+    "timestamp": "2026-11-06T07:45:09.997051",
+    "stages": {
+      "generate": {
+        "stage": "generate",
+        "time_s": 2.2395,
+        "peak_alloc_mb": 838.86,
+        "rss_before_mb": 225.63,
+        "rss_after_mb": 1025.64,
+        "rss_delta_mb": 800.0,
+        "sys_avail_before": 18646.9,
+        "sys_avail_after": 17839.2,
+        "sys_used_pct": 46.6
+      },
+      "rs_encode": {
+        "stage": "rs_encode",
+        "time_s": 2.8483,
+        "peak_alloc_mb": 2097.15,
+        "rss_before_mb": 1025.64,
+        "rss_after_mb": 2225.66,
+        "rss_delta_mb": 1200.02,
+        "sys_avail_before": 17839.2,
+        "sys_avail_after": 15908.9,
+        "sys_used_pct": 52.4
+      },
+      "key_derive": {
+        "stage": "key_derive",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 1425.66,
+        "rss_after_mb": 1425.66,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 16741.9,
+        "sys_avail_after": 16741.9,
+        "sys_used_pct": 49.9
+      },
+      "aes_encrypt": {
+        "stage": "aes_encrypt",
+        "time_s": 1.4803,
+        "peak_alloc_mb": 1398.1,
+        "rss_before_mb": 1425.66,
+        "rss_after_mb": 2625.68,
+        "rss_delta_mb": 1200.02,
+        "sys_avail_before": 16741.9,
+        "sys_avail_after": 16117.0,
+        "sys_used_pct": 51.8
+      },
+      "shamir_split": {
+        "stage": "shamir_split",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 1425.66,
+        "rss_after_mb": 1425.66,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 16658.4,
+        "sys_avail_after": 16658.4,
+        "sys_used_pct": 50.2
+      },
+      "upload": {
+        "stage": "upload",
+        "time_s": 44.9352,
+        "peak_alloc_mb": 11.78,
+        "rss_before_mb": 1425.66,
+        "rss_after_mb": 1425.66,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 16658.4,
+        "sys_avail_after": 17321.6,
+        "sys_used_pct": 48.2,
+        "throughput_mbps": 18.67
+      }
+    },
+    "system_ram_start": {
+      "total_mb": 33423.699968,
+      "available_mb": 18646.884352,
+      "used_mb": 14776.815616,
+      "percent": 44.2
+    },
+    "system_ram_end": {
+      "total_mb": 33423.699968,
+      "available_mb": 17321.59488,
+      "used_mb": 16102.105088,
+      "percent": 48.2
+    },
+    "total_time_s": 51.5035
+  },
+  {
+    "size_bytes": 838860800,
+    "size_label": "800mb",
+    "rep": 2,
+    "obj_key": "t15/800mb/rep2/6d4c6d9a",
+    "timestamp": "2026-11-06T07:46:01.764587",
+    "stages": {
+      "generate": {
+        "stage": "generate",
+        "time_s": 2.2843,
+        "peak_alloc_mb": 838.86,
+        "rss_before_mb": 225.63,
+        "rss_after_mb": 1025.64,
+        "rss_delta_mb": 800.0,
+        "sys_avail_before": 18587.9,
+        "sys_avail_after": 18242.4,
+        "sys_used_pct": 45.4
+      },
+      "rs_encode": {
+        "stage": "rs_encode",
+        "time_s": 2.8596,
+        "peak_alloc_mb": 2097.15,
+        "rss_before_mb": 1025.64,
+        "rss_after_mb": 2225.66,
+        "rss_delta_mb": 1200.02,
+        "sys_avail_before": 18242.4,
+        "sys_avail_after": 16671.5,
+        "sys_used_pct": 50.1
+      },
+      "key_derive": {
+        "stage": "key_derive",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 1425.66,
+        "rss_after_mb": 1425.66,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 17517.9,
+        "sys_avail_after": 17517.9,
+        "sys_used_pct": 47.6
+      },
+      "aes_encrypt": {
+        "stage": "aes_encrypt",
+        "time_s": 1.4406,
+        "peak_alloc_mb": 1398.1,
+        "rss_before_mb": 1425.66,
+        "rss_after_mb": 2625.68,
+        "rss_delta_mb": 1200.02,
+        "sys_avail_before": 17517.9,
+        "sys_avail_after": 16413.5,
+        "sys_used_pct": 50.9
+      },
+      "shamir_split": {
+        "stage": "shamir_split",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 1425.66,
+        "rss_after_mb": 1425.66,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 16950.5,
+        "sys_avail_after": 16950.5,
+        "sys_used_pct": 49.3
+      },
+      "upload": {
+        "stage": "upload",
+        "time_s": 107.9954,
+        "peak_alloc_mb": 11.79,
+        "rss_before_mb": 1425.66,
+        "rss_after_mb": 1425.66,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 16950.5,
+        "sys_avail_after": 17813.5,
+        "sys_used_pct": 46.7,
+        "throughput_mbps": 7.77
+      }
+    },
+    "system_ram_start": {
+      "total_mb": 33423.699968,
+      "available_mb": 18587.89376,
+      "used_mb": 14835.806208,
+      "percent": 44.4
+    },
+    "system_ram_end": {
+      "total_mb": 33423.699968,
+      "available_mb": 17813.540864,
+      "used_mb": 15610.159104,
+      "percent": 46.7
+    },
+    "total_time_s": 114.5801
+  },
+  {
+    "size_bytes": 838860800,
+    "size_label": "800mb",
+    "rep": 3,
+    "obj_key": "t15/800mb/rep3/8ed0cea5",
+    "timestamp": "2026-11-06T07:47:56.580163",
+    "stages": {
+      "generate": {
+        "stage": "generate",
+        "time_s": 2.2427,
+        "peak_alloc_mb": 838.86,
+        "rss_before_mb": 225.64,
+        "rss_after_mb": 1025.64,
+        "rss_delta_mb": 800.0,
+        "sys_avail_before": 19002.8,
+        "sys_avail_after": 18234.9,
+        "sys_used_pct": 45.4
+      },
+      "rs_encode": {
+        "stage": "rs_encode",
+        "time_s": 2.8245,
+        "peak_alloc_mb": 2097.15,
+        "rss_before_mb": 1025.64,
+        "rss_after_mb": 2225.66,
+        "rss_delta_mb": 1200.02,
+        "sys_avail_before": 18234.9,
+        "sys_avail_after": 16135.9,
+        "sys_used_pct": 51.7
+      },
+      "key_derive": {
+        "stage": "key_derive",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 1425.66,
+        "rss_after_mb": 1425.66,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 16953.2,
+        "sys_avail_after": 16953.2,
+        "sys_used_pct": 49.3
+      },
+      "aes_encrypt": {
+        "stage": "aes_encrypt",
+        "time_s": 1.4324,
+        "peak_alloc_mb": 1398.1,
+        "rss_before_mb": 1425.66,
+        "rss_after_mb": 2625.68,
+        "rss_delta_mb": 1200.02,
+        "sys_avail_before": 16953.2,
+        "sys_avail_after": 16416.2,
+        "sys_used_pct": 50.9
+      },
+      "shamir_split": {
+        "stage": "shamir_split",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 1425.66,
+        "rss_after_mb": 1425.66,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 16946.7,
+        "sys_avail_after": 16946.7,
+        "sys_used_pct": 49.3
+      },
+      "upload": {
+        "stage": "upload",
+        "time_s": 11.6628,
+        "peak_alloc_mb": 11.79,
+        "rss_before_mb": 1425.66,
+        "rss_after_mb": 1425.66,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 16946.7,
+        "sys_avail_after": 17075.8,
+        "sys_used_pct": 48.9,
+        "throughput_mbps": 71.93
+      }
+    },
+    "system_ram_start": {
+      "total_mb": 33423.699968,
+      "available_mb": 19002.793984,
+      "used_mb": 14420.905984,
+      "percent": 43.1
+    },
+    "system_ram_end": {
+      "total_mb": 33423.699968,
+      "available_mb": 17075.769344,
+      "used_mb": 16347.930624,
+      "percent": 48.9
+    },
+    "total_time_s": 18.1626
+  },
+  {
+    "size_bytes": 1048576000,
+    "size_label": "1000mb",
+    "rep": 1,
+    "obj_key": "t15/1000mb/rep1/3d0aa4f3",
+    "timestamp": "2026-11-06T07:49:58.451084",
+    "stages": {
+      "generate": {
+        "stage": "generate",
+        "time_s": 2.7795,
+        "peak_alloc_mb": 1050.22,
+        "rss_before_mb": 2628.51,
+        "rss_after_mb": 3628.52,
+        "rss_delta_mb": 1000.0,
+        "sys_avail_before": 15815.4,
+        "sys_avail_after": 15518.7,
+        "sys_used_pct": 53.6
+      },
+      "rs_encode": {
+        "stage": "rs_encode",
+        "time_s": 3.5261,
+        "peak_alloc_mb": 2621.44,
+        "rss_before_mb": 3628.52,
+        "rss_after_mb": 5128.53,
+        "rss_delta_mb": 1500.01,
+        "sys_avail_before": 15518.7,
+        "sys_avail_after": 13074.2,
+        "sys_used_pct": 60.9
+      },
+      "key_derive": {
+        "stage": "key_derive",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 4128.52,
+        "rss_after_mb": 4128.52,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 14127.1,
+        "sys_avail_after": 14127.1,
+        "sys_used_pct": 57.7
+      },
+      "aes_encrypt": {
+        "stage": "aes_encrypt",
+        "time_s": 1.7948,
+        "peak_alloc_mb": 1747.63,
+        "rss_before_mb": 4128.52,
+        "rss_after_mb": 5628.54,
+        "rss_delta_mb": 1500.01,
+        "sys_avail_before": 14127.1,
+        "sys_avail_after": 13238.5,
+        "sys_used_pct": 60.4
+      },
+      "shamir_split": {
+        "stage": "shamir_split",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 4128.52,
+        "rss_after_mb": 4128.52,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 14465.2,
+        "sys_avail_after": 14465.2,
+        "sys_used_pct": 56.7
+      },
+      "upload": {
+        "stage": "upload",
+        "time_s": 14.81,
+        "peak_alloc_mb": 11.82,
+        "rss_before_mb": 4128.52,
+        "rss_after_mb": 1731.39,
+        "rss_delta_mb": -2397.14,
+        "sys_avail_before": 14465.2,
+        "sys_avail_after": 17180.4,
+        "sys_used_pct": 48.6,
+        "throughput_mbps": 70.8
+      }
+    },
+    "system_ram_start": {
+      "total_mb": 33423.699968,
+      "available_mb": 15815.380992,
+      "used_mb": 17608.318976,
+      "percent": 52.7
+    },
+    "system_ram_end": {
+      "total_mb": 33423.699968,
+      "available_mb": 17180.352512,
+      "used_mb": 16243.347456,
+      "percent": 48.6
+    },
+    "total_time_s": 22.910600000000002
+  },
+  {
+    "size_bytes": 1048576000,
+    "size_label": "1000mb",
+    "rep": 2,
+    "obj_key": "t15/1000mb/rep2/4bd5cad0",
+    "timestamp": "2026-11-06T07:50:21.677160",
+    "stages": {
+      "generate": {
+        "stage": "generate",
+        "time_s": 2.7971,
+        "peak_alloc_mb": 1048.58,
+        "rss_before_mb": 231.38,
+        "rss_after_mb": 1231.38,
+        "rss_delta_mb": 1000.0,
+        "sys_avail_before": 18754.6,
+        "sys_avail_after": 18053.4,
+        "sys_used_pct": 46.0
+      },
+      "rs_encode": {
+        "stage": "rs_encode",
+        "time_s": 3.5438,
+        "peak_alloc_mb": 2621.44,
+        "rss_before_mb": 1231.38,
+        "rss_after_mb": 2731.39,
+        "rss_delta_mb": 1500.01,
+        "sys_avail_before": 18053.4,
+        "sys_avail_after": 15713.2,
+        "sys_used_pct": 53.0
+      },
+      "key_derive": {
+        "stage": "key_derive",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 1731.39,
+        "rss_after_mb": 1731.39,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 16764.6,
+        "sys_avail_after": 16764.6,
+        "sys_used_pct": 49.8
+      },
+      "aes_encrypt": {
+        "stage": "aes_encrypt",
+        "time_s": 1.7887,
+        "peak_alloc_mb": 1747.63,
+        "rss_before_mb": 1731.39,
+        "rss_after_mb": 3231.4,
+        "rss_delta_mb": 1500.01,
+        "sys_avail_before": 16764.6,
+        "sys_avail_after": 15775.6,
+        "sys_used_pct": 52.8
+      },
+      "shamir_split": {
+        "stage": "shamir_split",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 1731.39,
+        "rss_after_mb": 1731.39,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 16667.4,
+        "sys_avail_after": 16667.4,
+        "sys_used_pct": 50.1
+      },
+      "upload": {
+        "stage": "upload",
+        "time_s": 14.6065,
+        "peak_alloc_mb": 11.78,
+        "rss_before_mb": 1731.39,
+        "rss_after_mb": 1731.9,
+        "rss_delta_mb": 0.51,
+        "sys_avail_before": 16667.4,
+        "sys_avail_after": 16821.6,
+        "sys_used_pct": 49.7,
+        "throughput_mbps": 71.79
+      }
+    },
+    "system_ram_start": {
+      "total_mb": 33423.699968,
+      "available_mb": 18754.609152,
+      "used_mb": 14669.090816,
+      "percent": 43.9
+    },
+    "system_ram_end": {
+      "total_mb": 33423.699968,
+      "available_mb": 16821.57568,
+      "used_mb": 16602.124288,
+      "percent": 49.7
+    },
+    "total_time_s": 22.7363
+  },
+  {
+    "size_bytes": 1048576000,
+    "size_label": "1000mb",
+    "rep": 3,
+    "obj_key": "t15/1000mb/rep3/bf29fd46",
+    "timestamp": "2026-11-06T07:50:44.706202",
+    "stages": {
+      "generate": {
+        "stage": "generate",
+        "time_s": 2.7854,
+        "peak_alloc_mb": 1048.58,
+        "rss_before_mb": 231.89,
+        "rss_after_mb": 1231.89,
+        "rss_delta_mb": 1000.0,
+        "sys_avail_before": 18163.0,
+        "sys_avail_after": 17370.7,
+        "sys_used_pct": 48.0
+      },
+      "rs_encode": {
+        "stage": "rs_encode",
+        "time_s": 3.5397,
+        "peak_alloc_mb": 2621.44,
+        "rss_before_mb": 1231.89,
+        "rss_after_mb": 2731.9,
+        "rss_delta_mb": 1500.01,
+        "sys_avail_before": 17370.7,
+        "sys_avail_after": 15064.9,
+        "sys_used_pct": 54.9
+      },
+      "key_derive": {
+        "stage": "key_derive",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 1731.9,
+        "rss_after_mb": 1731.9,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 16121.2,
+        "sys_avail_after": 16121.2,
+        "sys_used_pct": 51.8
+      },
+      "aes_encrypt": {
+        "stage": "aes_encrypt",
+        "time_s": 1.8148,
+        "peak_alloc_mb": 1747.63,
+        "rss_before_mb": 1731.9,
+        "rss_after_mb": 3231.91,
+        "rss_delta_mb": 1500.01,
+        "sys_avail_before": 16121.2,
+        "sys_avail_after": 15141.4,
+        "sys_used_pct": 54.7
+      },
+      "shamir_split": {
+        "stage": "shamir_split",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 1731.9,
+        "rss_after_mb": 1731.9,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 16050.4,
+        "sys_avail_after": 16050.4,
+        "sys_used_pct": 52.0
+      },
+      "upload": {
+        "stage": "upload",
+        "time_s": 14.5334,
+        "peak_alloc_mb": 11.79,
+        "rss_before_mb": 1731.9,
+        "rss_after_mb": 1731.9,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 16050.4,
+        "sys_avail_after": 16390.1,
+        "sys_used_pct": 51.0,
+        "throughput_mbps": 72.15
+      }
+    },
+    "system_ram_start": {
+      "total_mb": 33423.699968,
+      "available_mb": 18163.048448,
+      "used_mb": 15260.65152,
+      "percent": 45.7
+    },
+    "system_ram_end": {
+      "total_mb": 33423.699968,
+      "available_mb": 16390.090752,
+      "used_mb": 17033.609216,
+      "percent": 51.0
+    },
+    "total_time_s": 22.6735
+  },
+  {
+    "size_bytes": 1048576000,
+    "size_label": "1000mb",
+    "rep": 4,
+    "obj_key": "t15/1000mb/rep4/2494631d",
+    "timestamp": "2026-11-06T07:51:07.699083",
+    "stages": {
+      "generate": {
+        "stage": "generate",
+        "time_s": 2.7862,
+        "peak_alloc_mb": 1048.58,
+        "rss_before_mb": 231.89,
+        "rss_after_mb": 1231.89,
+        "rss_delta_mb": 1000.0,
+        "sys_avail_before": 17953.5,
+        "sys_avail_after": 17656.3,
+        "sys_used_pct": 47.2
+      },
+      "rs_encode": {
+        "stage": "rs_encode",
+        "time_s": 3.5513,
+        "peak_alloc_mb": 2621.44,
+        "rss_before_mb": 1231.89,
+        "rss_after_mb": 2731.9,
+        "rss_delta_mb": 1500.01,
+        "sys_avail_before": 17656.3,
+        "sys_avail_after": 15360.5,
+        "sys_used_pct": 54.0
+      },
+      "key_derive": {
+        "stage": "key_derive",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 1731.9,
+        "rss_after_mb": 1731.9,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 16417.1,
+        "sys_avail_after": 16417.1,
+        "sys_used_pct": 50.9
+      },
+      "aes_encrypt": {
+        "stage": "aes_encrypt",
+        "time_s": 1.7875,
+        "peak_alloc_mb": 1747.63,
+        "rss_before_mb": 1731.9,
+        "rss_after_mb": 3231.91,
+        "rss_delta_mb": 1500.01,
+        "sys_avail_before": 16417.1,
+        "sys_avail_after": 15427.4,
+        "sys_used_pct": 53.8
+      },
+      "shamir_split": {
+        "stage": "shamir_split",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 1731.9,
+        "rss_after_mb": 1731.9,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 16330.8,
+        "sys_avail_after": 16330.8,
+        "sys_used_pct": 51.1
+      },
+      "upload": {
+        "stage": "upload",
+        "time_s": 35.2605,
+        "peak_alloc_mb": 11.79,
+        "rss_before_mb": 1731.9,
+        "rss_after_mb": 1731.9,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 16330.8,
+        "sys_avail_after": 17016.6,
+        "sys_used_pct": 49.1,
+        "throughput_mbps": 29.74
+      }
+    },
+    "system_ram_start": {
+      "total_mb": 33423.699968,
+      "available_mb": 17953.533952,
+      "used_mb": 15470.166016,
+      "percent": 46.3
+    },
+    "system_ram_end": {
+      "total_mb": 33423.699968,
+      "available_mb": 17016.635392,
+      "used_mb": 16407.064576,
+      "percent": 49.1
+    },
+    "total_time_s": 43.3857
+  },
+  {
+    "size_bytes": 1048576000,
+    "size_label": "1000mb",
+    "rep": 5,
+    "obj_key": "t15/1000mb/rep5/f0298673",
+    "timestamp": "2026-11-06T07:51:51.405302",
+    "stages": {
+      "generate": {
+        "stage": "generate",
+        "time_s": 2.7924,
+        "peak_alloc_mb": 1048.58,
+        "rss_before_mb": 231.89,
+        "rss_after_mb": 1231.89,
+        "rss_delta_mb": 1000.0,
+        "sys_avail_before": 18533.6,
+        "sys_avail_after": 17568.8,
+        "sys_used_pct": 47.4
+      },
+      "rs_encode": {
+        "stage": "rs_encode",
+        "time_s": 3.6125,
+        "peak_alloc_mb": 2621.44,
+        "rss_before_mb": 1231.89,
+        "rss_after_mb": 2731.9,
+        "rss_delta_mb": 1500.01,
+        "sys_avail_before": 17568.8,
+        "sys_avail_after": 15159.5,
+        "sys_used_pct": 54.6
+      },
+      "key_derive": {
+        "stage": "key_derive",
+        "time_s": 0.0002,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 1731.9,
+        "rss_after_mb": 1731.9,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 16205.9,
+        "sys_avail_after": 16205.9,
+        "sys_used_pct": 51.5
+      },
+      "aes_encrypt": {
+        "stage": "aes_encrypt",
+        "time_s": 1.8048,
+        "peak_alloc_mb": 1747.63,
+        "rss_before_mb": 1731.9,
+        "rss_after_mb": 3231.91,
+        "rss_delta_mb": 1500.01,
+        "sys_avail_before": 16205.9,
+        "sys_avail_after": 15340.6,
+        "sys_used_pct": 54.1
+      },
+      "shamir_split": {
+        "stage": "shamir_split",
+        "time_s": 0.0001,
+        "peak_alloc_mb": 0.0,
+        "rss_before_mb": 1731.9,
+        "rss_after_mb": 1731.9,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 16228.2,
+        "sys_avail_after": 16228.2,
+        "sys_used_pct": 51.4
+      },
+      "upload": {
+        "stage": "upload",
+        "time_s": 14.6128,
+        "peak_alloc_mb": 11.82,
+        "rss_before_mb": 1731.9,
+        "rss_after_mb": 1731.9,
+        "rss_delta_mb": 0.0,
+        "sys_avail_before": 16228.2,
+        "sys_avail_after": 16482.8,
+        "sys_used_pct": 50.7,
+        "throughput_mbps": 71.76
+      }
+    },
+    "system_ram_start": {
+      "total_mb": 33423.699968,
+      "available_mb": 18533.605376,
+      "used_mb": 14890.094592,
+      "percent": 44.5
+    },
+    "system_ram_end": {
+      "total_mb": 33423.699968,
+      "available_mb": 16482.791424,
+      "used_mb": 16940.908544,
+      "percent": 50.7
+    },
+    "total_time_s": 22.8228
+  }
+]
