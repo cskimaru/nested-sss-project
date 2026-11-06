@@ -229,7 +229,7 @@ def _upload_one_csp(csp: str, shards: list, indices: list, key: str):
                 client.put_object,
                 Bucket=BUCKET,
                 Key=f"{key}/shard_{idx}",
-                Body=shards[idx],
+                Body=__import__("io").BytesIO(shards[idx]),
                 ContentLength=len(shards[idx]),
             ): idx
             for idx in indices
