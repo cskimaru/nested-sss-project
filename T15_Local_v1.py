@@ -52,8 +52,11 @@ CSP_ENDPOINTS = {
 # ─────────────────────────────────────────────────────────────────────────────
 # ADJUST: MinIO credentials
 # ─────────────────────────────────────────────────────────────────────────────
-MINIO_ACCESS_KEY = "minioadmin"             # ← ADJUST
-MINIO_SECRET_KEY = "minioadmin"             # ← ADJUST
+CSP_CREDENTIALS = {
+    "japan": {"access_key": "minioadmin-aws",   "secret_key": "NestedSSS_AWS_2025!"},
+    "apac":  {"access_key": "minioadmin-gcp",   "secret_key": "NestedSSS_GCP_2025!"},
+    "us":    {"access_key": "minioadmin-azure",  "secret_key": "NestedSSS_Azure_2025!"},
+}
 
 # ─────────────────────────────────────────────────────────────────────────────
 # ADJUST: Bucket name (must already exist in each MinIO instance)
@@ -118,8 +121,8 @@ def make_client(csp: str):
     return boto3.client(
         "s3",
         endpoint_url=CSP_ENDPOINTS[csp],
-        aws_access_key_id=MINIO_ACCESS_KEY,
-        aws_secret_access_key=MINIO_SECRET_KEY,
+        aws_access_key_id=CSP_CREDENTIALS[csp]["access_key"],
+        aws_secret_access_key=CSP_CREDENTIALS[csp]["secret_key"],
         config=boto3.session.Config(
             signature_version="s3v4",
             max_pool_connections=10,
