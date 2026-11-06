@@ -345,7 +345,6 @@ def main():
             try:
                 c.create_bucket(Bucket=BUCKET)
                 print(f"[setup] created bucket '{BUCKET}' on {csp}")
-            time.sleep(3)
             except Exception as e:
                 print(f"[setup] WARNING: could not create bucket on {csp}: {e}")
 
@@ -365,10 +364,10 @@ def main():
                 # Save after every iteration so progress survives interruption
                 with open(RESULTS_PATH, "w") as f:
                     json.dump(all_results, f, indent=2)
-            time.sleep(3)
             except Exception as e:
                 print(f"  ERROR rep {rep} {label}: {e}")
                 traceback.print_exc()
+            time.sleep(3)
 
     print(f"\nDone. {len(all_results)} records saved to {RESULTS_PATH}")
 
