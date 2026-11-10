@@ -1,88 +1,107 @@
 #!/usr/bin/env python3
 """
-T16 — Unencrypted Comparison
-=============================
-Purpose:
-    Run the NSS-EC pipeline WITHOUT AES-256-GCM encryption and WITHOUT
-    Shamir key splitting. Upload raw RS-encoded shards directly to MinIO.
-    Compare timing and memory against T15 (full pipeline) to isolate the
-    cost of cryptographic operations from raw transfer cost.
+T16 — Three experiments addressing supervisor meeting action items 3, 4, 5
+===========================================================================
 
-Supervisor context (action item 5):
-    "Is it worth encrypting? Compare storage and retrieval with an
-    unencrypted version."
+PART A — Unencrypted comparison  (action item 5)
+    Run the pipeline WITHOUT AES-256-GCM and WITHOUT Shamir splitting.
+    Upload raw RS-encoded shards.  Compare vs T15 to isolate crypto
+    overhead from raw transfer cost.
+    Results: results/T16A_unencrypted_results.json
 
-What changes vs T15:
-    - stage_key_derive  REMOVED
-    - stage_aes_encrypt REMOVED  (raw shards uploaded instead)
-    - stage_shamir_split REMOVED
-    Upload receives RS-encoded shards directly — no key material generated.
+PART B — RTT threshold sweep  (action item 4)
+    Use tc netem to sweep RTT 2→250 ms at fixed 100 Mbit/s bandwidth.
+    Find where throughput degrades.  Answers: "What is the best RTT —
+    more than 100 ms or 150 ms?"
+    Results: results/T16B_rtt_sweep_results.json
 
-Metrics (same as T15):
-    - wall time per stage (perf_counter)
-    - tracemalloc peak allocation per stage
-    - process RSS before/after per stage (psutil)
+PART C — Pipeline overlap: batch vs stream  (action item 3)
+    Batch (current): encrypt ALL shards → upload ALL shards (sequential).
+    Stream (pipelined): encrypt shard i → immediately upload shard i,
+      overlapping encryption of shard i+1.  Uses threading.Queue.
+    Results: results/T16C_pipeline_overlap_results.json
 
-Run:
+Run all three:
     sudo /home/nkimr25/nss_env/bin/python3 T16_local_v1.py
 
-Results:
-    results/T16_local_v1_results.json
+Run one part only (optional):
+    sudo /home/nkimr25/nss_env/bin/python3 T16_local_v1.py --part A
+    sudo /home/nkimr25/nss_env/bin/python3 T16_local_v1.py --part B
+    sudo /home/nkimr25/nss_env/bin/python3 T16_local_v1.py --part C
+
+Notes:
+    - Parts A and C do NOT require sudo (no tc).
+    - Part B requires sudo (tc netem).
+    - Part A uses the same 5 sizes × 5 reps as T15 for direct comparison.
+    - Part B sweeps 13 RTT values × 2 file sizes × 3 reps = 78 iterations.
+    - Part C runs BATCH then STREAM back-to-back for 5 sizes × 5 reps.
+    - Each part saves results after every iteration — safe to interrupt.
 """
 
-import io, os, json, time, tracemalloc, traceback, secrets
+import io, os, sys, json, time, tracemalloc, traceback, secrets, queue
+import threading, subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
+from statistics import mean as smean
 
-import psutil
-import boto3
-import zfec
-from cryptography.hazmat.primitives.ciphers.aead import AESGCM   # noqa (keep dep check easy)
+import psutil, boto3, zfec
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+from cryptography.hazmat.primitives import hashes as crypto_hashes
 
-# ── Config ────────────────────────────────────────────────────────────────────
+# ══════════════════════════════════════════════════════════════════════════════
+# Shared configuration
+# ══════════════════════════════════════════════════════════════════════════════
+SERVER = "133.16.241.50"
 CSP_ENDPOINTS = {
-    "japan": "http://133.16.241.50:9000",
-    "apac":  "http://133.16.241.50:9010",
-    "us":    "http://133.16.241.50:9020",
+    "japan": f"http://{SERVER}:9000",
+    "apac":  f"http://{SERVER}:9010",
+    "us":    f"http://{SERVER}:9020",
 }
 CSP_CREDENTIALS = {
     "japan": {"access_key": "minioadmin-aws",   "secret_key": "NestedSSS_AWS_2025!"},
     "apac":  {"access_key": "minioadmin-gcp",   "secret_key": "NestedSSS_GCP_2025!"},
     "us":    {"access_key": "minioadmin-azure",  "secret_key": "NestedSSS_Azure_2025!"},
 }
-BUCKET       = "nss-t16"
-FILE_SIZES   = [100, 300, 500, 800, 1000]   # MB
-REPS         = 5
-RESULTS_PATH = "/home/nkimr25/nested-sss-project/results/T16_local_v1_results.json"
-
-K_DATA  = 6; RS_N = 9
+K_DATA  = 6; RS_N = 9; PRIME = 2**521 - 1
 SHARD_LAYOUT = {"japan": [0,1,6], "apac": [2,3,7], "us": [4,5,8]}
+SHARD_TO_CSP = {i: csp for csp, idxs in SHARD_LAYOUT.items() for i in idxs}
 
-# ── Helpers ───────────────────────────────────────────────────────────────────
+RESULTS_DIR = "/home/nkimr25/nested-sss-project/results"
+
+# ── Part-specific settings ────────────────────────────────────────────────────
+# Part A
+A_SIZES_MB   = [100, 300, 500, 800, 1000]
+A_REPS       = 5
+A_BUCKET     = "nss-t16a"
+A_RESULTS    = f"{RESULTS_DIR}/T16A_unencrypted_results.json"
+
+# Part B
+B_RTT_SWEEP  = [2, 5, 10, 20, 40, 60, 80, 100, 120, 150, 180, 200, 250]  # ms
+B_SIZES_MB   = [100, 500]
+B_REPS       = 3
+B_RATE_MBIT  = 100   # fixed APAC bandwidth during sweep
+B_JITTER_MS  = 5.0
+B_BUCKET     = "nss-t16b"
+B_RESULTS    = f"{RESULTS_DIR}/T16B_rtt_sweep_results.json"
+
+# Part C
+C_SIZES_MB   = [100, 300, 500, 800, 1000]
+C_REPS       = 5
+C_BUCKET     = "nss-t16c"
+C_RESULTS    = f"{RESULTS_DIR}/T16C_pipeline_overlap_results.json"
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Shared helpers
+# ══════════════════════════════════════════════════════════════════════════════
+def _run(cmd):
+    return subprocess.run(cmd, capture_output=True, text=True)
+
 def ram_mb():
     return psutil.Process(os.getpid()).memory_info().rss / 1_048_576
 
-def system_ram():
-    v = psutil.virtual_memory()
-    return {"total_mb": v.total/1e6, "available_mb": v.available/1e6,
-            "used_mb": v.used/1e6, "percent": v.percent}
-
-def stage(label, fn, *args, **kwargs):
-    rss_before = ram_mb()
-    tracemalloc.start()
-    t0 = time.perf_counter()
-    result = fn(*args, **kwargs)
-    elapsed = time.perf_counter() - t0
-    _, peak = tracemalloc.get_traced_memory()
-    tracemalloc.stop()
-    return result, {
-        "stage": label, "time_s": round(elapsed, 4),
-        "peak_alloc_mb": round(peak/1e6, 2),
-        "rss_before_mb": round(rss_before, 2),
-        "rss_after_mb":  round(ram_mb(), 2),
-        "rss_delta_mb":  round(ram_mb() - rss_before, 2),
-        "sys_used_pct":  system_ram()["percent"],
-    }
+def system_ram_pct():
+    return psutil.virtual_memory().percent
 
 def make_client(csp):
     return boto3.client("s3",
@@ -92,108 +111,357 @@ def make_client(csp):
         config=boto3.session.Config(signature_version="s3v4",
                                     max_pool_connections=10))
 
-# ── Pipeline stages ───────────────────────────────────────────────────────────
-def stage_generate(size_bytes):
-    return os.urandom(size_bytes)
-
-def stage_rs_encode(data):
-    pad = (K_DATA - len(data) % K_DATA) % K_DATA
-    padded = data + b'\x00' * pad
-    chunk = len(padded) // K_DATA
-    shards = [padded[i*chunk:(i+1)*chunk] for i in range(K_DATA)]
-    enc = zfec.Encoder(K_DATA, RS_N)
-    return enc.encode(shards)   # list of 9 raw (unencrypted) shards
-
-def _upload_one_csp(csp, shards, indices, key):
-    client = make_client(csp)
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        futs = {pool.submit(client.put_object,
-                            Bucket=BUCKET, Key=f"{key}/shard_{idx}",
-                            Body=io.BytesIO(shards[idx]),
-                            ContentLength=len(shards[idx])): idx
-                for idx in indices}
-        for f in as_completed(futs):
-            f.result()
-
-def stage_upload(shards, obj_key):
-    t0 = time.perf_counter()
-    rss_b = ram_mb()
-    tracemalloc.start()
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        futs = {pool.submit(_upload_one_csp, csp, shards, indices, obj_key): csp
-                for csp, indices in SHARD_LAYOUT.items()}
-        for f in as_completed(futs):
-            f.result()
-    _, peak_up = tracemalloc.get_traced_memory()
-    tracemalloc.stop()
-    elapsed = time.perf_counter() - t0
-    return elapsed, {
-        "stage": "upload", "time_s": round(elapsed, 4),
-        "peak_alloc_mb": round(peak_up/1e6, 2),
-        "rss_before_mb": round(rss_b, 2),
-        "rss_after_mb":  round(ram_mb(), 2),
-        "rss_delta_mb":  round(ram_mb() - rss_b, 2),
-        "sys_used_pct":  system_ram()["percent"],
-        "throughput_mbps": round((FILE_SIZES[0]*1e6 / elapsed), 2),  # overwritten below
-    }
-
-# ── Single iteration ──────────────────────────────────────────────────────────
-def run_iteration(size_mb, rep):
-    size_bytes = size_mb * 1024 * 1024
-    obj_key = f"t16/{size_mb}mb/rep{rep}/{secrets.token_hex(4)}"
-    record = {"size_mb": size_mb, "rep": rep, "obj_key": obj_key,
-              "timestamp": datetime.utcnow().isoformat(),
-              "encrypted": False, "stages": {}}
-
-    data, m = stage("generate", stage_generate, size_bytes)
-    record["stages"]["generate"] = m
-
-    shards, m = stage("rs_encode", stage_rs_encode, data)
-    record["stages"]["rs_encode"] = m
-    del data
-
-    # ── NO key derivation, NO AES encrypt, NO Shamir split ──────────────────
-
-    upload_wall, m = stage_upload(shards, obj_key)
-    m["throughput_mbps"] = round(size_bytes / 1e6 / upload_wall, 2) if upload_wall > 0 else 0
-    record["stages"]["upload"] = m
-
-    record["total_time_s"] = sum(v["time_s"] for v in record["stages"].values())
-    print(f"  rep {rep:02d} | {size_mb:4d} MB | "
-          f"total {record['total_time_s']:.1f}s | "
-          f"upload {upload_wall:.1f}s | "
-          f"RAM {record['stages']['upload']['sys_used_pct']}%")
-    return record
-
-# ── Main ──────────────────────────────────────────────────────────────────────
-def main():
-    os.makedirs(os.path.dirname(RESULTS_PATH), exist_ok=True)
+def ensure_bucket(bucket):
     for csp in CSP_ENDPOINTS:
         try:
-            c = make_client(csp)
-            c.head_bucket(Bucket=BUCKET)
+            c = make_client(csp); c.head_bucket(Bucket=bucket)
         except Exception:
             try:
-                make_client(csp).create_bucket(Bucket=BUCKET)
-                print(f"[setup] created bucket '{BUCKET}' on {csp}")
+                make_client(csp).create_bucket(Bucket=bucket)
+                print(f"  [setup] created '{bucket}' on {csp}")
             except Exception as e:
-                print(f"[setup] WARNING: {csp}: {e}")
+                print(f"  [setup] WARNING {csp}: {e}")
+
+def rs_encode(data):
+    pad    = (K_DATA - len(data) % K_DATA) % K_DATA
+    padded = data + b'\x00' * pad
+    chunk  = len(padded) // K_DATA
+    shards = [padded[i*chunk:(i+1)*chunk] for i in range(K_DATA)]
+    return zfec.Encoder(K_DATA, RS_N).encode(shards)
+
+def encrypt_shard(master_key, idx, shard):
+    hkdf  = HKDF(algorithm=crypto_hashes.SHA256(), length=32, salt=None,
+                 info=f"shard-{idx}".encode())
+    key   = hkdf.derive(master_key)
+    nonce = secrets.token_bytes(12)
+    return nonce + AESGCM(key).encrypt(nonce, shard, None)
+
+def _put_shard(bucket, obj_key, idx, data):
+    csp    = SHARD_TO_CSP[idx]
+    client = make_client(csp)
+    client.put_object(Bucket=bucket, Key=f"{obj_key}/shard_{idx}",
+                      Body=io.BytesIO(data), ContentLength=len(data))
+
+def upload_all(bucket, obj_key, shards):
+    """Upload all 9 shards to their CSPs in parallel."""
+    t0 = time.perf_counter()
+    with ThreadPoolExecutor(max_workers=9) as pool:
+        futs = [pool.submit(_put_shard, bucket, obj_key, i, shards[i])
+                for i in range(RS_N)]
+        for f in as_completed(futs):
+            f.result()
+    return time.perf_counter() - t0
+
+def stage_timer(fn, *args, **kwargs):
+    """Run fn, return (result, time_s, peak_alloc_mb, rss_delta_mb)."""
+    rss0 = ram_mb()
+    tracemalloc.start()
+    t0 = time.perf_counter()
+    r  = fn(*args, **kwargs)
+    t  = time.perf_counter() - t0
+    _, peak = tracemalloc.get_traced_memory(); tracemalloc.stop()
+    return r, round(t, 4), round(peak/1e6, 2), round(ram_mb()-rss0, 2)
+
+# ══════════════════════════════════════════════════════════════════════════════
+# PART A — Unencrypted comparison
+# ══════════════════════════════════════════════════════════════════════════════
+def run_part_a():
+    print("\n" + "═"*60)
+    print("PART A — Unencrypted comparison")
+    print(f"  {len(A_SIZES_MB)} sizes × {A_REPS} reps = {len(A_SIZES_MB)*A_REPS} iterations")
+    print(f"  Pipeline: generate → RS encode → upload (NO AES, NO Shamir)")
+    print("═"*60)
+    ensure_bucket(A_BUCKET)
+    os.makedirs(RESULTS_DIR, exist_ok=True)
 
     all_results = []
-    print(f"\nT16 Unencrypted Comparison — {len(FILE_SIZES)} sizes × {REPS} reps (no AES, no Shamir)\n")
-    for size_mb in FILE_SIZES:
+    for size_mb in A_SIZES_MB:
         print(f"\n── {size_mb} MB ───────────────────────────────")
-        for rep in range(1, REPS + 1):
+        for rep in range(1, A_REPS + 1):
             try:
-                rec = run_iteration(size_mb, rep)
-                all_results.append(rec)
-                with open(RESULTS_PATH, "w") as f:
-                    json.dump(all_results, f, indent=2)
+                size_bytes = size_mb * 1024 * 1024
+                obj_key    = f"t16a/{size_mb}mb/rep{rep}/{secrets.token_hex(4)}"
+
+                data,   t_gen,  alloc_gen,  drss_gen  = stage_timer(os.urandom, size_bytes)
+                shards, t_rs,   alloc_rs,   drss_rs   = stage_timer(rs_encode, data);  del data
+                # NO encryption, NO Shamir — upload raw shards
+                t_up = upload_all(A_BUCKET, obj_key, shards)
+                total = t_gen + t_rs + t_up
+
+                record = {
+                    "size_mb": size_mb, "rep": rep, "encrypted": False,
+                    "timestamp": datetime.utcnow().isoformat(),
+                    "total_time_s": round(total, 4),
+                    "generate_s":   t_gen,  "generate_alloc_mb":  alloc_gen,  "generate_drss_mb":  drss_gen,
+                    "rs_encode_s":  t_rs,   "rs_encode_alloc_mb": alloc_rs,   "rs_encode_drss_mb": drss_rs,
+                    "upload_s":     round(t_up, 4),
+                    "throughput_mbps": round(size_mb / t_up, 2) if t_up > 0 else 0,
+                    "ram_pct": system_ram_pct(),
+                }
+                all_results.append(record)
+                with open(A_RESULTS, "w") as f: json.dump(all_results, f, indent=2)
+                print(f"  rep {rep:02d} | {size_mb:4d}MB | total {total:.1f}s | "
+                      f"upload {t_up:.1f}s | {record['throughput_mbps']:.1f} MB/s")
             except Exception as e:
-                print(f"  ERROR rep {rep} {size_mb}MB: {e}")
-                traceback.print_exc()
+                print(f"  ERROR rep {rep} {size_mb}MB: {e}"); traceback.print_exc()
             time.sleep(3)
-    print(f"\nDone. {len(all_results)} records → {RESULTS_PATH}")
+
+    print(f"\nPart A done — {len(all_results)} records → {A_RESULTS}")
+
+# ══════════════════════════════════════════════════════════════════════════════
+# PART B — RTT threshold sweep
+# ══════════════════════════════════════════════════════════════════════════════
+_TC_IFACE = None
+
+def _detect_iface():
+    r = _run(["ip", "route", "get", SERVER])
+    words = r.stdout.split()
+    for i, w in enumerate(words):
+        if w == "dev" and i+1 < len(words): return words[i+1]
+    return "lo"
+
+def setup_tc_htb():
+    global _TC_IFACE
+    if os.geteuid() != 0: return False
+    _TC_IFACE = _detect_iface()
+    _run(["tc", "qdisc", "del", "dev", _TC_IFACE, "root"])
+    for port in [9000, 9010, 9020]:
+        for d in ["dport", "sport"]:
+            _run(["iptables", "-t", "mangle", "-D", "OUTPUT",
+                  "-p", "tcp", f"--{d}", str(port), "-j", "MARK", "--set-mark", str(port)])
+
+    _run(["tc", "qdisc", "add", "dev", _TC_IFACE, "root", "handle", "1:", "htb", "default", "99"])
+    _run(["tc", "class", "add", "dev", _TC_IFACE, "parent", "1:", "classid", "1:99", "htb", "rate", "10gbit"])
+
+    profiles = {
+        9000: ("1:10", "10:",   1000,   2,  0.5),   # Japan (unchanged)
+        9010: ("1:20", "20:", B_RATE_MBIT, B_RTT_SWEEP[0]//2, B_JITTER_MS),  # APAC — will be swept
+        9020: ("1:30", "30:",     50, 180, 10.0),   # US (unchanged)
+    }
+    for port, (cid, hdl, rate, delay, jitter) in profiles.items():
+        _run(["tc", "class", "add", "dev", _TC_IFACE, "parent", "1:", "classid", cid,
+              "htb", "rate", f"{rate}mbit", "burst", "256k"])
+        _run(["tc", "qdisc", "add", "dev", _TC_IFACE, "parent", cid, "handle", hdl,
+              "netem", "delay", f"{delay}ms", f"{jitter}ms", "distribution", "normal"])
+        _run(["iptables", "-t", "mangle", "-A", "OUTPUT",
+              "-p", "tcp", "--dport", str(port), "-j", "MARK", "--set-mark", str(port)])
+        _run(["iptables", "-t", "mangle", "-A", "OUTPUT",
+              "-p", "tcp", "--sport", str(port), "-j", "MARK", "--set-mark", str(port)])
+        _run(["tc", "filter", "add", "dev", _TC_IFACE, "parent", "1:",
+              "handle", str(port), "fw", "classid", cid])
+
+    print(f"[tc] HTB+netem active on {_TC_IFACE}")
+    return True
+
+def set_apac_rtt(rtt_ms):
+    if _TC_IFACE is None: return
+    one_way = rtt_ms / 2.0
+    r = _run(["tc", "qdisc", "change", "dev", _TC_IFACE, "parent", "1:20", "handle", "20:",
+              "netem", "delay", f"{one_way}ms", f"{B_JITTER_MS}ms", "distribution", "normal"])
+    if r.returncode != 0:
+        print(f"  [tc] WARN setting RTT {rtt_ms}ms: {r.stderr.strip()}")
+
+def teardown_tc():
+    if _TC_IFACE is None: return
+    _run(["tc", "qdisc", "del", "dev", _TC_IFACE, "root"])
+    for port in [9000, 9010, 9020]:
+        for d in ["dport", "sport"]:
+            _run(["iptables", "-t", "mangle", "-D", "OUTPUT",
+                  "-p", "tcp", f"--{d}", str(port), "-j", "MARK", "--set-mark", str(port)])
+    print("[tc] rules removed")
+
+def run_part_b():
+    print("\n" + "═"*60)
+    print("PART B — RTT threshold sweep")
+    total_iters = len(B_RTT_SWEEP) * len(B_SIZES_MB) * B_REPS
+    print(f"  {len(B_RTT_SWEEP)} RTT values × {len(B_SIZES_MB)} sizes × {B_REPS} reps = {total_iters} iterations")
+    print(f"  APAC bandwidth fixed at {B_RATE_MBIT} Mbit/s")
+    print("═"*60)
+
+    tc_ok = setup_tc_htb()
+    if not tc_ok:
+        print("[WARN] Not running as root — tc shaping not active")
+        print("       Results will reflect real network RTT, not swept values")
+
+    ensure_bucket(B_BUCKET)
+    os.makedirs(RESULTS_DIR, exist_ok=True)
+    all_results = []
+
+    try:
+        for rtt_ms in B_RTT_SWEEP:
+            if tc_ok:
+                set_apac_rtt(rtt_ms)
+                time.sleep(1)
+            print(f"\n── RTT {rtt_ms:3d} ms ─────────────────────────────")
+            for size_mb in B_SIZES_MB:
+                for rep in range(1, B_REPS + 1):
+                    try:
+                        size_bytes = size_mb * 1024 * 1024
+                        obj_key    = f"t16b/{rtt_ms}ms/{size_mb}mb/rep{rep}/{secrets.token_hex(4)}"
+                        master_key = secrets.token_bytes(32)
+
+                        data   = os.urandom(size_bytes)
+                        shards = rs_encode(data);  del data
+                        enc    = [encrypt_shard(master_key, i, s) for i, s in enumerate(shards)]
+                        t_up   = upload_all(B_BUCKET, obj_key, enc)
+                        tp     = size_mb / t_up if t_up > 0 else 0
+                        util   = min(100.0, tp / (B_RATE_MBIT/8) * 100)
+
+                        record = {
+                            "rtt_ms": rtt_ms, "size_mb": size_mb, "rep": rep,
+                            "upload_s": round(t_up, 4),
+                            "throughput_mbps": round(tp, 2),
+                            "link_util_pct":   round(util, 1),
+                            "timestamp": datetime.utcnow().isoformat(),
+                        }
+                        all_results.append(record)
+                        with open(B_RESULTS, "w") as f: json.dump(all_results, f, indent=2)
+                        print(f"  RTT={rtt_ms:3d}ms | {size_mb:4d}MB | rep{rep} | "
+                              f"{t_up:.1f}s | {tp:.1f} MB/s | util {util:.0f}%")
+                    except Exception as e:
+                        print(f"  ERROR RTT={rtt_ms}ms rep{rep} {size_mb}MB: {e}"); traceback.print_exc()
+                    time.sleep(2)
+    finally:
+        teardown_tc()
+
+    print(f"\nPart B done — {len(all_results)} records → {B_RESULTS}")
+
+# ══════════════════════════════════════════════════════════════════════════════
+# PART C — Pipeline overlap: batch vs stream
+# ══════════════════════════════════════════════════════════════════════════════
+def _batch_encrypt_upload(shards, master_key, bucket, obj_key):
+    """Encrypt ALL shards first, then upload ALL — current T14/T15 approach."""
+    t0 = time.perf_counter()
+    enc = [encrypt_shard(master_key, i, s) for i, s in enumerate(shards)]
+    t_enc = time.perf_counter() - t0
+    t_up  = upload_all(bucket, obj_key + "/batch", enc)
+    return {"mode": "batch", "encrypt_s": round(t_enc, 4), "upload_s": round(t_up, 4),
+            "total_s": round(t_enc + t_up, 4)}
+
+def _stream_encrypt_upload(shards, master_key, bucket, obj_key):
+    """Encrypt shard i → immediately queue it for upload, overlap with shard i+1."""
+    upload_q  = queue.Queue()
+    errors    = []
+    up_times  = []
+
+    def worker():
+        while True:
+            item = upload_q.get()
+            if item is None: break
+            idx, enc = item
+            t = time.perf_counter()
+            try:
+                _put_shard(bucket, obj_key + "/stream", idx, enc)
+            except Exception as e:
+                errors.append(e)
+            up_times.append(time.perf_counter() - t)
+            upload_q.task_done()
+
+    workers = [threading.Thread(target=worker, daemon=True) for _ in range(RS_N)]
+    for w in workers: w.start()
+
+    t0 = time.perf_counter()
+    enc_times = []
+    for i, shard in enumerate(shards):
+        te  = time.perf_counter()
+        enc = encrypt_shard(master_key, i, shard)
+        enc_times.append(time.perf_counter() - te)
+        upload_q.put((i, enc))
+
+    for _ in range(RS_N): upload_q.put(None)
+    upload_q.join()
+    for w in workers: w.join()
+    total = time.perf_counter() - t0
+
+    if errors: raise errors[0]
+    return {"mode": "stream",
+            "encrypt_s": round(sum(enc_times), 4),
+            "upload_s":  round(max(up_times) if up_times else 0, 4),
+            "total_s":   round(total, 4)}
+
+def run_part_c():
+    print("\n" + "═"*60)
+    print("PART C — Pipeline overlap: batch vs stream")
+    print(f"  {len(C_SIZES_MB)} sizes × {C_REPS} reps = {len(C_SIZES_MB)*C_REPS} iterations")
+    print(f"  Each rep: BATCH (encrypt all → upload all) vs STREAM (encrypt+upload overlapped)")
+    print("═"*60)
+    ensure_bucket(C_BUCKET)
+    os.makedirs(RESULTS_DIR, exist_ok=True)
+
+    all_results = []
+    for size_mb in C_SIZES_MB:
+        print(f"\n── {size_mb} MB ───────────────────────────────")
+        for rep in range(1, C_REPS + 1):
+            try:
+                size_bytes = size_mb * 1024 * 1024
+                obj_key    = f"t16c/{size_mb}mb/rep{rep}/{secrets.token_hex(4)}"
+                master_key = secrets.token_bytes(32)
+
+                data   = os.urandom(size_bytes)
+                shards = rs_encode(data);  del data
+
+                batch_r  = _batch_encrypt_upload(list(shards), master_key, C_BUCKET, obj_key)
+                time.sleep(1)
+                stream_r = _stream_encrypt_upload(list(shards), master_key, C_BUCKET, obj_key)
+
+                saving   = batch_r["total_s"] - stream_r["total_s"]
+                saving_p = saving / batch_r["total_s"] * 100 if batch_r["total_s"] > 0 else 0
+
+                record = {
+                    "size_mb": size_mb, "rep": rep,
+                    "timestamp": datetime.utcnow().isoformat(),
+                    "rs_encode_note": "shared — not re-timed here",
+                    "batch":  batch_r,
+                    "stream": stream_r,
+                    "saving_s":   round(saving,   3),
+                    "saving_pct": round(saving_p, 1),
+                }
+                all_results.append(record)
+                with open(C_RESULTS, "w") as f: json.dump(all_results, f, indent=2)
+                label = "FASTER" if saving > 0 else "SLOWER"
+                print(f"  rep {rep:02d} | {size_mb:4d}MB | "
+                      f"batch {batch_r['total_s']:.1f}s | stream {stream_r['total_s']:.1f}s | "
+                      f"{abs(saving_p):.1f}% {label}")
+            except Exception as e:
+                print(f"  ERROR rep {rep} {size_mb}MB: {e}"); traceback.print_exc()
+            time.sleep(3)
+
+    # Summary
+    print("\n── Part C summary ───────────────────────────────")
+    for size_mb in C_SIZES_MB:
+        recs = [r for r in all_results if r["size_mb"] == size_mb]
+        if recs:
+            b = smean(r["batch"]["total_s"]  for r in recs)
+            s = smean(r["stream"]["total_s"] for r in recs)
+            p = smean(r["saving_pct"]        for r in recs)
+            print(f"  {size_mb:4d}MB | batch {b:.1f}s | stream {s:.1f}s | mean saving {p:+.1f}%")
+
+    print(f"\nPart C done — {len(all_results)} records → {C_RESULTS}")
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Entry point
+# ══════════════════════════════════════════════════════════════════════════════
+def main():
+    part = None
+    if "--part" in sys.argv:
+        idx  = sys.argv.index("--part")
+        part = sys.argv[idx + 1].upper() if idx + 1 < len(sys.argv) else None
+
+    print("T16 — Supervisor meeting action items 3, 4, 5")
+    if part:
+        print(f"Running Part {part} only")
+    else:
+        print("Running Parts A, B, C in sequence")
+
+    if part in (None, "A"): run_part_a()
+    if part in (None, "B"): run_part_b()
+    if part in (None, "C"): run_part_c()
+
+    print("\n" + "═"*60)
+    print("T16 complete.")
+    print(f"  Part A results: {A_RESULTS}")
+    print(f"  Part B results: {B_RESULTS}")
+    print(f"  Part C results: {C_RESULTS}")
 
 if __name__ == "__main__":
     main()
