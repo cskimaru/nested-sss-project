@@ -136,7 +136,7 @@ def encrypt_shard(master_key, idx, shard):
     nonce = secrets.token_bytes(12)
     return nonce + AESGCM(key).encrypt(nonce, shard, None)
 
-def _put_shard(bucket, obj_key, idx, data, retries=3):
+def _put_shard(bucket, obj_key, idx, data, retries=5):
     csp    = SHARD_TO_CSP[idx]
     client = make_client(csp)
     for attempt in range(retries):
@@ -147,12 +147,13 @@ def _put_shard(bucket, obj_key, idx, data, retries=3):
         except Exception as e:
             if attempt == retries - 1:
                 raise
-            time.sleep(1 * (attempt + 1))
+            # Exponential backoff: 2, 4, 8, 16 seconds
+            time.sleep(2 ** (attempt + 1))
 
 def upload_all(bucket, obj_key, shards):
-    """Upload all 9 shards to their CSPs in parallel."""
+    """Upload all 9 shards to their CSPs in parallel (3 workers to avoid throttling)."""
     t0 = time.perf_counter()
-    with ThreadPoolExecutor(max_workers=9) as pool:
+    with ThreadPoolExecutor(max_workers=3) as pool:
         futs = [pool.submit(_put_shard, bucket, obj_key, i, shards[i])
                 for i in range(RS_N)]
         for f in as_completed(futs):
