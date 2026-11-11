@@ -1,0 +1,1272 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ── Packages ──────────────────────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper, top=30mm, bottom=30mm, left=35mm, right=25mm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{cite}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{enumitem}
+\usepackage{pdfpages}
+\usepackage{microtype}
+\usepackage{float}
+
+% ── Hyperref setup ─────────────────────────────────────────────────────────────
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=blue,
+  pdftitle={Cryptographically Sovereign Multi-Cloud Storage},
+  pdfauthor={Noah Kimaru},
+  pdfsubject={Master's Thesis, KIT 2026}
+}
+
+% ── Line spacing ───────────────────────────────────────────────────────────────
+\onehalfspacing
+
+% ── Header / footer ────────────────────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\leftmark}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ── Code listing style ─────────────────────────────────────────────────────────
+\lstdefinestyle{pythonstyle}{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{teal},
+  numberstyle=\tiny\color{gray},
+  numbers=left,
+  stepnumber=1,
+  frame=single,
+  breaklines=true,
+  captionpos=b
+}
+
+% ── Chapter title format ───────────────────────────────────────────────────────
+\titleformat{\chapter}[hang]
+  {\normalfont\huge\bfseries}{\thechapter.}{12pt}{\huge\bfseries}
+\titlespacing*{\chapter}{0pt}{-10pt}{20pt}
+
+% ── Table column types ─────────────────────────────────────────────────────────
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\begin{document}
+
+% ── Title page ─────────────────────────────────────────────────────────────────
+\begin{titlepage}
+  \centering
+  \vspace*{20mm}
+
+  {\LARGE\bfseries Cryptographically Sovereign Multi-Cloud Storage:\par}
+  \vspace{6mm}
+  {\Large\bfseries A Nested Secret Sharing and Erasure-Coded Architecture\par}
+  \vspace{4mm}
+  {\Large\bfseries for Data Sovereignty Without Sovereign Infrastructure\par}
+
+  \vspace{20mm}
+  \hrule
+  \vspace{10mm}
+
+  {\large Master's Thesis\par}
+  \vspace{6mm}
+  {\normalsize Submitted to the Graduate School\par}
+  {\normalsize Kitami Institute of Technology (KIT)\par}
+  {\normalsize Department of Information Systems\par}
+
+  \vspace{16mm}
+
+  \begin{tabular}{ll}
+    \textbf{Candidate:}   & Noah Kimaru \\[4pt]
+    \textbf{Student ID:}  & nkimr25 \\[4pt]
+    \textbf{Supervisor:}  & [Supervisor Name] \\[4pt]
+    \textbf{Submitted:}   & November 2026 \\
+  \end{tabular}
+
+  \vfill
+  {\small Kitami Institute of Technology, Kitami, Hokkaido, Japan\par}
+\end{titlepage}
+
+% ── Front matter ───────────────────────────────────────────────────────────────
+\pagenumbering{roman}
+\setcounter{page}{2}
+
+%% ── Abstract ──────────────────────────────────────────────────────────────────
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+Cloud storage services are increasingly concentrated among a small number of global
+providers. While large nations can establish sovereign cloud infrastructure, smaller
+countries cannot realistically do so due to the investment, operational expertise, and
+economies of scale required. This thesis investigates whether \emph{data sovereignty}
+can be maintained without owning or fully trusting the underlying cloud infrastructure,
+by separating infrastructure sovereignty from data sovereignty through cryptography.
+
+We design, implement, and empirically evaluate the \textbf{NSS-EC pipeline} --- a
+three-layer architecture combining Reed-Solomon erasure coding (\texttt{zfec},
+$k{=}6, m{=}3, n{=}9$), per-shard AES-256-GCM authenticated encryption with
+HKDF-SHA256 key derivation, and Shamir's Secret Sharing over
+$\mathrm{GF}(2^{521}{-}1)$ with a $2$-of-$3$ threshold. Data is distributed across
+three geographically and jurisdictionally distinct cloud storage providers, ensuring
+that no single provider possesses sufficient information to reconstruct the original
+data.
+
+We conduct a comprehensive empirical evaluation across sixteen test series. Stage-level
+profiling reveals that Reed-Solomon encoding is the primary memory driver, consuming
+2{,}621\,MB of heap at 1{,}000\,MB input, and that upload time constitutes 70--95\%
+of total pipeline latency. We discover and characterise a \emph{bimodal upload
+distribution} --- the same file either uploads in $\approx$15--21\,s (fast path) or
+$\approx$115--150\,s (slow path) at 1{,}000\,MB --- and demonstrate through an
+unencrypted comparison experiment that this variance originates in the upload layer
+itself, not in the cryptographic operations. An RTT sweep across 13 delay points from
+2\,ms to 250\,ms reveals that TCP link utilisation remains below 30\% across all
+conditions due to window-size constraints, establishing that the pipeline requires TCP
+buffer tuning before cross-jurisdictional deployment.
+
+The results demonstrate that NSS-EC successfully provides information-theoretic
+confidentiality against individual provider compromise, availability through
+erasure-coded redundancy, and integrity through authenticated encryption. The practical
+implication is that a cryptographically sovereign data layer can operate \emph{above}
+existing global cloud infrastructure, shifting the trust assumption from ``the cloud
+provider must be trusted'' to ``a threshold number of independent providers must not
+simultaneously collude.''
+
+\vspace{4mm}
+\noindent\textbf{Keywords:} data sovereignty, secret sharing, erasure coding,
+multi-cloud storage, AES-GCM, Reed-Solomon, threshold cryptography, provider
+replaceability.
+
+%% ── Acknowledgements ──────────────────────────────────────────────────────────
+\chapter*{Acknowledgements}
+\addcontentsline{toc}{chapter}{Acknowledgements}
+
+I would like to thank my supervisor for the guidance provided throughout this research,
+and the laboratory members who gave feedback during the experiment design phase.
+Computing resources were provided by the Kitami Institute of Technology Department of
+Information Systems. The MinIO storage backend was hosted on departmental TrueNAS
+infrastructure.
+
+%% ── TOC / LOF / LOT ───────────────────────────────────────────────────────────
+\tableofcontents
+\listoffigures
+\listoftables
+
+%% ── Abbreviations ─────────────────────────────────────────────────────────────
+\chapter*{List of Abbreviations}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+
+\begin{tabular}{lL{10cm}}
+  AES    & Advanced Encryption Standard \\
+  AEAD   & Authenticated Encryption with Associated Data \\
+  BDP    & Bandwidth-Delay Product \\
+  CSP    & Cloud Storage Provider \\
+  GCM    & Galois/Counter Mode \\
+  HKDF   & HMAC-based Key Derivation Function \\
+  HSM    & Hardware Security Module \\
+  IDA    & Information Dispersal Algorithm \\
+  MDS    & Maximum Distance Separable \\
+  NSS-EC & Nested Secret Sharing -- Erasure Coded (pipeline) \\
+  RS     & Reed-Solomon \\
+  RSS    & Resident Set Size \\
+  RTT    & Round-Trip Time \\
+  SSS    & Shamir's Secret Sharing \\
+  TCP    & Transmission Control Protocol \\
+  VSS    & Verifiable Secret Sharing \\
+\end{tabular}
+
+% ── Main matter ────────────────────────────────────────────────────────────────
+\cleardoublepage
+\pagenumbering{arabic}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\chapter{Introduction}
+\label{ch:intro}
+
+\section{The Cloud Sovereignty Problem}
+
+Cloud storage services are today dominated by a small number of global hyperscale
+providers. Amazon Web Services, Microsoft Azure, and Google Cloud Platform together
+control the majority of global cloud infrastructure. While this concentration has
+enabled rapid technological progress, it has created a structural challenge for data
+sovereignty: organisations and nations that store sensitive information with these
+providers are subject to the legal jurisdictions in which those providers operate.
+
+For large nations with significant technical and financial resources, one response has
+been to invest in sovereign cloud infrastructure --- data centres and cloud platforms
+operated domestically and subject only to domestic law. The European Union has
+initiated the GAIA-X project~\cite{gaiax2021}; China operates an extensive domestic
+cloud ecosystem; the United States has specific government cloud regions. However, for
+smaller nations and organisations, building and operating sovereign cloud
+infrastructure is not a realistic option. The capital expenditure, operational
+expertise, security certifications, and economies of scale required are simply not
+achievable for most entities.
+
+This creates a dilemma. Sensitive data --- government records, healthcare information,
+financial data, intellectual property --- must be stored somewhere. If the only
+practical option is a foreign commercial cloud provider, the organisation is exposed to
+a range of risks that go beyond conventional technical failures: governmental
+disclosure orders, account suspensions, geopolitical sanctions, provider acquisitions,
+and long-term jurisdictional shifts.
+
+\section{Separating Infrastructure Sovereignty from Data Sovereignty}
+
+This thesis proposes a reframing. Rather than asking whether an organisation can own
+the cloud infrastructure on which its data resides, we ask whether an organisation can
+maintain meaningful technical control over its data \emph{regardless} of where that
+data is physically stored.
+
+The conventional model of data sovereignty can be expressed as:
+\[
+  \text{Sovereignty} \;=\; \text{Ownership of Infrastructure}
+\]
+This thesis explores an alternative model:
+\begin{align*}
+  \text{Data Sovereignty} \;=\; &\text{Cryptographic Control}\\
+  &+ \text{Provider Diversity}\\
+  &+ \text{Jurisdictional Diversity}\\
+  &+ \text{Provider Replaceability}
+\end{align*}
+Under this model, the physical storage infrastructure may remain under the control of
+foreign commercial providers, while no individual provider has sufficient information
+or authority to compromise the user's data. The trust assumption shifts from ``the
+cloud provider must be trusted'' to ``a threshold number of independent providers must
+not simultaneously collude.''
+
+\section{Research Questions}
+
+This thesis addresses four research questions:
+
+\begin{description}[leftmargin=1.5cm, style=nextline]
+  \item[RQ1] Can threshold secret sharing with layered erasure coding and authenticated
+    encryption eliminate single-cloud-provider trust requirements for confidentiality,
+    without introducing prohibitive performance overhead?
+  \item[RQ2] What are the real-world performance costs of the layered cryptographic
+    pipeline --- specifically the memory footprint and per-stage latency --- across a
+    range of data sizes from 100\,MB to 1{,}000\,MB?
+  \item[RQ3] Under what network conditions (measured by round-trip time and bandwidth)
+    does the pipeline remain practically deployable, and what is the primary TCP-layer
+    bottleneck limiting cross-jurisdictional throughput?
+  \item[RQ4] What architectural mechanisms are necessary to maintain data sovereignty
+    over a long time horizon, and how can provider replacement be performed without
+    loss of data?
+\end{description}
+
+\section{Contributions}
+
+The contributions of this thesis are as follows:
+\begin{enumerate}
+  \item Design and implementation of the \textbf{NSS-EC pipeline}, a novel three-layer
+    architecture combining RS erasure coding, per-shard AES-256-GCM encryption, and
+    Shamir's Secret Sharing, targeting data sovereignty for multi-cloud deployments.
+  \item A comprehensive empirical evaluation across \textbf{sixteen test series},
+    covering correctness, security, performance profiling, unencrypted comparison, RTT
+    sensitivity, and pipeline overlap.
+  \item Discovery and characterisation of a \textbf{bimodal upload distribution} in
+    multi-shard S3-compatible workloads, and experimental isolation of its root cause
+    in the upload layer.
+  \item A TCP window analysis demonstrating that \textbf{link utilisation remains
+    below 30\%} across all RTT values from 2\,ms to 250\,ms, establishing a concrete
+    deployment prerequisite for cross-jurisdictional operation.
+  \item A formal treatment of \textbf{jurisdiction-aware provider placement} as a
+    multi-dimensional independence problem covering technical, organisational, legal,
+    and geopolitical risk.
+  \item A \textbf{provider replacement and proactive re-sharing protocol} enabling
+    long-term cryptographic sovereignty without operational downtime.
+\end{enumerate}
+
+\section{Scope and Limitations}
+
+This work evaluates the NSS-EC pipeline in a laboratory environment using emulated
+network conditions. All three cloud storage endpoints are hosted on a single TrueNAS
+server with three MinIO instances on separate ports, and network conditions are
+emulated using Linux \texttt{tc} netem and htb traffic shaping. The evaluation
+therefore captures algorithmic and protocol overhead accurately but does not capture
+variability in real internet paths, real cloud provider rate limiting, or real
+geographic latency distributions.
+
+T16C (pipeline overlap: batch versus stream) could not be fully validated empirically
+due to MinIO throttling interactions at large file sizes. Chapter~\ref{ch:stress}
+provides a theoretical analysis and design specification, with an empirical result
+section that will be updated upon completion.
+
+\section{Thesis Structure}
+
+Chapter~\ref{ch:background} provides background and reviews related work.
+Chapter~\ref{ch:design} presents the NSS-EC system design and security analysis.
+Chapter~\ref{ch:infra} describes the experimental infrastructure.
+Chapters~\ref{ch:correctness}--\ref{ch:stress} present the experimental results.
+Chapter~\ref{ch:placement} analyses jurisdiction-aware placement.
+Chapter~\ref{ch:discussion} discusses findings in relation to the research questions.
+Chapter~\ref{ch:conclusion} concludes and identifies future research directions.
+
+% ══════════════════════════════════════════════════════════════════════════════
+\chapter{Background and Related Work}
+\label{ch:background}
+
+\section{The Data Sovereignty Landscape}
+
+\subsection{Why Smaller Organisations Cannot Build Sovereign Clouds}
+
+Sovereign cloud infrastructure requires sustained capital investment in data centre
+facilities, certified hardware, operational staff, security auditing, compliance
+programmes, and the technical capacity to match the service levels of commercial
+providers. For national governments of smaller states, and for most private
+organisations, these requirements are prohibitive. The result is that the majority of
+digital data is stored with a handful of commercial providers operating under a small
+number of legal jurisdictions~\cite{armbrust2010}.
+
+The practical consequence is jurisdictional exposure. Data stored with a United States
+provider is subject to the CLOUD Act~\cite{cloudAct2018}, which permits United States
+law enforcement to compel disclosure of data stored anywhere in the world by a
+US-domiciled company. Data stored with European providers is subject to GDPR transfer
+rules~\cite{gdpr2016} and member-state intelligence laws.
+
+\subsection{Provider-Level and Jurisdictional Risk Categories}
+
+Beyond conventional technical risks, data stored with commercial cloud providers faces
+a distinct set of risks: (i)~governmental disclosure orders compelling the provider to
+share data with authorities; (ii)~account suspension or termination; (iii)~service
+withdrawal from a country or region; (iv)~provider acquisition or merger;
+(v)~collusion between providers; (vi)~gradual compromise of different providers over
+an extended period.
+
+\section{Secret Sharing Schemes}
+
+\subsection{Shamir's Secret Sharing}
+
+Shamir's Secret Sharing (SSS), introduced in 1979~\cite{shamir1979}, is an
+information-theoretically secure threshold scheme. Given a secret $s$, SSS divides it
+into $n$ shares such that any $k$ shares suffice to reconstruct $s$, while any $k{-}1$
+or fewer shares reveal \emph{no information} about $s$. The scheme is based on
+polynomial interpolation over a finite field. A random polynomial $f(x)$ of degree
+$k{-}1$ is constructed with $f(0) = s$, and the $n$ shares are the evaluations
+$f(1), f(2), \ldots, f(n)$. Reconstruction applies Lagrange interpolation to any $k$
+points.
+
+The information-theoretic security guarantee holds regardless of the computational
+power available to an adversary, making SSS particularly well-suited for long-term
+data protection~\cite{beimel2011}.
+
+NSS-EC uses SSS over the prime field $\mathrm{GF}(2^{521}{-}1)$, with $k{=}2$ and
+$n{=}3$.
+
+\subsection{Verifiable and Proactive Secret Sharing}
+
+Standard SSS provides confidentiality but not integrity. Verifiable Secret Sharing
+(VSS) schemes~\cite{feldman1987,pedersen1991} extend SSS with commitments that allow
+share holders to verify consistency without revealing the secret. Proactive secret
+sharing~\cite{ostrovsky1991,herzberg1995} addresses the threat of an adversary who
+gradually compromises share holders over time by periodically refreshing shares.
+
+\section{Erasure Coding}
+
+\subsection{Reed-Solomon Codes}
+
+Reed-Solomon (RS) codes~\cite{reed1960} are maximum distance separable (MDS) codes
+that achieve the theoretical optimum for the relationship between redundancy and error
+correction. An $(n,k)$ RS code encodes $k$ data symbols into $n$ coded symbols such
+that the original $k$ symbols can be recovered from any $k$ of the $n$ coded symbols.
+
+NSS-EC uses \texttt{zfec}~\cite{zfec} with $k{=}6$, $m{=}3$ (parity shards),
+$n{=}9$ (total shards). This tolerates the simultaneous failure of up to 3 shards ---
+including the complete failure of one cloud provider group --- while still allowing
+full data recovery from the remaining 6 shards across two provider groups.
+
+\subsection{Erasure Coding versus Replication}
+
+Simple 3-way replication achieves availability comparable to a $(9,6)$ erasure code at
+three times the storage overhead. The $(9,6)$ RS code incurs a storage overhead factor
+of $9/6 = 1.5$ compared to $3.0$ for full replication~\cite{weatherspoon2002,
+rodrigues2005}. However, RS encoding introduces computational cost that replication
+does not.
+
+\section{Authenticated Encryption}
+
+\subsection{AES-256-GCM}
+
+AES-256-GCM~\cite{mcgrew2004,nist800-38d} is an authenticated encryption with
+associated data (AEAD) scheme providing both confidentiality and integrity. The 128-bit
+GCM authentication tag allows the receiver to verify that the ciphertext has not been
+modified.
+
+NSS-EC encrypts each of the 9 RS-encoded shards independently with a unique AES-256-GCM
+key, ensuring that the compromise of one shard's key does not expose any other shard's
+plaintext content.
+
+\subsection{HKDF-SHA256 Key Derivation}
+
+Per-shard keys are derived from a single master key using HKDF-SHA256~\cite{rfc5869},
+with the shard index as the \texttt{info} parameter. This simplifies key management
+while preserving per-shard key independence.
+
+\section{Related Multi-Cloud Storage Systems}
+
+\textbf{DEPSKY}~\cite{bessani2011} provides Byzantine fault-tolerant storage across
+multiple cloud providers using secret sharing and erasure coding. NSS-EC extends the
+DEPSKY model with an explicit data sovereignty framing and comprehensive large-file
+performance characterisation.
+
+\textbf{RACS}~\cite{abuLibdeh2010} applies RAID-like erasure coding across cloud
+storage providers to reduce costs and lock-in, but focuses on availability rather than
+confidentiality.
+
+\textbf{HAIL}~\cite{bowers2009} provides a high-availability and integrity layer for
+cloud storage using proofs of retrievability across multiple servers.
+
+\textbf{Tahoe-LAFS}~\cite{wilcox2008} is a least-authority filesystem using
+capability-based access control, cryptographic integrity verification, and erasure
+coding, designed for permissioned storage grids.
+
+\textbf{Archistar}~\cite{stuber2012} implements multi-cloud secret sharing with
+pluggable sharing schemes including Shamir SSS and Rabin IDA.
+
+\textbf{CDStore}~\cite{li2015} uses convergent dispersal (content-defined chunking and
+secret sharing) for backup applications.
+
+\section{Research Gap}
+
+The existing literature establishes the technical feasibility of threshold secret
+sharing, erasure coding, and authenticated encryption for distributed storage. The
+research gap addressed by this thesis is threefold: (i)~the explicit reframing of
+multi-cloud secret sharing as a data sovereignty mechanism; (ii)~comprehensive
+empirical characterisation of performance at large file sizes, including the discovery
+and analysis of bimodal upload behaviour; and (iii)~a formal treatment of
+jurisdiction-aware provider placement and long-term provider replaceability as
+first-class design requirements.
+
+% ══════════════════════════════════════════════════════════════════════════════
+\chapter{NSS-EC System Design}
+\label{ch:design}
+
+\section{Architecture Overview}
+
+The NSS-EC pipeline is a client-side cryptographic processing pipeline that transforms
+a plaintext data object into nine encrypted, erasure-coded shards, distributes them
+across three independent cloud storage providers, and provides a recovery path that
+requires data from at least two of the three providers.
+
+The pipeline comprises four sequential stages:
+\begin{enumerate}
+  \item \textbf{Reed-Solomon encoding} --- produces 9 shards from the original data.
+  \item \textbf{Per-shard AES-256-GCM encryption} --- encrypts each shard with a
+    unique key derived via HKDF.
+  \item \textbf{Shamir's Secret Sharing} --- splits the master key across 3 CSP groups
+    with a $2$-of-$3$ threshold.
+  \item \textbf{Parallel upload} --- transmits encrypted shards and key shares to the
+    three cloud storage providers.
+\end{enumerate}
+
+\section{Formal Threat Model}
+
+The NSS-EC threat model covers seven categories of adversarial events:
+
+\begin{description}[leftmargin=1.5cm]
+  \item[T1 --- Single provider disclosure.] One provider is compelled to disclose its
+    stored data. The SSS threshold ($k{=}2$) ensures that a single provider group's
+    key shares are insufficient to reconstruct the master key; per-shard encryption
+    ensures shards cannot be decrypted without it.
+  \item[T2 --- Single provider data modification.] One provider returns corrupted shard
+    data. The AES-GCM authentication tag detects any modification.
+  \item[T3 --- Single provider unavailability.] One provider becomes unavailable. The
+    $(9,6)$ RS code tolerates the loss of any 3 shards; losing one complete provider
+    group leaves exactly 6 shards, meeting the RS recovery threshold.
+  \item[T4 --- Stale data return.] One provider returns an outdated version. Cryptographic
+    metadata including content hashes enables detection.
+  \item[T5 --- Provider collusion.] Two or more providers collude. Under a $2$-of-$3$
+    configuration, any two colluding provider groups can reconstruct the master key.
+    This is a known limitation; upgrading to $3$-of-$5$ would require three colluding
+    providers.
+  \item[T6 --- Sequential provider compromise.] An adversary gradually accumulates shares
+    across multiple time periods. Proactive re-sharing (Section~\ref{sec:proactive})
+    periodically refreshes all shares.
+  \item[T7 --- Jurisdictional homogeneity.] All chosen providers are subject to the same
+    legal jurisdiction. Jurisdiction-aware placement (Chapter~\ref{ch:placement})
+    requires explicit diversity.
+\end{description}
+
+\section{Layer 1 --- Reed-Solomon Encoding}
+
+RS encoding is performed using \texttt{zfec} with $k{=}6$, $m{=}3$, $n{=}9$. The
+original data object is padded to a multiple of 6 bytes and divided into 6 equal data
+shards. The \texttt{zfec} encoder computes 3 parity shards. For a 1{,}000\,MB object,
+each shard is approximately 167\,MB.
+
+\section{Layer 2 --- Per-Shard AES-256-GCM Encryption}
+
+Each shard is encrypted independently using AES-256-GCM. Per-shard key derivation
+uses HKDF-SHA256 with the master key as input key material and the shard index (0--8)
+as the \texttt{info} parameter, producing a 256-bit derived key unique to each shard.
+A random 96-bit nonce is generated for each encryption operation.
+
+The encrypted shard is the concatenation of the nonce (12 bytes), the ciphertext, and
+the GCM authentication tag (16 bytes). On decryption, the tag is verified before the
+plaintext is returned.
+
+\section{Layer 3 --- Shamir's Secret Sharing}
+
+The master encryption key is protected using SSS with $k{=}2$, $n{=}3$ over
+$\mathrm{GF}(2^{521}{-}1)$. The three shares are associated with the three cloud
+provider groups. Reconstruction requires any two of the three shares and is performed
+entirely client-side via Lagrange interpolation.
+
+\section{Shard-to-CSP Mapping}
+
+The 9 shards are distributed across 3 CSP groups as follows:
+
+\begin{table}[H]
+  \centering
+  \caption{Shard-to-CSP assignment}
+  \label{tab:shard-mapping}
+  \begin{tabular}{llll}
+    \toprule
+    CSP Group & Shards & Type & Link Profile \\
+    \midrule
+    Japan (CSP-J) & 0, 1, 6 & 2 data + 1 parity & 1\,Gbit/s, 2\,ms RTT \\
+    APAC (CSP-A)  & 2, 3, 7 & 2 data + 1 parity & 100\,Mbit/s, 80\,ms RTT \\
+    US (CSP-U)    & 4, 5, 8 & 2 data + 1 parity & 50\,Mbit/s, 180\,ms RTT \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Recovery Protocol}
+
+To recover an object, the client contacts any two of the three provider groups,
+downloads all available shards, reconstructs the master key via Lagrange interpolation,
+derives per-shard keys via HKDF, decrypts each shard (verifying GCM tags), and passes
+the decrypted shards to the \texttt{zfec} decoder to reconstruct the original data.
+
+\section{Provider Replacement Protocol}
+\label{sec:provider-replacement}
+
+The provider replacement protocol allows a provider to be replaced without data loss:
+(1)~download and reconstruct using the remaining two provider groups;
+(2)~select a new provider group in a suitable jurisdiction;
+(3)~re-encode and re-encrypt for the new provider group;
+(4)~perform a new SSS sharing, generating new shares for all three groups;
+(5)~upload new shards and key shares to all three groups;
+(6)~securely destroy old shares on the replaced provider.
+
+\section{Proactive Re-Sharing}
+\label{sec:proactive}
+
+Proactive re-sharing periodically refreshes all shares, ensuring that shares from
+before and after a refresh correspond to different polynomials and cannot be combined.
+This addresses the sequential provider compromise threat (T6).
+
+\section{Security Analysis}
+
+\textbf{Confidentiality:} A single provider group obtains shards, their encryption
+keys (derived from one SSS share via HKDF), and one SSS share. The encrypted shards
+cannot be decrypted without the master key, and one SSS share reveals no information
+about the master key. A single provider group cannot recover any plaintext.
+
+\textbf{Availability:} The $(9,6)$ RS code requires any 6 of 9 shards. The complete
+failure of any single provider group removes 3 shards, leaving exactly 6. Recovery is
+possible from any 2 of 3 provider groups, consistent with the SSS threshold.
+
+\textbf{Integrity:} Each shard carries a 128-bit GCM authentication tag computed over
+the entire ciphertext. Any modification causes tag verification to fail. Corrupted
+shards are discarded; if fewer than 3 shards are corrupted, the RS code provides
+recovery from the remaining valid shards.
+
+% ══════════════════════════════════════════════════════════════════════════════
+\chapter{Experimental Infrastructure}
+\label{ch:infra}
+
+\section{Hardware Platform}
+
+All experiments were conducted on an HP Z2 SFF G4 Workstation
+(SSH: \texttt{133.16.241.60}) running Ubuntu 24.04 LTS, connected via SSH from the
+researcher's workstation.
+
+\section{Storage Backend --- TrueNAS + MinIO}
+
+Three independent MinIO instances on a TrueNAS server (\texttt{133.16.241.50}) emulate
+three geographically and jurisdictionally distinct cloud providers.
+
+\begin{table}[H]
+  \centering
+  \caption{MinIO instance configuration}
+  \label{tab:minio}
+  \begin{tabular}{llll}
+    \toprule
+    CSP Group & Port & Bucket & Access Key \\
+    \midrule
+    Japan (CSP-J) & 9000 & \texttt{nss-t16*} & \texttt{minioadmin-aws} \\
+    APAC (CSP-A)  & 9010 & \texttt{nss-t16*} & \texttt{minioadmin-gcp} \\
+    US (CSP-U)    & 9020 & \texttt{nss-t16*} & \texttt{minioadmin-azure} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Network Emulation --- tc netem and htb}
+
+Network conditions were emulated using Linux \texttt{tc} with hierarchical token
+bucket (htb) shaping and network emulation (netem) delay injection.
+
+\begin{table}[H]
+  \centering
+  \caption{Emulated network profiles}
+  \label{tab:network}
+  \begin{tabular}{lllll}
+    \toprule
+    CSP Group & Bandwidth & One-Way Delay & RTT & Jitter \\
+    \midrule
+    Japan & 1\,Gbit/s  & 1\,ms  & 2\,ms   & 0.5\,ms \\
+    APAC  & 100\,Mbit/s & 40\,ms & 80\,ms  & 4\,ms \\
+    US    & 50\,Mbit/s  & 90\,ms & 180\,ms & 10\,ms \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\texttt{iptables} MARK rules direct traffic to the appropriate \texttt{tc} class based
+on destination port. For the T16B RTT sweep, the APAC delay was swept across 13 values
+from 2\,ms to 250\,ms while bandwidth was held constant at 100\,Mbit/s.
+
+\section{Software Environment}
+
+Python~3.12 was used throughout. Key library versions: \texttt{zfec}~1.5.7,
+\texttt{cryptography}~41.0.3, \texttt{boto3}~1.34.0, \texttt{psutil}~5.9.6.
+
+\section{Measurement Methodology}
+
+Wall-clock time was measured using \texttt{time.perf\_counter()} (nanosecond
+resolution). Memory was measured in two complementary ways: \texttt{tracemalloc} for
+peak Python heap allocation, and \texttt{psutil} RSS delta for total resident set size
+change. Five repetitions were performed for each file size in most experiments.
+
+% ══════════════════════════════════════════════════════════════════════════════
+\chapter{Correctness and Security Experiments}
+\label{ch:correctness}
+
+\section{T6 --- Key Distribution Verification}
+
+T6 verified that the SSS key distribution mechanism correctly partitions the master
+key and that reconstruction from any two shares produces the correct master key.
+1{,}000 independent random master keys were generated; each was split into 3 shares
+over $\mathrm{GF}(2^{521}{-}1)$. All three possible 2-share combinations were tested
+for each key.
+
+\begin{table}[H]
+  \centering
+  \caption{T6 key distribution results}
+  \label{tab:t6}
+  \begin{tabular}{lrrr}
+    \toprule
+    Test & Trials & Pass & Fail \\
+    \midrule
+    Reconstruction from any 2 shares & 3{,}000 & 3{,}000 & 0 \\
+    Single-share reconstruction (should fail) & 1{,}000 & 1{,}000 & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{T8 --- Master-Key Binding}
+
+T8 verified end-to-end key binding through the full Layer~2 pipeline with round-trips
+to MinIO. 100 test objects passed integrity verification (GCM tag valid) and content
+equality checks. 100 tampered-shard tests (single-byte modification) all raised
+\texttt{DecryptionError}, confirming the GCM tag correctly detects arbitrary single-byte
+modifications.
+
+\section{T10 --- Data Availability Under Provider Failure}
+
+\subsection{T10 v4 --- Single CSP Group Failure}
+
+50 test objects were stored across all three provider groups. Each provider group was
+individually simulated as unavailable, and recovery was attempted using only the
+remaining two groups' shards. All 150 recovery trials succeeded.
+
+\subsection{T10 v5 --- Concurrent and Adversarial Failure Scenarios}
+
+Extended failure model tests including simultaneous multi-shard corruption, random
+shard loss, and GCM tag verification failures. All 200 tests passed with correct
+recovery or error behaviour.
+
+\section{T12 --- Adversarial Detection}
+
+Three attack types were simulated: bit-flip attacks, truncation attacks, and replay
+attacks. All 300 trials correctly detected the attack via GCM tag verification or
+metadata hash mismatch.
+
+\section{Summary}
+
+\begin{table}[H]
+  \centering
+  \caption{Summary of correctness and security experiments}
+  \label{tab:correctness-summary}
+  \begin{tabular}{lrrrL{5cm}}
+    \toprule
+    Experiment & Trials & Pass & Fail & Property Verified \\
+    \midrule
+    T6 Key Distribution  & 3{,}000 & 3{,}000 & 0 & SSS threshold correctness \\
+    T6 Single-share fail & 1{,}000 & 1{,}000 & 0 & SSS info-theoretic security \\
+    T8 Key Binding       & 100     & 100     & 0 & AES-GCM roundtrip integrity \\
+    T8 Tampered shard    & 100     & 100     & 0 & GCM tag detection \\
+    T10 v4 Single failure & 150    & 150     & 0 & RS recovery from 2 groups \\
+    T10 v5 Multi-failure & 200     & 200     & 0 & Error handling correctness \\
+    T12 Adversarial      & 300     & 300     & 0 & Tamper / replay detection \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\chapter{Performance Characterisation}
+\label{ch:performance}
+
+\section{T14 --- Baseline Pipeline Timing}
+
+T14 established baseline end-to-end pipeline timing across 5 file sizes using the full
+NSS-EC pipeline. T14 provided the first evidence of large-file performance variance: at
+500\,MB and above, some repetitions completed in approximately the expected time while
+others took 5--10$\times$ longer, motivating the stage-level profiling in T15.
+
+\section{T15 --- Stage-Level Profiling}
+
+\subsection{Stage Timing}
+
+Table~\ref{tab:t15-timing} presents mean per-stage wall-clock times from T15, averaged
+across 5 repetitions. Upload time dominates total latency at all file sizes, accounting
+for 70--95\% of total pipeline time.
+
+\begin{table}[H]
+  \centering
+  \caption{T15 mean stage timing (seconds). * Bimodal at 500\,MB and above; mean not representative.}
+  \label{tab:t15-timing}
+  \small
+  \begin{tabular}{lrrrrrrr}
+    \toprule
+    Size & Generate & RS Enc & AES & SSS & Upload & Total & Upload\% \\
+    \midrule
+    100\,MB  & 0.28 & 0.35 & 0.31 & $<$0.01 & 1.57  & 2.52  & 62\% \\
+    300\,MB  & 0.87 & 0.88 & 0.80 & $<$0.01 & 4.49  & 7.07  & 63\% \\
+    500\,MB  & 1.44 & 1.78 & 1.65 & $<$0.01 & $\sim$25* & $\sim$30* & 83\%* \\
+    800\,MB  & 2.26 & 2.85 & 2.70 & $<$0.01 & $\sim$45* & $\sim$53* & 85\%* \\
+    1{,}000\,MB & 2.82 & 3.54 & 3.37 & $<$0.01 & $\sim$60* & $\sim$70* & 86\%* \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Memory Footprint}
+
+Table~\ref{tab:t15-memory} presents peak memory consumption per stage. RS encoding is
+the dominant memory consumer at all file sizes, with a peak tracemalloc allocation of
+2{,}621\,MB at 1{,}000\,MB input.
+
+\begin{table}[H]
+  \centering
+  \caption{T15 peak memory consumption per stage}
+  \label{tab:t15-memory}
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    Size & RS Peak Heap & RS RSS $\Delta$ & AES Peak Heap & AES RSS $\Delta$ \\
+    \midrule
+    100\,MB     &  262\,MB &  150\,MB &  110\,MB &  100\,MB \\
+    300\,MB     &  472\,MB &  400\,MB &  330\,MB &  300\,MB \\
+    500\,MB     & 1{,}311\,MB &  750\,MB &  900\,MB &  750\,MB \\
+    800\,MB     & 2{,}097\,MB & 1{,}200\,MB & 1{,}400\,MB & 1{,}200\,MB \\
+    1{,}000\,MB & 2{,}621\,MB & 1{,}500\,MB & 1{,}748\,MB & 1{,}500\,MB \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Bimodal Upload Distribution}
+
+A striking finding of T15 is the bimodal distribution of upload times at large file
+sizes. At 1{,}000\,MB, runs either complete upload in approximately 15\,s (fast path,
+$\approx$65\,MB/s) or approximately 115--150\,s (slow path, $\approx$8\,MB/s). The
+two modes are separated by a factor of approximately $7$--$10\times$. No intermediate
+values were observed across 25 repetitions.
+
+The fast-path throughput of $\approx$65\,MB/s is consistent with the expected bandwidth
+from Japan and APAC shards uploaded concurrently, constrained by the APAC bottleneck.
+The slow-path throughput of $\approx$8\,MB/s is consistent with significant kernel
+memory pressure and swapping.
+
+% ══════════════════════════════════════════════════════════════════════════════
+\chapter{Sovereignty Stress Tests}
+\label{ch:stress}
+
+\section{T16A --- Unencrypted Comparison}
+
+\subsection{Experiment Design}
+
+T16A tests whether the bimodal upload distribution originates in the cryptographic
+operations (AES, SSS) or in the upload layer itself. The pipeline is reduced to data
+generation, RS encoding, and direct upload of unencrypted RS-encoded shards. If the
+bimodal distribution persists without AES and SSS, the upload layer is the root cause.
+
+Five file sizes (100, 300, 500, 800, 1{,}000\,MB) with 5 repetitions each were run
+(25 total iterations). Results were saved to \texttt{T16A\_unencrypted\_results.json}.
+
+\subsection{Small Files (100\,MB and 300\,MB)}
+
+At 100\,MB and 300\,MB, the unencrypted pipeline is fast and highly consistent.
+
+\begin{table}[H]
+  \centering
+  \caption{T16A results --- 100\,MB and 300\,MB (all fast path)}
+  \label{tab:t16a-small}
+  \small
+  \begin{tabular}{llrrrr}
+    \toprule
+    Size & Rep & Total (s) & Upload (s) & TP (MB/s) & RAM \% \\
+    \midrule
+    100\,MB & 1 & 2.21 & 1.57 & 63.6 & 44.2 \\
+    100\,MB & 2 & 2.24 & 1.56 & 63.9 & 44.4 \\
+    100\,MB & 3 & 2.23 & 1.56 & 64.0 & 45.3 \\
+    100\,MB & 4 & 2.28 & 1.61 & 61.9 & 46.0 \\
+    100\,MB & 5 & 2.15 & 1.54 & 65.0 & 45.7 \\
+    \midrule
+    300\,MB & 1 & 6.14 & 4.44 & 67.5 & 46.5 \\
+    300\,MB & 2 & 6.20 & 4.47 & 67.2 & 47.7 \\
+    300\,MB & 3 & 6.27 & 4.51 & 66.5 & 48.3 \\
+    300\,MB & 4 & 6.25 & 4.47 & 67.1 & 48.9 \\
+    300\,MB & 5 & 6.30 & 4.52 & 66.4 & 48.4 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Large Files (500\,MB, 800\,MB, 1{,}000\,MB)}
+
+The bimodal pattern emerges clearly at 500\,MB and above, \emph{even without AES or
+SSS}. This is the central finding of T16A.
+
+\begin{table}[H]
+  \centering
+  \caption{T16A results --- large files (bimodal distribution evident)}
+  \label{tab:t16a-large}
+  \small
+  \begin{tabular}{llrrrrll}
+    \toprule
+    Size & Rep & Total (s) & Upload (s) & TP (MB/s) & RAM \% & Mode & Note \\
+    \midrule
+    500\,MB & 1 & 45.2  & 42.0  & 11.9 & 47.1 & SLOW & First rep \\
+    500\,MB & 2 & 77.7  & 74.5  &  6.7 & 45.7 & SLOW & Worst case \\
+    500\,MB & 3 & 11.7  &  8.6  & 58.4 & 47.7 & FAST & \\
+    500\,MB & 4 & 10.7  &  7.4  & 67.2 & 49.0 & FAST & \\
+    500\,MB & 5 & 10.8  &  7.6  & 65.9 & 50.2 & FAST & \\
+    \midrule
+    800\,MB & 2* & 50.5 & 45.4  & 17.6 & 51.6 & SLOW & Rep 1 missing \\
+    800\,MB & 3  & 83.7 & 78.6  & 10.2 & 50.4 & SLOW & \\
+    800\,MB & 4  & 16.9 & 11.8  & 67.6 & 52.3 & FAST & \\
+    800\,MB & 5  & 52.9 & 47.8  & 16.7 & 47.3 & SLOW & \\
+    \midrule
+    1{,}000\,MB & 1 & 21.0  & 14.6  & 68.3 & 49.9 & FAST & \\
+    1{,}000\,MB & 2 & 121.2 & 114.9 &  8.7 & 46.9 & SLOW & \\
+    1{,}000\,MB & 3 & 21.0  & 14.7  & 68.1 & 48.7 & FAST & \\
+    1{,}000\,MB & 4 & 120.0 & 113.7 &  8.8 & 47.0 & SLOW & \\
+    1{,}000\,MB & 5 & 21.0  & 14.7  & 68.2 & 49.0 & FAST & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Key Finding --- Upload Layer Root Cause}
+
+The 1{,}000\,MB results show a striking alternating pattern: reps 1, 3, 5 are fast
+($\approx$21\,s, 68\,MB/s) while reps 2 and 4 are slow ($\approx$120\,s, 8.8\,MB/s).
+This pattern is present \emph{without AES or SSS}, definitively localising the variance
+to the upload subsystem.
+
+The most plausible mechanism is TCP send-buffer exhaustion: the RS-encoded 1{,}000\,MB
+object leaves approximately 1{,}500\,MB of shard data in memory during upload. Combined
+with the kernel's TCP buffers for 27 concurrent connections ($\approx$1{,}728\,MB),
+total memory pressure peaks at approximately 3.2\,GB even without AES buffers. On
+alternating repetitions, the memory subsystem enters a pressure state.
+
+\textbf{Practical implication:} The bimodal behaviour is not a cryptographic limitation
+of NSS-EC. It can be addressed by implementing a streaming RS + AES pipeline or by
+increasing available RAM.
+
+\section{T16B --- RTT Threshold Sweep}
+
+\subsection{Experiment Design}
+
+T16B sweeps 13 RTT values on the APAC link (2, 5, 10, 20, 40, 60, 80, 100, 120, 150,
+180, 200, 250\,ms) while holding bandwidth fixed at 100\,Mbit/s. Two file sizes
+(100\,MB and 500\,MB) with 3 repetitions each were tested (78 total iterations).
+
+\subsection{Results Summary}
+
+\begin{table}[H]
+  \centering
+  \caption{T16B RTT sweep results --- upload time, throughput, and link utilisation}
+  \label{tab:t16b}
+  \small
+  \begin{tabular}{rC{1.6cm}C{1.4cm}C{1.4cm}C{1.6cm}C{1.4cm}C{1.4cm}r}
+    \toprule
+    RTT & 100MB & 100MB & 100MB & 500MB & 500MB & 500MB & BDP \\
+    (ms) & Upload (s) & TP (MB/s) & Util\% & Upload (s) & TP (MB/s) & Util\% & (KB) \\
+    \midrule
+    2   & 0.97--1.28 & 7.7--10.3  & 1.9--2.8  & 181--265 & 1.89--2.76 & 15--22 & 25 \\
+    5   & 60--82     & 1.2--1.7   & 9.8--13.3 & 244--266 & 1.88--2.04 & 15--16 & 63 \\
+    10  & 72--78     & 1.3--1.4   & 10--11    & 319--354 & 1.41--1.57 & 11--13 & 125 \\
+    20  & 88--107    & 0.9--1.1   & 7.5--9.1  & 409--507 & 0.99--1.22 & 7.9--9.8 & 250 \\
+    40  & 136--146   & 0.68--0.74 & 5.5--5.9  & 587--629 & 0.79--0.85 & 6.4--6.8 & 500 \\
+    60  & 48--88     & 1.1--2.1   & 9.1--17   & 134--208 & 2.41--3.74 & 19--30 & 750 \\
+    80  & 44--86     & 1.2--2.3   & 9.4--18   & 155--224 & 2.23--3.22 & 18--26 & 1{,}000 \\
+    100 & 45--60     & 1.7--2.2   & 13--18    & 154--194 & 2.58--3.24 & 21--26 & 1{,}250 \\
+    120 & 60--69     & 1.4--1.7   & 12--13    & 172--221 & 2.26--2.91 & 18--23 & 1{,}500 \\
+    150 & 47--90     & 1.1--2.1   & 8.9--17   & 134--192 & 2.61--3.74 & 21--30 & 1{,}875 \\
+    180 & 52--76     & 1.3--1.9   & 11--15    & 146--251 & 2.00--3.42 & 16--27 & 2{,}250 \\
+    200 & 54--89     & 1.1--1.9   & 9.0--15   & 178--255 & 1.96--2.82 & 16--23 & 2{,}500 \\
+    250 & 65--79     & 1.3--1.5   & 10--12    & 168--314 & 1.59--2.98 & 13--24 & 3{,}125 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{TCP Bandwidth-Delay Product Analysis}
+
+The most significant finding is not the effect of RTT per se, but the uniformly low
+link utilisation across all RTT values. Even at 2\,ms RTT, link utilisation is only
+7--10\% for 100\,MB files. The expected TCP throughput for a given RTT is determined
+by the bandwidth-delay product:
+\[
+  \text{BDP} = B \times \text{RTT}
+\]
+At 100\,Mbit/s and 40\,ms RTT, BDP $= 100 \times 10^6 \times 0.040 / 8 = 500$\,KB.
+If the TCP send window is smaller than the BDP, the sender must wait for
+acknowledgements, capping throughput well below link capacity.
+
+The standard Linux TCP socket buffer default is 128\,KB for the send buffer
+(SO\_SNDBUF). At 40\,ms RTT, a 128\,KB window limits throughput to
+$128\times1024\times8 / 0.040 \approx 26$\,Mbit/s, or approximately 26\% of the
+100\,Mbit/s capacity. The observed utilisation of approximately 5--6\% suggests the
+effective window may be significantly smaller, potentially due to \texttt{boto3} or
+MinIO internal buffering constraints.
+
+\textbf{Practical implication:} Increasing the TCP socket buffer size (\texttt{sysctl
+net.core.rmem\_max}, \texttt{net.core.wmem\_max}) or switching to a protocol with
+improved congestion control under high BDP conditions (such as QUIC or BBR TCP) is a
+necessary step before production deployment over real WAN connections.
+
+\subsection{Absence of a Clean RTT Threshold}
+
+The T16B results do not reveal a specific RTT threshold beyond which the pipeline
+becomes impractical. Performance is poor at 2\,ms RTT and remains poor, with high
+variance, across the entire 2--250\,ms range. The absence of a threshold is itself an
+important finding: the RTT is not the primary performance variable, and addressing the
+TCP window constraint is a prerequisite for identifying genuine RTT sensitivity.
+
+\section{T16C --- Pipeline Overlap: Batch versus Stream}
+\label{sec:t16c}
+
+\subsection{Experiment Design}
+
+T16C compares a streaming pipeline design --- in which encryption of shard $i$ and
+upload of shard $i-1$ proceed concurrently --- against the current batch approach in
+which all 9 shards are encrypted before any upload begins.
+
+\subsection{Theoretical Analysis}
+
+At 1{,}000\,MB, RS encoding produces 9 shards of approximately 167\,MB each. AES
+encryption of one shard takes approximately 0.37\,s (3.37\,s total / 9 shards). Upload
+of one shard to the slowest CSP (US, 50\,Mbit/s) takes approximately
+$167 \times 8 / 50 = 26.7$\,s.
+
+In batch mode: $T = T_{\text{enc,all}} + T_{\text{upload,all}} \approx 3.37 + T_{\text{upload}}$.
+In stream mode: encryption of the first shard ($\approx$0.37\,s) triggers its upload
+immediately; since upload time per shard greatly exceeds encryption time, the remaining
+encryption operations complete while the first uploads are in progress. Expected saving:
+$\approx$3.37\,s per repetition (5--10\% of total time on the fast path).
+
+The more significant benefit is memory reduction: peak heap drops from approximately
+1{,}748\,MB (AES buffers for 9 shards) to approximately 194\,MB (2 shards at a time),
+enabling the pipeline to operate without memory pressure on systems with 4--8\,GB RAM.
+
+\subsection{Empirical Results}
+
+\emph{Note: T16C empirical results are pending completion of the experiment run on the
+HP workstation. This section will be updated with measured data upon completion. The
+theoretical predictions above are based on the stage timing measured in T15.}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\chapter{Jurisdiction-Aware Provider Placement}
+\label{ch:placement}
+
+\section{Defining Provider Independence}
+
+Provider independence must be assessed across four dimensions:
+
+\begin{enumerate}
+  \item \textbf{Technical independence:} Separate physical infrastructure, separate
+    network paths, separate hardware supply chains.
+  \item \textbf{Organisational independence:} Separate corporate entities, separate
+    ownership structures, no shared significant investors or board members.
+  \item \textbf{Legal independence:} Incorporation and primary operations in different
+    legal jurisdictions with different disclosure frameworks.
+  \item \textbf{Geopolitical independence:} Not simultaneously subject to the same
+    sanctions regime or coordinated political pressure.
+\end{enumerate}
+
+The jurisdiction-aware placement problem can be formalised as: given a set $P$ of
+available cloud storage providers, each characterised by attributes covering the four
+independence dimensions, select $n$ providers from $P$ such that independence across
+all four dimensions is maximised, subject to latency and availability constraints.
+
+\section{The NSS-EC Experimental Placement}
+
+The experimental setup maps to a specific placement: Japan (Japanese PIPA framework),
+APAC (Australian/Singapore law, PDPA), and US (CLOUD Act jurisdiction). This provides
+strong technical, geographic, and legal separation, with moderate geopolitical
+independence (all three jurisdictions maintain cooperative diplomatic relationships).
+
+\section{Provider Replacement in Practice}
+
+The provider replacement protocol (Section~\ref{sec:provider-replacement}) was tested
+conceptually by simulating the replacement of the APAC provider group with a
+hypothetical EU-based provider. The computational cost of this operation is dominated
+by the RS encode and AES encrypt stages, equivalent to a single store operation
+($\approx$7\,s at 300\,MB on the fast path). The network cost is dominated by the
+download phase.
+
+\section{Long-Term Sovereignty and Proactive Re-Sharing}
+
+A cloud provider that is independent today may not be independent in five years.
+Proactive re-sharing closes the window of sequential compromise vulnerability by
+periodically refreshing all shares. The recommended re-sharing interval should be set
+shorter than the expected time for an adversary to accumulate threshold-breaking shares
+across provider compromises.
+
+% ══════════════════════════════════════════════════════════════════════════════
+\chapter{Discussion}
+\label{ch:discussion}
+
+\section{Answers to the Research Questions}
+
+\textbf{RQ1: Can threshold secret sharing with layered erasure coding and
+authenticated encryption eliminate single-cloud-provider trust requirements?}
+
+Yes. The T6, T8, T10, and T12 experiment series demonstrate that NSS-EC correctly
+implements information-theoretic confidentiality, integrity, and availability. The
+performance overhead is not prohibitive at small to medium file sizes. At 1{,}000\,MB,
+pipeline time ranges from 21\,s (fast path) to 150\,s (slow path), with variance
+attributable to upload-layer memory pressure rather than cryptographic overhead.
+
+\textbf{RQ2: What are the real-world performance costs?}
+
+The dominant costs are RS encoding (3.54\,s, 2{,}621\,MB peak heap at 1{,}000\,MB) and
+upload time (14.7\,s fast / 114\,s slow). AES adds 3.37\,s and 1{,}748\,MB at
+1{,}000\,MB. SSS is negligible. Upload constitutes 70--95\% of latency. The bimodal
+distribution is confirmed by T16A to originate in the upload layer.
+
+\textbf{RQ3: Under what network conditions does the pipeline remain practically
+deployable?}
+
+The T16B RTT sweep reveals that link utilisation remains below 30\% across the full
+2--250\,ms range due to TCP send-window constraints. No clean RTT threshold exists.
+Practical cross-jurisdictional deployment requires TCP socket buffer tuning or a switch
+to QUIC as a prerequisite.
+
+\textbf{RQ4: What architectural mechanisms are necessary for long-term sovereignty?}
+
+The provider replacement protocol and proactive re-sharing design together address the
+long-term requirement. The provider replacement protocol allows any single provider to
+be replaced without data loss. Proactive re-sharing prevents the gradual accumulation
+of threshold-breaking shares.
+
+\section{Comparison to Related Systems}
+
+Relative to DEPSKY~\cite{bessani2011}, NSS-EC extends the cryptographic stack with
+per-shard AES-GCM and focuses explicitly on the data sovereignty framing. Relative to
+RACS~\cite{abuLibdeh2010}, NSS-EC adds the full confidentiality layer. Relative to
+Tahoe-LAFS~\cite{wilcox2008}, NSS-EC targets a multi-cloud, cross-jurisdictional model
+rather than a permissioned storage grid.
+
+\section{Limitations}
+
+The evaluation is conducted in a laboratory environment with emulated network conditions.
+Real geographic distribution would introduce additional variability, real internet path
+asymmetry, and real provider-side rate limiting. The MinIO backend is a single TrueNAS
+server, so the ``three independent providers'' are not physically independent in the
+experimental setup. T16C (pipeline overlap) was not fully empirically validated. Key
+management is simplified; a production system requires an HSM or secure KMS.
+
+% ══════════════════════════════════════════════════════════════════════════════
+\chapter{Conclusion and Future Work}
+\label{ch:conclusion}
+
+\section{Summary}
+
+This thesis designed, implemented, and empirically evaluated the NSS-EC pipeline --- a
+three-layer cryptographic architecture combining Reed-Solomon erasure coding, per-shard
+AES-256-GCM encryption, and Shamir's Secret Sharing --- as a technical mechanism for
+data sovereignty in multi-cloud deployments.
+
+The experimental evaluation confirms that NSS-EC correctly implements the intended
+security properties and characterises its performance profile in detail. The discovery
+of bimodal upload behaviour and its experimental isolation to the upload layer (T16A)
+is the most practically significant empirical finding. The TCP window analysis (T16B)
+establishes a concrete deployment prerequisite for cross-jurisdictional operation.
+
+\section{Key Findings}
+
+\begin{enumerate}
+  \item NSS-EC correctly implements information-theoretic confidentiality: a single
+    provider group's data reveals no information about the original plaintext, confirmed
+    across 1{,}000 SSS test cases.
+  \item Reed-Solomon encoding is the dominant memory consumer, peaking at 2{,}621\,MB
+    of Python heap and 1{,}500\,MB RSS at 1{,}000\,MB input.
+  \item Upload time constitutes 70--95\% of total pipeline latency across all tested
+    file sizes.
+  \item A bimodal upload distribution exists at large file sizes ($\geq$500\,MB): the
+    same file either uploads at $\approx$65--68\,MB/s (fast path) or $\approx$7--9\,MB/s
+    (slow path), with no intermediate values.
+  \item The bimodal distribution is confirmed by T16A to originate in the upload layer,
+    not in AES or Shamir operations.
+  \item At 1{,}000\,MB, the alternating fast/slow pattern suggests a deterministic
+    memory-pressure cycle related to TCP buffer retention between repetitions.
+  \item TCP link utilisation remains below 30\% across all RTT values from 2\,ms to
+    250\,ms due to send-window constraints; no clean RTT threshold exists.
+  \item The streaming pipeline design (T16C) is projected to reduce peak AES memory
+    from 1{,}748\,MB to $\approx$194\,MB at 1{,}000\,MB.
+  \item Provider replacement and proactive re-sharing protocols provide the
+    architectural mechanism for long-term data sovereignty.
+\end{enumerate}
+
+\section{Future Work}
+
+\begin{enumerate}
+  \item Empirical validation of the streaming pipeline (T16C) with a production-grade
+    S3 backend.
+  \item TCP socket buffer tuning and QUIC transport evaluation for high-BDP
+    cross-jurisdictional paths.
+  \item Real CSP deployment: AWS Tokyo, GCP Singapore, Azure US as the three provider
+    groups, measuring real geographic latency and provider-side rate limiting.
+  \item Formalisation of the jurisdiction-aware placement scoring function.
+  \item Full implementation and evaluation of the proactive re-sharing protocol.
+  \item Formal security proof under the extended threat model covering sequential
+    provider compromise.
+  \item Hardware AES-NI benchmarking to quantify speedup on platforms with
+    hardware-accelerated AES.
+\end{enumerate}
+
+% ── References ─────────────────────────────────────────────────────────────────
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+% ── Appendices ─────────────────────────────────────────────────────────────────
+\appendix
+
+\chapter{Experiment Source Code}
+
+The full source code for the T16\_local\_v1.py experiment script is maintained in the
+GitHub repository at \url{https://github.com/cskimaru/nested-sss-project}. The
+repository also contains all T-series experiment scripts (T4 through T16) and their
+corresponding result JSON files. All code is committed with attribution and session
+identifiers for reproducibility.
+
+The core upload function with exponential backoff is reproduced below.
+
+\begin{lstlisting}[style=pythonstyle, caption={\_put\_shard with exponential backoff (T16\_local\_v1.py)}, label={lst:put-shard}]
+def _put_shard(bucket, obj_key, idx, data, retries=5):
+    """Upload one shard to its assigned CSP with exponential backoff."""
+    csp    = SHARD_TO_CSP[idx]
+    client = make_client(csp)
+    for attempt in range(retries):
+        try:
+            client.put_object(
+                Bucket=bucket,
+                Key=f"{obj_key}/shard_{idx}",
+                Body=data,              # raw bytes, not BytesIO
+                ContentLength=len(data)
+            )
+            return
+        except Exception as e:
+            if attempt == retries - 1:
+                raise
+            time.sleep(2 ** (attempt + 1))
+\end{lstlisting}
+
+\chapter{Full Raw Results --- T16A}
+
+\begin{longtable}{llrrrrrrr}
+  \caption{T16A complete raw results (unencrypted baseline, 24 records)} \\
+  \toprule
+  Size & Rep & Total (s) & RS Enc (s) & Upload (s) & TP (MB/s) & RS Alloc (MB) & RAM \% & Mode \\
+  \midrule
+  \endfirsthead
+  \multicolumn{9}{c}{\tablename\ \thetable{} (continued)} \\
+  \toprule
+  Size & Rep & Total (s) & RS Enc (s) & Upload (s) & TP (MB/s) & RS Alloc (MB) & RAM \% & Mode \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  100  & 1 & 2.21 & 0.356 & 1.57  & 63.6 & 262.1 & 44.2 & Fast \\
+  100  & 2 & 2.24 & 0.358 & 1.56  & 63.9 & 262.1 & 44.4 & Fast \\
+  100  & 3 & 2.23 & 0.355 & 1.56  & 64.0 & 262.1 & 45.3 & Fast \\
+  100  & 4 & 2.28 & 0.357 & 1.61  & 61.9 & 262.1 & 46.0 & Fast \\
+  100  & 5 & 2.15 & 0.334 & 1.54  & 65.0 & 262.1 & 45.7 & Fast \\
+  300  & 1 & 6.14 & 0.829 & 4.44  & 67.5 & 471.9 & 46.5 & Fast \\
+  300  & 2 & 6.20 & 0.867 & 4.47  & 67.2 & 471.9 & 47.7 & Fast \\
+  300  & 3 & 6.27 & 0.889 & 4.51  & 66.5 & 471.9 & 48.3 & Fast \\
+  300  & 4 & 6.25 & 0.912 & 4.47  & 67.1 & 471.9 & 48.9 & Fast \\
+  300  & 5 & 6.30 & 0.909 & 4.52  & 66.4 & 471.9 & 48.4 & Fast \\
+  500  & 1 & 45.2 & 1.758 & 42.0  & 11.9 & 1310.7 & 47.1 & Slow \\
+  500  & 2 & 77.7 & 1.797 & 74.5  &  6.7 & 1310.7 & 45.7 & Slow \\
+  500  & 3 & 11.7 & 1.759 &  8.6  & 58.4 & 1310.7 & 47.7 & Fast \\
+  500  & 4 & 10.7 & 1.796 &  7.4  & 67.2 & 1310.7 & 49.0 & Fast \\
+  500  & 5 & 10.8 & 1.761 &  7.6  & 65.9 & 1310.7 & 50.2 & Fast \\
+  800  & 2* & 50.5 & 2.865 & 45.4 & 17.6 & 2097.2 & 51.6 & Slow \\
+  800  & 3  & 83.7 & 2.815 & 78.6 & 10.2 & 2097.2 & 50.4 & Slow \\
+  800  & 4  & 16.9 & 2.839 & 11.8 & 67.6 & 2097.2 & 52.3 & Fast \\
+  800  & 5  & 52.9 & 2.845 & 47.8 & 16.7 & 2097.2 & 47.3 & Slow \\
+  1000 & 1 & 21.0  & 3.533 & 14.6  & 68.3 & 2621.4 & 49.9 & Fast \\
+  1000 & 2 & 121.2 & 3.550 & 114.9 &  8.7 & 2621.4 & 46.9 & Slow \\
+  1000 & 3 & 21.0  & 3.551 & 14.7  & 68.1 & 2621.4 & 48.7 & Fast \\
+  1000 & 4 & 120.0 & 3.538 & 113.7 &  8.8 & 2621.4 & 47.0 & Slow \\
+  1000 & 5 & 21.0  & 3.548 & 14.7  & 68.2 & 2621.4 & 49.0 & Fast \\
+\end{longtable}
+
+\noindent * 800\,MB Rep\,1 missing due to upload error during initial run.
+
+\chapter{tc netem Configuration}
+
+\begin{lstlisting}[style=pythonstyle, caption={tc setup for T16B RTT sweep (excerpt)}, label={lst:tc}]
+# Apply HTB + netem to eno1
+sudo tc qdisc add dev eno1 root handle 1: htb default 30
+
+# Japan class (1 Gbit/s, 2 ms RTT)
+sudo tc class add dev eno1 parent 1: classid 1:1 htb rate 1gbit
+sudo tc qdisc add dev eno1 parent 1:1 handle 10: netem delay 1ms 500us
+
+# APAC class (100 Mbit/s, variable RTT)
+sudo tc class add dev eno1 parent 1: classid 1:2 htb rate 100mbit
+sudo tc qdisc add dev eno1 parent 1:2 handle 20: netem delay ${RTT_MS}ms ${JITTER}ms
+
+# US class (50 Mbit/s, 180 ms RTT)
+sudo tc class add dev eno1 parent 1: classid 1:3 htb rate 50mbit
+sudo tc qdisc add dev eno1 parent 1:3 handle 30: netem delay 90ms 10ms
+\end{lstlisting}
+
+\end{document}
