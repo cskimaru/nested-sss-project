@@ -365,7 +365,7 @@ def _stream_encrypt_upload(shards, master_key, bucket, obj_key):
             up_times.append(time.perf_counter() - t)
             upload_q.task_done()
 
-    workers = [threading.Thread(target=worker, daemon=True) for _ in range(RS_N)]
+    workers = [threading.Thread(target=worker, daemon=True) for _ in range(3)]
     for w in workers: w.start()
 
     t0 = time.perf_counter()
@@ -393,6 +393,8 @@ def run_part_c():
     print(f"  {len(C_SIZES_MB)} sizes × {C_REPS} reps = {len(C_SIZES_MB)*C_REPS} iterations")
     print(f"  Each rep: BATCH (encrypt all → upload all) vs STREAM (encrypt+upload overlapped)")
     print("═"*60)
+    # Clear any leftover tc rules from Part B
+    teardown_tc()
     ensure_bucket(C_BUCKET)
     os.makedirs(RESULTS_DIR, exist_ok=True)
 
