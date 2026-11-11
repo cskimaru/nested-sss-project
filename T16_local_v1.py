@@ -109,7 +109,9 @@ def make_client(csp):
         aws_access_key_id     = CSP_CREDENTIALS[csp]["access_key"],
         aws_secret_access_key = CSP_CREDENTIALS[csp]["secret_key"],
         config=boto3.session.Config(signature_version="s3v4",
-                                    max_pool_connections=10))
+                                    max_pool_connections=10,
+                                    connect_timeout=10,
+                                    read_timeout=120))
 
 def ensure_bucket(bucket):
     for csp in CSP_ENDPOINTS:
@@ -355,7 +357,9 @@ def _stream_encrypt_upload(shards, master_key, bucket, obj_key):
     def worker():
         while True:
             item = upload_q.get()
-            if item is None: break
+            if item is None:
+                upload_q.task_done()  # must call task_done even for sentinel
+                break
             idx, enc = item
             t = time.perf_counter()
             try:
