@@ -85,7 +85,7 @@ K_DATA  = 6; RS_N = 9; PRIME = 2**521 - 1
 SHARD_LAYOUT = {"japan": [0,1,6], "apac": [2,3,7], "us": [4,5,8]}
 SHARD_TO_CSP = {i: csp for csp, idxs in SHARD_LAYOUT.items() for i in idxs}
 
-RESULTS_DIR = "/home/nkimr25/nested-sss-project/results"
+RESULTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
 
 # ── Part-specific settings ────────────────────────────────────────────────────
 # Part A
