@@ -57,6 +57,7 @@ Notes:
 """
 
 import io, os, sys, json, time, tracemalloc, traceback, secrets, queue
+sys.stdout.reconfigure(line_buffering=True)   # flush every line regardless of pipe/screen
 import threading, subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
