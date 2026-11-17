@@ -46,6 +46,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import numpy as np
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+from cryptography.hazmat.primitives import hashes as _hashes
 import yaml
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -111,7 +113,7 @@ class NestedSecretSharing:
     ---------------
     1. Split   : Divide file into TOTAL_PIECES equal binary pieces.
     2. Encrypt : AES-256-GCM each piece with its own unique key Ki.
-    3. MK      : Derive Master Key MK = K0 XOR K1 XOR ... XOR K8.
+    3. MK      : Derive Master Key via HKDF-SHA256(K0 || K1 || ... || K8).
     4. SSS     : Apply Shamir(2,3) to MK producing three shares.
     5. Dist    : Cross-distribute keys so cloud c never holds keys
                  for its own pieces.
@@ -122,7 +124,7 @@ class NestedSecretSharing:
     -----------------
     1. Fetch   : Retrieve metadata from all available clouds.
     2. SSS     : Reconstruct MK from any 2 of 3 shares.
-    3. Verify  : Confirm MK = XOR(all recovered Ki) as integrity check.
+    3. Verify  : Recompute HKDF(all recovered Ki) and compare to Shamir MK.
     4. Pull    : Download encrypted pieces from each cloud.
     5. Decrypt : AES-256-GCM decrypt each piece with its key.
     6. Join    : Concatenate pieces in index order to recover file.
@@ -183,18 +185,43 @@ class NestedSecretSharing:
 
     def _derive_master_key(self, keys: List[bytes]) -> bytes:
         """
-        Derive Master Key as the elementwise XOR of all piece keys.
+        Derive Master Key from all piece keys using HKDF-SHA256.
 
-            MK = K0 XOR K1 XOR K2 XOR ... XOR K8
+        Design
+        ------
+        Input keying material (IKM) is the concatenation of K0 || K1 || ... || K8
+        in index order.  HKDF-SHA256 extracts a uniformly random 256-bit output
+        from this IKM:
 
-        This binding means MK uniquely identifies the exact set of
-        keys used in a given upload session. Shamir SSS is then applied
-        to MK, providing information-theoretic protection for all keys.
+            MK = HKDF-SHA256(IKM = K0 || K1 || ... || K8,
+                             info = b"nss-master-key",
+                             length = 32)
+
+        Why not XOR?
+        ------------
+        XOR of independent uniform random keys is itself uniform, so there is no
+        statistical weakness.  However:
+          - HKDF is the IETF/NIST-recommended key derivation function (RFC 5869).
+          - HKDF provides domain separation via the info field, preventing MK from
+            being confused with any other derived value.
+          - HKDF is composable: if any Ki is ever reused (e.g. in a re-keying
+            scenario), XOR allows cancellation (Ki XOR Ki = 0) which can leak
+            information about the residual XOR.  HKDF does not have this property.
+          - Reviewers and auditors recognise HKDF; custom XOR derivation requires
+            additional justification.
+
+        Backward compatibility note: MK values computed by this method differ
+        from the old XOR-based values.  Any data encrypted with the old scheme
+        must be re-uploaded after upgrading.
         """
-        mk = np.frombuffer(keys[0], dtype=np.uint8).copy()
-        for k in keys[1:]:
-            mk = np.bitwise_xor(mk, np.frombuffer(k, dtype=np.uint8))
-        return mk.tobytes()
+        ikm = b"".join(keys)
+        hkdf = HKDF(
+            algorithm=_hashes.SHA256(),
+            length=KEY_BYTES,
+            salt=None,
+            info=b"nss-master-key",
+        )
+        return hkdf.derive(ikm)
 
     def _cross_distribute_keys(self, keys: List[bytes]) -> Dict[int, List[int]]:
         """
@@ -223,17 +250,15 @@ class NestedSecretSharing:
     def _verify_master_key(self, keys: Dict[int, bytes],
                             reconstructed_mk: bytes) -> bool:
         """
-        Verify XOR of all recovered individual keys equals the
-        reconstructed Master Key. Confirms end-to-end cryptographic
+        Recompute Master Key from recovered piece keys and compare to the
+        Shamir-reconstructed value.  Confirms end-to-end cryptographic
         binding between the computational and information-theoretic layers.
         """
         if len(keys) < TOTAL_PIECES:
             return False
-        computed = np.frombuffer(keys[0], dtype=np.uint8).copy()
-        for i in range(1, TOTAL_PIECES):
-            computed = np.bitwise_xor(computed,
-                                      np.frombuffer(keys[i], dtype=np.uint8))
-        return computed.tobytes() == reconstructed_mk
+        ordered  = [keys[i] for i in range(TOTAL_PIECES)]
+        computed = self._derive_master_key(ordered)
+        return computed == reconstructed_mk
 
     # ------------------------------------------------------------------
     # Upload
