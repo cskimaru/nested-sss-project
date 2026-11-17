@@ -15,25 +15,43 @@ PART B — RTT threshold sweep  (action item 4)
     more than 100 ms or 150 ms?"
     Results: results/T16B_rtt_sweep_results.json
 
+PART B2 — Dense RTT investigation around the 40→60 ms transition  (action item 4b)
+    The original sweep showed a sharp jump in link utilisation between
+    RTT 40 ms (mean 6.1%) and RTT 60 ms (mean 18.0%).  No intermediate
+    point was measured.  This part fills that gap with 6 additional points
+    (42, 45, 48, 52, 55, 58 ms) plus repeats of 40 and 60 for reference.
+    Also records kernel TCP socket buffer state (tcp_wmem / tcp_rmem) so
+    the BDP–window relationship can be computed directly from the data.
+    Results: results/T16B2_rtt_dense_results.json
+
+    TCP bandwidth-delay product at the transition point:
+        BDP = 100 Mbit/s × RTT = e.g. 100e6/8 × 0.040 = 500 KB at 40 ms
+        Default Linux tcp_wmem max = 4 MB.  At RTT 40 ms the BDP (500 KB)
+        is well inside a single window; at RTT 60 ms (750 KB) TCP cubic
+        may cross a slow-start restart boundary if the socket was idle
+        between shards.  Recording tcp_wmem lets us verify this.
+
 PART C — Pipeline overlap: batch vs stream  (action item 3)
     Batch (current): encrypt ALL shards → upload ALL shards (sequential).
     Stream (pipelined): encrypt shard i → immediately upload shard i,
       overlapping encryption of shard i+1.  Uses threading.Queue.
     Results: results/T16C_pipeline_overlap_results.json
 
-Run all three:
+Run all parts:
     sudo /home/nkimr25/nss_env/bin/python3 T16_local_v1.py
 
 Run one part only (optional):
     sudo /home/nkimr25/nss_env/bin/python3 T16_local_v1.py --part A
     sudo /home/nkimr25/nss_env/bin/python3 T16_local_v1.py --part B
+    sudo /home/nkimr25/nss_env/bin/python3 T16_local_v1.py --part B2
     sudo /home/nkimr25/nss_env/bin/python3 T16_local_v1.py --part C
 
 Notes:
     - Parts A and C do NOT require sudo (no tc).
-    - Part B requires sudo (tc netem).
+    - Parts B and B2 require sudo (tc netem).
     - Part A uses the same 5 sizes × 5 reps as T15 for direct comparison.
     - Part B sweeps 13 RTT values × 2 file sizes × 3 reps = 78 iterations.
+    - Part B2 sweeps 8 RTT values (40–60 ms dense) × 2 sizes × 5 reps = 80 iterations.
     - Part C runs BATCH then STREAM back-to-back for 5 sizes × 5 reps.
     - Each part saves results after every iteration — safe to interrupt.
 """
@@ -76,7 +94,7 @@ A_REPS       = 5
 A_BUCKET     = "nss-t16a"
 A_RESULTS    = f"{RESULTS_DIR}/T16A_unencrypted_results.json"
 
-# Part B
+# Part B — original sweep
 B_RTT_SWEEP  = [2, 5, 10, 20, 40, 60, 80, 100, 120, 150, 180, 200, 250]  # ms
 B_SIZES_MB   = [100, 500]
 B_REPS       = 3
@@ -84,6 +102,16 @@ B_RATE_MBIT  = 100   # fixed APAC bandwidth during sweep
 B_JITTER_MS  = 5.0
 B_BUCKET     = "nss-t16b"
 B_RESULTS    = f"{RESULTS_DIR}/T16B_rtt_sweep_results.json"
+
+# Part B2 — dense investigation around the 40→60 ms transition
+# 40 and 60 ms are repeated here as reference anchors.
+B2_RTT_SWEEP = [40, 42, 45, 48, 52, 55, 58, 60]  # ms
+B2_SIZES_MB  = [100, 500]
+B2_REPS      = 5          # more reps to reduce variance at the boundary
+B2_RATE_MBIT = 100        # same fixed 100 Mbit/s APAC link
+B2_JITTER_MS = 5.0
+B2_BUCKET    = "nss-t16b2"
+B2_RESULTS   = f"{RESULTS_DIR}/T16B2_rtt_dense_results.json"
 
 # Part C
 C_SIZES_MB   = [100, 300, 500, 800, 1000]
@@ -280,6 +308,21 @@ def teardown_tc():
                   "-p", "tcp", f"--{d}", str(port), "-j", "MARK", "--set-mark", str(port)])
     print("[tc] rules removed")
 
+def read_tcp_buffers():
+    """Read kernel TCP socket buffer limits from /proc.
+    Returns dict with wmem and rmem min/default/max in bytes.
+    Used to compute actual BDP vs window size ratio at each RTT.
+    """
+    out = {}
+    for key in ("tcp_wmem", "tcp_rmem"):
+        try:
+            with open(f"/proc/sys/net/ipv4/{key}") as f:
+                vals = [int(x) for x in f.read().split()]
+            out[key] = {"min": vals[0], "default": vals[1], "max": vals[2]}
+        except Exception:
+            out[key] = None
+    return out
+
 def run_part_b():
     print("\n" + "═"*60)
     print("PART B — RTT threshold sweep")
@@ -335,6 +378,108 @@ def run_part_b():
         teardown_tc()
 
     print(f"\nPart B done — {len(all_results)} records → {B_RESULTS}")
+
+# ══════════════════════════════════════════════════════════════════════════════
+# PART B2 — Dense RTT investigation: 40→60 ms transition
+# ══════════════════════════════════════════════════════════════════════════════
+def run_part_b2():
+    print("\n" + "═"*60)
+    print("PART B2 — Dense RTT sweep: 40→60 ms transition")
+    total_iters = len(B2_RTT_SWEEP) * len(B2_SIZES_MB) * B2_REPS
+    print(f"  {len(B2_RTT_SWEEP)} RTT values × {len(B2_SIZES_MB)} sizes × {B2_REPS} reps = {total_iters} iterations")
+    print(f"  APAC bandwidth fixed at {B2_RATE_MBIT} Mbit/s")
+    print(f"  Purpose: locate the BDP/window boundary between 40 ms (6% util) and 60 ms (18% util)")
+    print("═"*60)
+
+    tc_ok = setup_tc_htb()
+    if not tc_ok:
+        print("[WARN] Not running as root — tc shaping not active")
+
+    ensure_bucket(B2_BUCKET)
+    os.makedirs(RESULTS_DIR, exist_ok=True)
+
+    # Read kernel TCP buffer state once at the start — same for all runs
+    tcp_buffers = read_tcp_buffers()
+    print(f"  Kernel TCP buffers: wmem_max={tcp_buffers.get('tcp_wmem',{}).get('max') if tcp_buffers.get('tcp_wmem') else 'n/a'} bytes  "
+          f"rmem_max={tcp_buffers.get('tcp_rmem',{}).get('max') if tcp_buffers.get('tcp_rmem') else 'n/a'} bytes")
+
+    all_results = []
+
+    try:
+        for rtt_ms in B2_RTT_SWEEP:
+            if tc_ok:
+                # Update only the APAC netem delay; Japan and US stay fixed
+                one_way = rtt_ms / 2.0
+                r = _run(["tc", "qdisc", "change", "dev", _TC_IFACE,
+                          "parent", "1:20", "handle", "20:",
+                          "netem", "delay", f"{one_way}ms", f"{B2_JITTER_MS}ms",
+                          "distribution", "normal"])
+                if r.returncode != 0:
+                    print(f"  [tc] WARN setting RTT {rtt_ms}ms: {r.stderr.strip()}")
+                time.sleep(1)   # let tc settle
+
+            # Compute expected BDP for this RTT at B2_RATE_MBIT
+            bdp_bytes = int((B2_RATE_MBIT * 1e6 / 8) * (rtt_ms / 1000.0))
+            wmem_max  = tcp_buffers.get("tcp_wmem", {}).get("max") if tcp_buffers.get("tcp_wmem") else None
+            window_ratio = round(wmem_max / bdp_bytes, 2) if wmem_max and bdp_bytes else None
+
+            print(f"\n── RTT {rtt_ms:3d} ms │ BDP={bdp_bytes//1024} KB"
+                  f"{f'  wmem_max/BDP={window_ratio}x' if window_ratio else ''} ─────")
+
+            for size_mb in B2_SIZES_MB:
+                for rep in range(1, B2_REPS + 1):
+                    try:
+                        size_bytes = size_mb * 1024 * 1024
+                        obj_key    = f"t16b2/{rtt_ms}ms/{size_mb}mb/rep{rep}/{secrets.token_hex(4)}"
+                        master_key = secrets.token_bytes(32)
+
+                        data   = os.urandom(size_bytes)
+                        shards = rs_encode(data);  del data
+                        enc    = [encrypt_shard(master_key, i, s) for i, s in enumerate(shards)]
+                        t_up   = upload_all(B2_BUCKET, obj_key, enc)
+                        tp     = size_mb / t_up if t_up > 0 else 0
+                        util   = min(100.0, tp / (B2_RATE_MBIT / 8) * 100)
+
+                        record = {
+                            "rtt_ms":          rtt_ms,
+                            "size_mb":         size_mb,
+                            "rep":             rep,
+                            "upload_s":        round(t_up, 4),
+                            "throughput_mbps": round(tp, 2),
+                            "link_util_pct":   round(util, 1),
+                            "bdp_bytes":       bdp_bytes,
+                            "wmem_max_bytes":  wmem_max,
+                            "window_ratio":    window_ratio,   # wmem_max / BDP — >1 means window can fill pipe
+                            "timestamp":       datetime.utcnow().isoformat(),
+                        }
+                        all_results.append(record)
+                        with open(B2_RESULTS, "w") as f: json.dump(all_results, f, indent=2)
+                        print(f"  RTT={rtt_ms:3d}ms | {size_mb:4d}MB | rep{rep} | "
+                              f"{t_up:.1f}s | {tp:.1f} MB/s | util {util:.0f}%")
+                    except Exception as e:
+                        print(f"  ERROR RTT={rtt_ms}ms rep{rep} {size_mb}MB: {e}")
+                        traceback.print_exc()
+                    time.sleep(2)
+    finally:
+        teardown_tc()
+
+    # Summary table
+    print("\n── Part B2 summary ──────────────────────────────────────────")
+    print(f"{'RTT':>6} │ {'BDP(KB)':>7} │ {'ratio':>6} │ {'mean%':>6} │ {'min%':>5} │ {'max%':>5} │ stdev%")
+    from collections import defaultdict
+    import statistics
+    grouped = defaultdict(list)
+    for r in all_results:
+        grouped[r["rtt_ms"]].append(r["link_util_pct"])
+    for rtt in sorted(grouped):
+        vals = grouped[rtt]
+        bdp  = int((B2_RATE_MBIT * 1e6 / 8) * (rtt / 1000.0)) // 1024
+        wrat = round(wmem_max / (bdp * 1024), 2) if wmem_max and bdp else "n/a"
+        sd   = round(statistics.stdev(vals), 1) if len(vals) > 1 else 0.0
+        print(f"  {rtt:4d} │ {bdp:7d} │ {str(wrat):>6} │ {sum(vals)/len(vals):6.1f} │ "
+              f"{min(vals):5.1f} │ {max(vals):5.1f} │ {sd}")
+
+    print(f"\nPart B2 done — {len(all_results)} records → {B2_RESULTS}")
 
 # ══════════════════════════════════════════════════════════════════════════════
 # PART C — Pipeline overlap: batch vs stream
@@ -467,15 +612,18 @@ def main():
     else:
         print("Running Parts A, B, C in sequence")
 
-    if part in (None, "A"): run_part_a()
-    if part in (None, "B"): run_part_b()
-    if part in (None, "C"): run_part_c()
+    if part in (None, "A"):  run_part_a()
+    if part in (None, "B"):  run_part_b()
+    if part in ("B2",):      run_part_b2()
+    if part in (None, "C"):  run_part_c()
 
     print("\n" + "═"*60)
     print("T16 complete.")
-    print(f"  Part A results: {A_RESULTS}")
-    print(f"  Part B results: {B_RESULTS}")
-    print(f"  Part C results: {C_RESULTS}")
+    print(f"  Part A  results: {A_RESULTS}")
+    print(f"  Part B  results: {B_RESULTS}")
+    if part == "B2":
+        print(f"  Part B2 results: {B2_RESULTS}")
+    print(f"  Part C  results: {C_RESULTS}")
 
 if __name__ == "__main__":
     main()
