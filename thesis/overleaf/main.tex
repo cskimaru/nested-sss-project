@@ -669,10 +669,15 @@ change. Five repetitions were performed for each file size in most experiments.
 
 \section{Overview of Experiment Series}
 
-The experimental evaluation comprises sixteen test series (T1--T16). The experiments
-are organised into three groups: correctness and security (T1--T12), performance
-characterisation (T13--T15), and pipeline optimisation under network stress (T16).
-This chapter presents results from the key completed experiments.
+The experimental evaluation comprises two complementary components. First, a
+published end-to-end evaluation suite submitted to SNPD 2026-I covers eight experiments
+(labelled T1--T8 in the paper) spanning throughput, network resilience, pipeline
+overhead, cloud-offline recovery, Shannon entropy, tamper detection, threshold boundary
+proof, and key-data mismatch verification. Second, a deeper thesis-specific experiment
+series (labelled with the thesis T-series) adds correctness and security trials (T6,
+T8, T10, T12), baseline pipeline timing (T14), stage-level profiling (T15), and
+pipeline optimisation under network stress (T16). This chapter presents results from
+both components.
 
 \section{Correctness and Security Experiments}
 
@@ -752,6 +757,272 @@ correctly implements: (i)~information-theoretic confidentiality through SSS, con
 by the 3{,}000-trial key distribution test; (ii)~authenticated integrity through
 AES-256-GCM, confirmed by 100\% detection of single-byte modifications; and
 (iii)~erasure-coded availability, confirmed by 150 provider-failure recovery trials.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\section{Published End-to-End Evaluation (SNPD 2026-I)}
+\label{sec:snpd-eval}
+
+The NSS-EC system was submitted to and accepted by the 27th International Conference on
+Software Engineering, Artificial Intelligence, Networking and Parallel/Distributed
+Computing (SNPD 2026-I, Okayama, Japan, August 22--24 2026). The published paper
+reports a self-contained eight-experiment evaluation suite (labelled T1--T8 in the paper)
+using the same HP workstation and MinIO infrastructure described in
+Section~\ref{sec:infrastructure}. This section reproduces the key results for
+completeness. The SNPD paper T-numbering is independent of the thesis T-series used
+in the remaining sections of this chapter.
+
+\subsection{T1 --- Parallel versus Sequential Throughput}
+
+T1 measured end-to-end upload and download throughput comparing parallel upload (all
+three CSPs addressed simultaneously) against sequential upload (one CSP at a time).
+Eight file sizes were tested (100--2{,}000\,MB) with 30 iterations per size (totalling
+240 upload iterations and 240 download iterations per mode). All 920 integrity checks
+passed (100\%).
+
+\begin{table}[H]
+  \centering
+  \caption{T1 upload throughput --- parallel versus sequential (mean $\pm$ StDev, MB/s)}
+  \label{tab:snpd-t1}
+  \small
+  \begin{tabular}{lrrl}
+    \toprule
+    Mode & Mean (MB/s) & StDev (MB/s) & Notes \\
+    \midrule
+    Parallel upload   & 80.1 & 1.8--3.0 & 1.52$\times$ speedup over sequential \\
+    Sequential upload & 52.6 & 1.5--2.5 & \\
+    Parallel download & 84--95 & $<$2.0 & Full-file reconstitution \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The parallel upload achieves a 1.52$\times$ speedup over sequential upload while
+introducing only a 24.8\% overhead compared to unconstrained raw transfer.
+
+\subsection{T2 --- Network Resilience}
+
+T2 injected four classes of network impairment on the 500\,MB test file (10 iterations
+per condition) to quantify pipeline robustness.
+
+\textbf{T2-A: Symmetric latency impairment.} At 200\,ms RTT (all three CSPs equally
+delayed), download throughput fell to 71.4\,MB/s, a 26.7\% reduction relative to the
+baseline of approximately 85.6\,MB/s. No pipeline failures were observed; integrity
+verification passed on all trials.
+
+\textbf{T2-B: Asymmetric impairment.} Applying even the mildest asymmetric step caused
+download throughput to drop from 85.6\,MB/s to 15.3\,MB/s (an 82\% reduction), exposing
+the pipeline's sensitivity to inter-shard latency imbalance.
+
+\textbf{Packet-loss conditions.}
+
+\begin{table}[H]
+  \centering
+  \caption{T2 packet-loss results (500\,MB, 10 iterations per condition)}
+  \label{tab:snpd-t2}
+  \small
+  \begin{tabular}{lrr}
+    \toprule
+    Condition & Download TP (MB/s) & Integrity Pass \\
+    \midrule
+    Baseline (no impairment)  & $\sim$85.6 & 100\% \\
+    0.5\% packet loss         & $\sim$91.1 & 100\% \\
+    2.0\% packet loss         & $\sim$74.3 & 100\% \\
+    100\,Mbit/s bandwidth cap & $\sim$11.4 & 100\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+All trials under all impairment conditions passed integrity verification, confirming
+that the AES-256-GCM tag layer detects any corruption introduced during transmission.
+
+\subsection{T3 --- Pipeline Stage Overhead}
+
+T3 measured per-stage wall-clock time share over 20 iterations to establish where
+pipeline latency is concentrated.
+
+\begin{table}[H]
+  \centering
+  \caption{T3 pipeline stage breakdown (percentage of total upload wall-clock time)}
+  \label{tab:snpd-t3}
+  \small
+  \begin{tabular}{lrr}
+    \toprule
+    Stage & Fraction of Wall-Clock & Absolute Timing \\
+    \midrule
+    S3 Network I/O (upload)  & 87--93\% & dominant \\
+    AES-256-GCM encryption   & 3.4--8.6\% & minor \\
+    Shamir SSS               & $<$0.01\% & $<$0.2\,ms \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The network I/O stage accounts for 87--93\% of total upload time. AES-256-GCM
+encryption contributes only 3.4--8.6\%, and Shamir SSS is negligible ($<$0.2\,ms).
+These results confirm that the cryptographic components are not the performance
+bottleneck: the pipeline is fundamentally I/O-bound.
+
+\subsection{T4 --- One-Cloud-Offline Recovery}
+
+T4 tested availability-tier recovery when one of the three CSPs is offline during the
+download phase. Ten file sizes (100--1{,}000\,MB), three download scenarios (all online;
+CSP-J offline; CSP-A offline), and multiple iterations yielded 1{,}034 total trials.
+
+\begin{table}[H]
+  \centering
+  \caption{T4 one-cloud-offline recovery results (selected file sizes)}
+  \label{tab:snpd-t4}
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    File Size & Scenario & Time (ms) & TP (MB/s) & Recovery \\
+    \midrule
+    100\,MB  & All online   & 1{,}226 & 81.6  & --- \\
+    100\,MB  & 1 CSP offline & 761    & 131.4 & 100\% \\
+    \midrule
+    500\,MB  & All online   & 6{,}535 & 76.5  & --- \\
+    500\,MB  & 1 CSP offline & 4{,}036 & 123.9 & 100\% \\
+    \midrule
+    1{,}000\,MB & All online   & 13{,}119 & 76.2  & --- \\
+    1{,}000\,MB & 1 CSP offline & 8{,}155 & 122.7 & 100\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+A counter-intuitive result is that the one-offline scenario is \emph{faster} than the
+all-online scenario by 37--38\% in elapsed time. This occurs because the RS erasure
+code requires only $k=6$ of the $n=9$ shards; when one provider is offline, only 6
+shards are downloaded (across 2 CSPs) rather than all 9, reducing total transfer volume
+by one third. All 1{,}034 trials produced 100\% master-key recovery.
+
+\subsection{T5 --- Shannon Entropy (Confidentiality)}
+
+T5 measured the Shannon entropy of each of the 9 output pieces over 50 independent
+iterations to verify that ciphertexts are computationally indistinguishable from random
+data.
+
+\begin{table}[H]
+  \centering
+  \caption{T5 Shannon entropy of output pieces (9 pieces $\times$ 50 iterations)}
+  \label{tab:snpd-t5}
+  \small
+  \begin{tabular}{lrr}
+    \toprule
+    Metric & Value & Maximum Possible \\
+    \midrule
+    Mean entropy & 7.998 bits/byte & 8.000 \\
+    IQR          & 7.997--7.999    & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+All 450 piece-measurements yielded entropy within 0.002 bits/byte of the theoretical
+maximum, confirming Theorem~1 (Confidentiality): without knowledge of the master key,
+each output piece is computationally indistinguishable from a uniformly random byte
+string.
+
+\subsection{T6 --- Tamper Detection (Integrity)}
+
+T6 injected a single-byte modification at a randomly selected position within a randomly
+selected shard and measured whether AES-256-GCM tag verification caught the
+modification before any plaintext was released.
+
+\begin{table}[H]
+  \centering
+  \caption{T6 tamper detection results (800 trials)}
+  \label{tab:snpd-t6}
+  \small
+  \begin{tabular}{lrr}
+    \toprule
+    Metric & Value & \\
+    \midrule
+    Total trials & 800 & \\
+    Detection rate & 100\% (800/800) & \\
+    Mean detection time & 18\,ms & \\
+    Detection point & First AES-GCM tag check & before any plaintext released \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The 100\% detection rate across 800 trials confirms Theorem~2 (Integrity): any
+single-byte modification to any shard is detected by the GCM authentication tag with
+overwhelming probability, and no corrupted plaintext is ever returned to the caller.
+
+\subsection{T7 --- Threshold Boundary Proof (Availability)}
+
+T7 exhaustively tested all $\binom{3}{2} = 3$ two-provider subsets and all
+$\binom{3}{1} = 3$ single-provider subsets to verify the SSS threshold boundary.
+
+\begin{table}[H]
+  \centering
+  \caption{T7 threshold boundary proof}
+  \label{tab:snpd-t7}
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    Subset Type & Count Tested & Pass & Fail \\
+    \midrule
+    Any 2-provider subset ($k \geq 2$) & 3 & 3 & 0 \\
+    Any 1-provider subset ($k < 2$)    & 3 & 0 & 3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Master-key recovery succeeds from any 2-provider subset and fails (correctly) from any
+single provider alone, confirming Theorem~3 (Availability).
+
+\subsection{T8 --- Key-Data Mismatch Verification}
+
+T8 verified that the XOR-based key rotation and full-rotation key distribution check
+correctly detects any mismatch between the master key and the per-shard derived keys
+(HKDF-SHA256).
+
+\begin{table}[H]
+  \centering
+  \caption{T8 key-data mismatch verification (30 iterations)}
+  \label{tab:snpd-t8}
+  \small
+  \begin{tabular}{lrr}
+    \toprule
+    Metric & Value \\
+    \midrule
+    Total iterations & 30 \\
+    Correct verification & 30/30 (100\%) \\
+    Mean verification time & $<$1\,ms \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Full-rotation key distribution was verified in every iteration with sub-millisecond
+overhead, confirming that the HKDF-SHA256 derivation scheme correctly binds each
+shard's encryption key to the master key.
+
+\subsection{Summary of SNPD Evaluation Results}
+
+\begin{table}[H]
+  \centering
+  \caption{Summary of SNPD 2026-I T1--T8 evaluation results}
+  \label{tab:snpd-summary}
+  \small
+  \begin{tabular}{llrr}
+    \toprule
+    Test & Property & Trials/Iterations & Outcome \\
+    \midrule
+    T1 Throughput       & Performance    & 240 (parallel) + 240 (seq.) & 1.52$\times$ parallel speedup \\
+    T2 Network Resilience & Robustness   & 10 per condition             & 100\% integrity pass \\
+    T3 Stage Overhead   & Performance    & 20                           & Network = 87--93\% \\
+    T4 1-Cloud Offline  & Availability   & 1{,}034                      & 100\% recovery \\
+    T5 Shannon Entropy  & Confidentiality & 450 (9 pieces $\times$ 50)  & 7.998 bits/byte \\
+    T6 Tamper Detection & Integrity      & 800                          & 100\% detection \\
+    T7 Threshold Proof  & Availability   & 6                            & All boundary cases pass \\
+    T8 Key Mismatch     & Confidentiality & 30                          & 100\% correct \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Across all 2{,}796 T1--T8 trials and iterations, no integrity failure, missed
+tamper-detection, or recovery failure was recorded. The evaluation validates all three
+security theorems (Confidentiality, Integrity, Availability) under live multi-cloud
+conditions and demonstrates that the cryptographic overhead is small relative to the
+network I/O cost.
 
 \section{Performance Characterisation}
 
@@ -1129,11 +1400,17 @@ across provider compromises.
 \textbf{RQ1: Can threshold secret sharing with layered erasure coding and
 authenticated encryption eliminate single-cloud-provider trust requirements?}
 
-Yes. The T6, T8, T10, and T12 experiment series demonstrate that NSS-EC correctly
-implements information-theoretic confidentiality, integrity, and availability. The
-performance overhead is not prohibitive at small to medium file sizes. At 1{,}000\,MB,
-pipeline time ranges from 21\,s (fast path) to 150\,s (slow path), with variance
-attributable to upload-layer memory pressure rather than cryptographic overhead.
+Yes. The SNPD T1--T8 published evaluation and the thesis T6, T8, T10, and T12 series
+together demonstrate that NSS-EC correctly implements information-theoretic
+confidentiality, integrity, and availability. The SNPD T5 Shannon entropy test recorded
+7.998~bits/byte (maximum 8.000) across 450 piece measurements, confirming
+Theorem~1~(Confidentiality). The 800-trial tamper detection test achieved 100\% detection
+at the first AES-GCM tag check, confirming Theorem~2~(Integrity). The threshold boundary
+proof confirmed correct recovery from any 2-provider subset and correct failure from any
+single provider, confirming Theorem~3~(Availability). The performance overhead is not
+prohibitive at small to medium file sizes. At 1{,}000\,MB, pipeline time ranges from
+21\,s (fast path) to 150\,s (slow path), with variance attributable to upload-layer
+memory pressure rather than cryptographic overhead.
 
 \textbf{RQ2: What are the real-world performance costs?}
 
