@@ -762,22 +762,30 @@ AES-256-GCM, confirmed by 100\% detection of single-byte modifications; and
 \section{Published End-to-End Evaluation (SNPD 2026-I)}
 \label{sec:snpd-eval}
 
-The NSS-EC system was submitted to and accepted by the 27th International Conference on
-Software Engineering, Artificial Intelligence, Networking and Parallel/Distributed
-Computing (SNPD 2026-I, Okayama, Japan, August 22--24 2026). The published paper
-reports a self-contained eight-experiment evaluation suite (labelled T1--T8 in the paper)
-using the same HP workstation and MinIO infrastructure described in
-Section~\ref{sec:infrastructure}. This section reproduces the key results for
-completeness. The SNPD paper T-numbering is independent of the thesis T-series used
-in the remaining sections of this chapter.
+The NSS system (Nested Secret Sharing) was submitted to and accepted by the 27th
+International Conference on Software Engineering, Artificial Intelligence, Networking
+and Parallel/Distributed Computing (SNPD 2026-I, Okayama, Japan, August 22--24 2026).
+The full paper citation is: Kimaru Noah and Masuda Hideo, \emph{Implementation and
+Evaluation of Nested Secret Sharing Scheme for Secure Multi-Cloud Data Storage: A
+Hybrid Approach Combining Information-Theoretic and Computational Security}, SNPD
+2026-I. The NSS paper evaluates the system before the RS erasure-coding extension
+(NSS-EC) added in Chapter~\ref{ch:design}: NSS splits a file into nine equal pieces
+stored once per provider, using Shamir $(k{=}2,n{=}3)$ over $\mathrm{GF}(2^{256})$
+for master-key availability only, without data-layer redundancy.
+
+The published paper reports a self-contained eight-experiment evaluation suite
+(T1--T8) totalling more than 2{,}800 trials using an HP~Z2~SFF~G4 workstation
+(Python~3.11, \texttt{cryptography}~42.0, \texttt{boto3}~1.34) and three MinIO
+instances (AWS port~9000, GCP port~9010, Azure port~9020) on a TrueNAS SCALE~25
+server. This section reproduces the key results. The SNPD paper T-numbering is
+independent of the thesis T-series used in the remaining sections of this chapter.
 
 \subsection{T1 --- Parallel versus Sequential Throughput}
 
 T1 measured end-to-end upload and download throughput comparing parallel upload (all
-three CSPs addressed simultaneously) against sequential upload (one CSP at a time).
-Eight file sizes were tested (100--2{,}000\,MB) with 30 iterations per size (totalling
-240 upload iterations and 240 download iterations per mode). All 920 integrity checks
-passed (100\%).
+three providers addressed simultaneously) against sequential upload (one provider at a
+time). File sizes from 100 to 2{,}000\,MB were tested with 30 iterations per size.
+All 920 integrity checks passed (100\%).
 
 \begin{table}[H]
   \centering
@@ -800,65 +808,81 @@ introducing only a 24.8\% overhead compared to unconstrained raw transfer.
 
 \subsection{T2 --- Network Resilience}
 
-T2 injected four classes of network impairment on the 500\,MB test file (10 iterations
-per condition) to quantify pipeline robustness.
+T2 injected network impairment on 500\,MB files (10 iterations per condition) using
+Linux \texttt{tc} HTB and netem shaping to quantify pipeline robustness.
 
-\textbf{T2-A: Symmetric latency impairment.} At 200\,ms RTT (all three CSPs equally
-delayed), download throughput fell to 71.4\,MB/s, a 26.7\% reduction relative to the
-baseline of approximately 85.6\,MB/s. No pipeline failures were observed; integrity
-verification passed on all trials.
-
-\textbf{T2-B: Asymmetric impairment.} Applying even the mildest asymmetric step caused
-download throughput to drop from 85.6\,MB/s to 15.3\,MB/s (an 82\% reduction), exposing
-the pipeline's sensitivity to inter-shard latency imbalance.
-
-\textbf{Packet-loss conditions.}
+\textbf{T2a: Symmetric latency impairment} applied the same RTT to all three providers
+simultaneously. The unimpaired baseline gave 52.4\,MB/s upload and 97.4\,MB/s download.
+At 200\,ms RTT download fell to 71.4\,MB/s, a 26.7\% reduction. No condition caused
+NSS to fail.
 
 \begin{table}[H]
   \centering
-  \caption{T2 packet-loss results (500\,MB, 10 iterations per condition)}
+  \caption{T2a symmetric impairment and T2b asymmetric impairment (500\,MB, 10 iter/condition, integrity 100\% in all rows)}
   \label{tab:snpd-t2}
   \small
-  \begin{tabular}{lrr}
+  \begin{tabular}{lrrrrr}
     \toprule
-    Condition & Download TP (MB/s) & Integrity Pass \\
+     & \multicolumn{2}{c}{T2a symmetric} & AWS & GCP & Azure \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-6}
+    Condition & Up (MB/s) & Down (MB/s) & \multicolumn{3}{c}{T2b per-provider RTT} \\
     \midrule
-    Baseline (no impairment)  & $\sim$85.6 & 100\% \\
-    0.5\% packet loss         & $\sim$91.1 & 100\% \\
-    2.0\% packet loss         & $\sim$74.3 & 100\% \\
-    100\,Mbit/s bandwidth cap & $\sim$11.4 & 100\% \\
+    Baseline           & 52.4 & 97.4 & \multicolumn{3}{c}{---} \\
+    RTT 50\,ms         & 48.1 & 94.2 & & & \\
+    RTT 100\,ms        & 41.6 & 88.7 & & & \\
+    RTT 200\,ms        & 29.3 & 71.4 & & & \\
+    Loss 0.5\%         & 44.8 & 91.1 & & & \\
+    Loss 2.0\%         & 31.2 & 74.3 & & & \\
+    BW 100\,Mbit/s     & 11.2 & 11.4 & & & \\
+    \midrule
+    T2b baseline       &      &      & 0\,ms & 25\,ms & 50\,ms \\
+    \quad Up / Down    & 65.1 & 85.6 & & & \\
+    Step 1 (mild)      &  7.4 & 15.3 & 0\,ms   & 25\,ms  & 50\,ms \\
+    Step 2             &  3.2 &  6.1 & 50\,ms  & 75\,ms  & 100\,ms \\
+    Step 3             &  2.0 &  3.7 & 100\,ms & 125\,ms & 150\,ms \\
+    Step 4             &  1.4 &  1.7 & 150\,ms & 175\,ms & 200\,ms \\
+    Step 5             &  1.1 &  1.2 & 200\,ms & 225\,ms & 250\,ms \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-All trials under all impairment conditions passed integrity verification, confirming
-that the AES-256-GCM tag layer detects any corruption introduced during transmission.
+\textbf{T2b: Asymmetric impairment} gave each provider a different RTT (AWS $<$ GCP
+$<$ Azure, 25\,ms apart), with each provider capped at 100\,Mbit/s. The asymmetric
+baseline (AWS~0\,ms, GCP~25\,ms, Azure~50\,ms) gave upload 65.1\,MB/s and download
+85.6\,MB/s. Even the mildest step (Step~1) cut download from 85.6 to 15.3\,MB/s,
+an 82\% reduction --- far worse than the 26.7\% drop at symmetric 200\,ms. This shows
+that inter-provider latency imbalance is more harmful than uniformly higher latency.
+All 25 T2b trials passed integrity verification.
 
 \subsection{T3 --- Pipeline Stage Overhead}
 
-T3 measured per-stage wall-clock time share over 20 iterations to establish where
-pipeline latency is concentrated.
+T3 measured per-stage wall-clock time over 30 iterations per file size to establish
+where pipeline latency is concentrated. HKDF key derivation takes approximately
+0.2\,ms and Shamir SSS takes less than 0.1\,ms, so neither is plotted separately.
 
 \begin{table}[H]
   \centering
-  \caption{T3 pipeline stage breakdown (percentage of total upload wall-clock time)}
+  \caption{T3 pipeline stage medians (30 iterations per file size; AES = AES-256-GCM)}
   \label{tab:snpd-t3}
   \small
-  \begin{tabular}{lrr}
+  \begin{tabular}{lrrrrrrr}
     \toprule
-    Stage & Fraction of Wall-Clock & Absolute Timing \\
+    File & AES & S3 PUT & Total UL & UL TP & S3 GET & Total DL & DL TP \\
+    Size & (ms) & (ms) & (ms) & (MB/s) & (ms) & (ms) & (MB/s) \\
     \midrule
-    S3 Network I/O (upload)  & 87--93\% & dominant \\
-    AES-256-GCM encryption   & 3.4--8.6\% & minor \\
-    Shamir SSS               & $<$0.01\% & $<$0.2\,ms \\
+    100\,MB  &    75 &  2{,}046 &  2{,}190 & 45.7 &  1{,}024 &  1{,}231 & 81.3 \\
+    300\,MB  &   481 &  5{,}196 &  5{,}908 & 50.8 &  3{,}091 &  3{,}878 & 77.4 \\
+    500\,MB  &   809 &  8{,}362 &  9{,}602 & 52.1 &  5{,}023 &  6{,}560 & 76.2 \\
+    700\,MB  & 1{,}099 & 11{,}512 & 12{,}974 & 53.9 &  7{,}165 &  9{,}257 & 75.6 \\
+    1{,}000\,MB & 1{,}567 & 16{,}144 & 18{,}229 & 54.9 &  9{,}894 & 12{,}885 & 77.6 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-The network I/O stage accounts for 87--93\% of total upload time. AES-256-GCM
-encryption contributes only 3.4--8.6\%, and Shamir SSS is negligible ($<$0.2\,ms).
-These results confirm that the cryptographic components are not the performance
-bottleneck: the pipeline is fundamentally I/O-bound.
+The S3 network I/O stage dominates total upload time (87--93\%), while AES-256-GCM
+encryption contributes only 3.4--8.6\%. The cryptographic components (HKDF
+$\approx$0.2\,ms, SSS $<$0.1\,ms) are entirely negligible. The pipeline is
+fundamentally I/O-bound.
 
 \subsection{T4 --- One-Cloud-Offline Recovery}
 
@@ -888,10 +912,13 @@ CSP-J offline; CSP-A offline), and multiple iterations yielded 1{,}034 total tri
 \end{table}
 
 A counter-intuitive result is that the one-offline scenario is \emph{faster} than the
-all-online scenario by 37--38\% in elapsed time. This occurs because the RS erasure
-code requires only $k=6$ of the $n=9$ shards; when one provider is offline, only 6
-shards are downloaded (across 2 CSPs) rather than all 9, reducing total transfer volume
-by one third. All 1{,}034 trials produced 100\% master-key recovery.
+all-online scenario by 37--38\% in elapsed time. NSS stores each piece exactly once
+with no data-layer redundancy; when one provider is offline, only 6 of the 9 pieces
+are reachable (the 3 pieces held by the offline provider are unavailable), and the
+master key requires only $k=2$ SSS shares from the 2 remaining providers. As the paper
+notes, ``negative overhead comes from downloading 6 of the 9 pieces and is not an
+efficiency gain.'' Total download volume is reduced by one third, which is why elapsed
+time falls. All 1{,}034 trials produced 100\% master-key recovery.
 
 \subsection{T5 --- Shannon Entropy (Confidentiality)}
 
@@ -971,9 +998,8 @@ single provider alone, confirming Theorem~3 (Availability).
 
 \subsection{T8 --- Key-Data Mismatch Verification}
 
-T8 verified that the XOR-based key rotation and full-rotation key distribution check
-correctly detects any mismatch between the master key and the per-shard derived keys
-(HKDF-SHA256).
+T8 verified that the full-rotation key distribution check correctly detects any
+mismatch between the master key and the per-shard derived keys (HKDF-SHA256).
 
 \begin{table}[H]
   \centering
@@ -1008,7 +1034,7 @@ shard's encryption key to the master key.
     \midrule
     T1 Throughput       & Performance    & 240 (parallel) + 240 (seq.) & 1.52$\times$ parallel speedup \\
     T2 Network Resilience & Robustness   & 10 per condition             & 100\% integrity pass \\
-    T3 Stage Overhead   & Performance    & 20                           & Network = 87--93\% \\
+    T3 Stage Overhead   & Performance    & 30 per size                  & Network = 87--93\% \\
     T4 1-Cloud Offline  & Availability   & 1{,}034                      & 100\% recovery \\
     T5 Shannon Entropy  & Confidentiality & 450 (9 pieces $\times$ 50)  & 7.998 bits/byte \\
     T6 Tamper Detection & Integrity      & 800                          & 100\% detection \\
@@ -1018,7 +1044,7 @@ shard's encryption key to the master key.
   \end{tabular}
 \end{table}
 
-Across all 2{,}796 T1--T8 trials and iterations, no integrity failure, missed
+Across more than 2{,}800 T1--T8 trials and iterations, no integrity failure, missed
 tamper-detection, or recovery failure was recorded. The evaluation validates all three
 security theorems (Confidentiality, Integrity, Availability) under live multi-cloud
 conditions and demonstrates that the cryptographic overhead is small relative to the
