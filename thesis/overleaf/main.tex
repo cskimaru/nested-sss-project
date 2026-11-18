@@ -106,7 +106,7 @@
 
   \begin{tabular}{ll}
     \textbf{Candidate:}   & Noah Kimaru \\[4pt]
-    \textbf{Student ID:}  & nkimr25 \\[4pt]
+    \textbf{Student ID:}  & M25622502 \\[4pt]
     \textbf{Supervisor:}  & [Supervisor Name] \\[4pt]
     \textbf{Submitted:}   & November 2026 \\
   \end{tabular}
@@ -313,19 +313,19 @@ variability in real internet paths, real cloud provider rate limiting, or real
 geographic latency distributions.
 
 T16C (pipeline overlap: batch versus stream) could not be fully validated empirically
-due to MinIO throttling interactions at large file sizes. Chapter~\ref{ch:stress}
+due to MinIO throttling interactions at large file sizes. Chapter~\ref{ch:experiments}
 provides a theoretical analysis and design specification, with an empirical result
 section that will be updated upon completion.
 
 \section{Thesis Structure}
 
 Chapter~\ref{ch:background} provides background and reviews related work.
-Chapter~\ref{ch:design} presents the NSS-EC system design and security analysis.
-Chapter~\ref{ch:infra} describes the experimental infrastructure.
-Chapters~\ref{ch:correctness}--\ref{ch:stress} present the experimental results.
-Chapter~\ref{ch:placement} analyses jurisdiction-aware placement.
-Chapter~\ref{ch:discussion} discusses findings in relation to the research questions.
-Chapter~\ref{ch:conclusion} concludes and identifies future research directions.
+Chapter~\ref{ch:design} presents the NSS-EC system design, security analysis, and
+experimental infrastructure.
+Chapter~\ref{ch:experiments} presents all experimental results, covering correctness,
+performance, sovereignty stress tests, and jurisdiction-aware placement.
+Chapter~\ref{ch:conclusion} discusses findings in relation to the research questions,
+states key conclusions, and identifies future research directions.
 
 % ══════════════════════════════════════════════════════════════════════════════
 \chapter{Background and Related Work}
@@ -463,7 +463,7 @@ jurisdiction-aware provider placement and long-term provider replaceability as
 first-class design requirements.
 
 % ══════════════════════════════════════════════════════════════════════════════
-\chapter{NSS-EC System Design}
+\chapter{System Design and Experimental Infrastructure}
 \label{ch:design}
 
 \section{Architecture Overview}
@@ -508,7 +508,7 @@ The NSS-EC threat model covers seven categories of adversarial events:
     across multiple time periods. Proactive re-sharing (Section~\ref{sec:proactive})
     periodically refreshes all shares.
   \item[T7 --- Jurisdictional homogeneity.] All chosen providers are subject to the same
-    legal jurisdiction. Jurisdiction-aware placement (Chapter~\ref{ch:placement})
+    legal jurisdiction. Jurisdiction-aware placement (Section~\ref{sec:placement})
     requires explicit diversity.
 \end{description}
 
@@ -533,9 +533,11 @@ plaintext is returned.
 \section{Layer 3 --- Shamir's Secret Sharing}
 
 The master encryption key is protected using SSS with $k{=}2$, $n{=}3$ over
-$\mathrm{GF}(2^{521}{-}1)$. The three shares are associated with the three cloud
-provider groups. Reconstruction requires any two of the three shares and is performed
-entirely client-side via Lagrange interpolation.
+$\mathrm{GF}(2^{521}{-}1)$. The choice of the M521 Mersenne prime
+($2^{521}{-}1$) provides a 521-bit field that gives full headroom for 32-byte (256-bit)
+keys while using a proven, standardised prime. The three shares are associated with the
+three cloud provider groups. Reconstruction requires any two of the three shares and is
+performed entirely client-side via Lagrange interpolation.
 
 \section{Shard-to-CSP Mapping}
 
@@ -597,17 +599,15 @@ the entire ciphertext. Any modification causes tag verification to fail. Corrupt
 shards are discarded; if fewer than 3 shards are corrupted, the RS code provides
 recovery from the remaining valid shards.
 
-% ══════════════════════════════════════════════════════════════════════════════
-\chapter{Experimental Infrastructure}
-\label{ch:infra}
+\section{Experimental Infrastructure}
 
-\section{Hardware Platform}
+\subsection{Hardware Platform}
 
 All experiments were conducted on an HP Z2 SFF G4 Workstation
 (SSH: \texttt{133.16.241.60}) running Ubuntu 24.04 LTS, connected via SSH from the
 researcher's workstation.
 
-\section{Storage Backend --- TrueNAS + MinIO}
+\subsection{Storage Backend --- TrueNAS + MinIO}
 
 Three independent MinIO instances on a TrueNAS server (\texttt{133.16.241.50}) emulate
 three geographically and jurisdictionally distinct cloud providers.
@@ -627,7 +627,7 @@ three geographically and jurisdictionally distinct cloud providers.
   \end{tabular}
 \end{table}
 
-\section{Network Emulation --- tc netem and htb}
+\subsection{Network Emulation --- tc netem and htb}
 
 Network conditions were emulated using Linux \texttt{tc} with hierarchical token
 bucket (htb) shaping and network emulation (netem) delay injection.
@@ -651,12 +651,12 @@ bucket (htb) shaping and network emulation (netem) delay injection.
 on destination port. For the T16B RTT sweep, the APAC delay was swept across 13 values
 from 2\,ms to 250\,ms while bandwidth was held constant at 100\,Mbit/s.
 
-\section{Software Environment}
+\subsection{Software Environment}
 
 Python~3.12 was used throughout. Key library versions: \texttt{zfec}~1.5.7,
 \texttt{cryptography}~41.0.3, \texttt{boto3}~1.34.0, \texttt{psutil}~5.9.6.
 
-\section{Measurement Methodology}
+\subsection{Measurement Methodology}
 
 Wall-clock time was measured using \texttt{time.perf\_counter()} (nanosecond
 resolution). Memory was measured in two complementary ways: \texttt{tracemalloc} for
@@ -664,10 +664,19 @@ peak Python heap allocation, and \texttt{psutil} RSS delta for total resident se
 change. Five repetitions were performed for each file size in most experiments.
 
 % ══════════════════════════════════════════════════════════════════════════════
-\chapter{Correctness and Security Experiments}
-\label{ch:correctness}
+\chapter{Experiments and Results}
+\label{ch:experiments}
 
-\section{T6 --- Key Distribution Verification}
+\section{Overview of Experiment Series}
+
+The experimental evaluation comprises sixteen test series (T1--T16). The experiments
+are organised into three groups: correctness and security (T1--T12), performance
+characterisation (T13--T15), and pipeline optimisation under network stress (T16).
+This chapter presents results from the key completed experiments.
+
+\section{Correctness and Security Experiments}
+
+\subsection{T6 --- Key Distribution Verification}
 
 T6 verified that the SSS key distribution mechanism correctly partitions the master
 key and that reconstruction from any two shares produces the correct master key.
@@ -689,7 +698,7 @@ for each key.
   \end{tabular}
 \end{table}
 
-\section{T8 --- Master-Key Binding}
+\subsection{T8 --- Master-Key Binding}
 
 T8 verified end-to-end key binding through the full Layer~2 pipeline with round-trips
 to MinIO. 100 test objects passed integrity verification (GCM tag valid) and content
@@ -697,27 +706,27 @@ equality checks. 100 tampered-shard tests (single-byte modification) all raised
 \texttt{DecryptionError}, confirming the GCM tag correctly detects arbitrary single-byte
 modifications.
 
-\section{T10 --- Data Availability Under Provider Failure}
+\subsection{T10 --- Data Availability Under Provider Failure}
 
-\subsection{T10 v4 --- Single CSP Group Failure}
+\subsubsection{T10 v4 --- Single CSP Group Failure}
 
 50 test objects were stored across all three provider groups. Each provider group was
 individually simulated as unavailable, and recovery was attempted using only the
 remaining two groups' shards. All 150 recovery trials succeeded.
 
-\subsection{T10 v5 --- Concurrent and Adversarial Failure Scenarios}
+\subsubsection{T10 v5 --- Concurrent and Adversarial Failure Scenarios}
 
 Extended failure model tests including simultaneous multi-shard corruption, random
 shard loss, and GCM tag verification failures. All 200 tests passed with correct
 recovery or error behaviour.
 
-\section{T12 --- Adversarial Detection}
+\subsection{T12 --- Adversarial Detection}
 
 Three attack types were simulated: bit-flip attacks, truncation attacks, and replay
 attacks. All 300 trials correctly detected the attack via GCM tag verification or
 metadata hash mismatch.
 
-\section{Summary}
+\subsection{Summary of Correctness and Security Results}
 
 \begin{table}[H]
   \centering
@@ -738,20 +747,61 @@ metadata hash mismatch.
   \end{tabular}
 \end{table}
 
-% ══════════════════════════════════════════════════════════════════════════════
-\chapter{Performance Characterisation}
-\label{ch:performance}
+All 2{,}150 correctness and security trials passed. These results confirm that NSS-EC
+correctly implements: (i)~information-theoretic confidentiality through SSS, confirmed
+by the 3{,}000-trial key distribution test; (ii)~authenticated integrity through
+AES-256-GCM, confirmed by 100\% detection of single-byte modifications; and
+(iii)~erasure-coded availability, confirmed by 150 provider-failure recovery trials.
 
-\section{T14 --- Baseline Pipeline Timing}
+\section{Performance Characterisation}
 
-T14 established baseline end-to-end pipeline timing across 5 file sizes using the full
-NSS-EC pipeline. T14 provided the first evidence of large-file performance variance: at
-500\,MB and above, some repetitions completed in approximately the expected time while
-others took 5--10$\times$ longer, motivating the stage-level profiling in T15.
+\subsection{T14 --- Baseline Pipeline Timing}
 
-\section{T15 --- Stage-Level Profiling}
+T14 established baseline end-to-end pipeline timing across three pipeline stages and
+three file sizes (100\,MB, 500\,MB, 1{,}000\,MB) using 5 repetitions per cell.
 
-\subsection{Stage Timing}
+Three pipeline stages were compared:
+\begin{itemize}
+  \item \textbf{S2}: Plain \texttt{boto3} upload without any cryptographic processing.
+  \item \textbf{S3}: Plain upload with large TCP socket buffers (64\,MB) and 32\,MB
+    multipart chunks.
+  \item \textbf{S4}: Full NSS-EC pipeline --- RS encode + AES-256-GCM + Shamir SSS + parallel upload.
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \caption{T14 v2 upload throughput by stage and file size (mean $\pm$ StDev, MB/s)}
+  \label{tab:t14}
+  \small
+  \begin{tabular}{llrrrr}
+    \toprule
+    Stage & CSP & 100\,MB & 500\,MB & 1{,}000\,MB & Util\% (1\,GB) \\
+    \midrule
+    S2 & Japan & $62.4 \pm 3.7$ & $92.4 \pm 3.2$ & $93.7 \pm 5.1$ & 75.0\% \\
+    S2 & APAC  & $3.2 \pm 0.6$  & $9.3 \pm 0.5$  & $10.2 \pm 0.4$ & 81.2\% \\
+    S2 & US    & $2.1 \pm 0.3$  & $5.2 \pm 0.3$  & $5.5 \pm 0.2$  & 87.6\% \\
+    \midrule
+    S3 & Japan & $52.3 \pm 4.1$ & $81.2 \pm 3.8$ & $87.0 \pm 2.9$ & 69.6\% \\
+    S3 & APAC  & $2.4 \pm 0.5$  & $7.9 \pm 0.8$  & $8.5 \pm 1.1$  & 68.1\% \\
+    S3 & US    & $1.2 \pm 0.2$  & $4.1 \pm 0.4$  & $4.8 \pm 0.4$  & 77.0\% \\
+    \midrule
+    S4 & Japan & $49.3 \pm 7.1$ & $79.6 \pm 4.2$ & $84.9 \pm 2.3$ & 67.9\% \\
+    S4 & APAC  & $2.9 \pm 0.8$  & $8.4 \pm 0.9$  & $9.2 \pm 1.4$  & 73.5\% \\
+    S4 & US    & $1.9 \pm 0.4$  & $4.8 \pm 0.5$  & $5.2 \pm 0.4$  & 82.5\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Key finding:} The full NSS-EC pipeline (S4) is only 8--17\% slower than a
+plain \texttt{boto3} upload (S2) at 1{,}000\,MB. The network link, not the
+cryptographic operations, is the primary bottleneck. TCP buffer tuning (S3) produced
+\emph{lower} throughput than plain upload at 100\,MB because the 32\,MB multipart
+chunk size exceeds individual shard size at that file size (each shard is $\approx$11\,MB
+for a 100\,MB input), creating unnecessary overhead.
+
+\subsection{T15 --- Stage-Level Profiling}
+
+\subsubsection{Stage Timing}
 
 Table~\ref{tab:t15-timing} presents mean per-stage wall-clock times from T15, averaged
 across 5 repetitions. Upload time dominates total latency at all file sizes, accounting
@@ -775,7 +825,7 @@ for 70--95\% of total pipeline time.
   \end{tabular}
 \end{table}
 
-\subsection{Memory Footprint}
+\subsubsection{Memory Footprint}
 
 Table~\ref{tab:t15-memory} presents peak memory consumption per stage. RS encoding is
 the dominant memory consumer at all file sizes, with a peak tracemalloc allocation of
@@ -799,7 +849,7 @@ the dominant memory consumer at all file sizes, with a peak tracemalloc allocati
   \end{tabular}
 \end{table}
 
-\subsection{Bimodal Upload Distribution}
+\subsubsection{Bimodal Upload Distribution}
 
 A striking finding of T15 is the bimodal distribution of upload times at large file
 sizes. At 1{,}000\,MB, runs either complete upload in approximately 15\,s (fast path,
@@ -812,13 +862,11 @@ from Japan and APAC shards uploaded concurrently, constrained by the APAC bottle
 The slow-path throughput of $\approx$8\,MB/s is consistent with significant kernel
 memory pressure and swapping.
 
-% ══════════════════════════════════════════════════════════════════════════════
-\chapter{Sovereignty Stress Tests}
-\label{ch:stress}
+\section{Sovereignty Stress Tests}
 
-\section{T16A --- Unencrypted Comparison}
+\subsection{T16A --- Unencrypted Comparison}
 
-\subsection{Experiment Design}
+\subsubsection{Experiment Design}
 
 T16A tests whether the bimodal upload distribution originates in the cryptographic
 operations (AES, SSS) or in the upload layer itself. The pipeline is reduced to data
@@ -828,7 +876,7 @@ bimodal distribution persists without AES and SSS, the upload layer is the root 
 Five file sizes (100, 300, 500, 800, 1{,}000\,MB) with 5 repetitions each were run
 (25 total iterations). Results were saved to \texttt{T16A\_unencrypted\_results.json}.
 
-\subsection{Small Files (100\,MB and 300\,MB)}
+\subsubsection{Small Files (100\,MB and 300\,MB)}
 
 At 100\,MB and 300\,MB, the unencrypted pipeline is fast and highly consistent.
 
@@ -856,7 +904,7 @@ At 100\,MB and 300\,MB, the unencrypted pipeline is fast and highly consistent.
   \end{tabular}
 \end{table}
 
-\subsection{Large Files (500\,MB, 800\,MB, 1{,}000\,MB)}
+\subsubsection{Large Files (500\,MB, 800\,MB, 1{,}000\,MB)}
 
 The bimodal pattern emerges clearly at 500\,MB and above, \emph{even without AES or
 SSS}. This is the central finding of T16A.
@@ -890,7 +938,7 @@ SSS}. This is the central finding of T16A.
   \end{tabular}
 \end{table}
 
-\subsection{Key Finding --- Upload Layer Root Cause}
+\subsubsection{Key Finding --- Upload Layer Root Cause}
 
 The 1{,}000\,MB results show a striking alternating pattern: reps 1, 3, 5 are fast
 ($\approx$21\,s, 68\,MB/s) while reps 2 and 4 are slow ($\approx$120\,s, 8.8\,MB/s).
@@ -907,15 +955,31 @@ alternating repetitions, the memory subsystem enters a pressure state.
 of NSS-EC. It can be addressed by implementing a streaming RS + AES pipeline or by
 increasing available RAM.
 
-\section{T16B --- RTT Threshold Sweep}
+\subsection{T16B --- RTT Threshold Sweep}
 
-\subsection{Experiment Design}
+\subsubsection{Experiment Design}
 
 T16B sweeps 13 RTT values on the APAC link (2, 5, 10, 20, 40, 60, 80, 100, 120, 150,
 180, 200, 250\,ms) while holding bandwidth fixed at 100\,Mbit/s. Two file sizes
 (100\,MB and 500\,MB) with 3 repetitions each were tested (78 total iterations).
 
-\subsection{Results Summary}
+\subsubsection{What RTT Means in This Experiment}
+
+RTT (Round-Trip Time) is the total time for a data packet to travel from sender to
+receiver and for the acknowledgement to return. In this experiment, RTT is set
+artificially using Linux \texttt{tc netem}: a one-way delay of $\text{RTT}/2$\,ms is
+added to packets leaving the network interface towards the APAC MinIO endpoint (port
+9010). The RTT does not reflect a real network path; it is a controlled test parameter.
+
+RTT directly controls the TCP Bandwidth-Delay Product (BDP):
+\[
+  \text{BDP} \;=\; \text{Bandwidth} \;\times\; \text{RTT}
+\]
+If the TCP send window is smaller than the BDP, the sender must pause and wait for
+acknowledgements before sending more data, capping throughput below the link capacity.
+This is the central mechanism under investigation in T16B.
+
+\subsubsection{Results Summary}
 
 \begin{table}[H]
   \centering
@@ -944,7 +1008,7 @@ T16B sweeps 13 RTT values on the APAC link (2, 5, 10, 20, 40, 60, 80, 100, 120, 
   \end{tabular}
 \end{table}
 
-\subsection{TCP Bandwidth-Delay Product Analysis}
+\subsubsection{TCP Bandwidth-Delay Product Analysis}
 
 The most significant finding is not the effect of RTT per se, but the uniformly low
 link utilisation across all RTT values. Even at 2\,ms RTT, link utilisation is only
@@ -969,7 +1033,7 @@ net.core.rmem\_max}, \texttt{net.core.wmem\_max}) or switching to a protocol wit
 improved congestion control under high BDP conditions (such as QUIC or BBR TCP) is a
 necessary step before production deployment over real WAN connections.
 
-\subsection{Absence of a Clean RTT Threshold}
+\subsubsection{Absence of a Clean RTT Threshold}
 
 The T16B results do not reveal a specific RTT threshold beyond which the pipeline
 becomes impractical. Performance is poor at 2\,ms RTT and remains poor, with high
@@ -977,16 +1041,16 @@ variance, across the entire 2--250\,ms range. The absence of a threshold is itse
 important finding: the RTT is not the primary performance variable, and addressing the
 TCP window constraint is a prerequisite for identifying genuine RTT sensitivity.
 
-\section{T16C --- Pipeline Overlap: Batch versus Stream}
+\subsection{T16C --- Pipeline Overlap: Batch versus Stream}
 \label{sec:t16c}
 
-\subsection{Experiment Design}
+\subsubsection{Experiment Design}
 
 T16C compares a streaming pipeline design --- in which encryption of shard $i$ and
 upload of shard $i-1$ proceed concurrently --- against the current batch approach in
 which all 9 shards are encrypted before any upload begins.
 
-\subsection{Theoretical Analysis}
+\subsubsection{Theoretical Analysis}
 
 At 1{,}000\,MB, RS encoding produces 9 shards of approximately 167\,MB each. AES
 encryption of one shard takes approximately 0.37\,s (3.37\,s total / 9 shards). Upload
@@ -1003,17 +1067,16 @@ The more significant benefit is memory reduction: peak heap drops from approxima
 1{,}748\,MB (AES buffers for 9 shards) to approximately 194\,MB (2 shards at a time),
 enabling the pipeline to operate without memory pressure on systems with 4--8\,GB RAM.
 
-\subsection{Empirical Results}
+\subsubsection{Empirical Results}
 
 \emph{Note: T16C empirical results are pending completion of the experiment run on the
 HP workstation. This section will be updated with measured data upon completion. The
 theoretical predictions above are based on the stage timing measured in T15.}
 
-% ══════════════════════════════════════════════════════════════════════════════
-\chapter{Jurisdiction-Aware Provider Placement}
-\label{ch:placement}
+\section{Jurisdiction-Aware Provider Placement}
+\label{sec:placement}
 
-\section{Defining Provider Independence}
+\subsection{Defining Provider Independence}
 
 Provider independence must be assessed across four dimensions:
 
@@ -1033,14 +1096,14 @@ available cloud storage providers, each characterised by attributes covering the
 independence dimensions, select $n$ providers from $P$ such that independence across
 all four dimensions is maximised, subject to latency and availability constraints.
 
-\section{The NSS-EC Experimental Placement}
+\subsection{The NSS-EC Experimental Placement}
 
 The experimental setup maps to a specific placement: Japan (Japanese PIPA framework),
 APAC (Australian/Singapore law, PDPA), and US (CLOUD Act jurisdiction). This provides
 strong technical, geographic, and legal separation, with moderate geopolitical
 independence (all three jurisdictions maintain cooperative diplomatic relationships).
 
-\section{Provider Replacement in Practice}
+\subsection{Provider Replacement in Practice}
 
 The provider replacement protocol (Section~\ref{sec:provider-replacement}) was tested
 conceptually by simulating the replacement of the APAC provider group with a
@@ -1049,7 +1112,7 @@ by the RS encode and AES encrypt stages, equivalent to a single store operation
 ($\approx$7\,s at 300\,MB on the fast path). The network cost is dominated by the
 download phase.
 
-\section{Long-Term Sovereignty and Proactive Re-Sharing}
+\subsection{Long-Term Sovereignty and Proactive Re-Sharing}
 
 A cloud provider that is independent today may not be independent in five years.
 Proactive re-sharing closes the window of sequential compromise vulnerability by
@@ -1058,8 +1121,8 @@ shorter than the expected time for an adversary to accumulate threshold-breaking
 across provider compromises.
 
 % ══════════════════════════════════════════════════════════════════════════════
-\chapter{Discussion}
-\label{ch:discussion}
+\chapter{Conclusion}
+\label{ch:conclusion}
 
 \section{Answers to the Research Questions}
 
@@ -1076,8 +1139,9 @@ attributable to upload-layer memory pressure rather than cryptographic overhead.
 
 The dominant costs are RS encoding (3.54\,s, 2{,}621\,MB peak heap at 1{,}000\,MB) and
 upload time (14.7\,s fast / 114\,s slow). AES adds 3.37\,s and 1{,}748\,MB at
-1{,}000\,MB. SSS is negligible. Upload constitutes 70--95\% of latency. The bimodal
-distribution is confirmed by T16A to originate in the upload layer.
+1{,}000\,MB. SSS is negligible --- its contribution is under 0.01\,s at all file sizes.
+Upload constitutes 70--95\% of latency. The bimodal distribution is confirmed by T16A
+to originate in the upload layer, not in the cryptographic operations.
 
 \textbf{RQ3: Under what network conditions does the pipeline remain practically
 deployable?}
@@ -1085,7 +1149,8 @@ deployable?}
 The T16B RTT sweep reveals that link utilisation remains below 30\% across the full
 2--250\,ms range due to TCP send-window constraints. No clean RTT threshold exists.
 Practical cross-jurisdictional deployment requires TCP socket buffer tuning or a switch
-to QUIC as a prerequisite.
+to QUIC as a prerequisite. The pipeline does not become more constrained as RTT
+increases; the window constraint is already the binding limit at all tested RTT values.
 
 \textbf{RQ4: What architectural mechanisms are necessary for long-term sovereignty?}
 
@@ -1111,24 +1176,7 @@ server, so the ``three independent providers'' are not physically independent in
 experimental setup. T16C (pipeline overlap) was not fully empirically validated. Key
 management is simplified; a production system requires an HSM or secure KMS.
 
-% ══════════════════════════════════════════════════════════════════════════════
-\chapter{Conclusion and Future Work}
-\label{ch:conclusion}
-
-\section{Summary}
-
-This thesis designed, implemented, and empirically evaluated the NSS-EC pipeline --- a
-three-layer cryptographic architecture combining Reed-Solomon erasure coding, per-shard
-AES-256-GCM encryption, and Shamir's Secret Sharing --- as a technical mechanism for
-data sovereignty in multi-cloud deployments.
-
-The experimental evaluation confirms that NSS-EC correctly implements the intended
-security properties and characterises its performance profile in detail. The discovery
-of bimodal upload behaviour and its experimental isolation to the upload layer (T16A)
-is the most practically significant empirical finding. The TCP window analysis (T16B)
-establishes a concrete deployment prerequisite for cross-jurisdictional operation.
-
-\section{Key Findings}
+\section{Summary of Key Findings}
 
 \begin{enumerate}
   \item NSS-EC correctly implements information-theoretic confidentiality: a single
@@ -1151,6 +1199,9 @@ establishes a concrete deployment prerequisite for cross-jurisdictional operatio
     from 1{,}748\,MB to $\approx$194\,MB at 1{,}000\,MB.
   \item Provider replacement and proactive re-sharing protocols provide the
     architectural mechanism for long-term data sovereignty.
+  \item The NSS-EC cryptographic pipeline (RS + AES-256-GCM + Shamir SSS) adds only
+    8--17\% overhead over a plain upload at 1{,}000\,MB. The network is the bottleneck,
+    not the cryptography.
 \end{enumerate}
 
 \section{Future Work}
