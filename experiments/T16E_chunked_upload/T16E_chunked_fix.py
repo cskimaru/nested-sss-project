@@ -46,7 +46,7 @@ Requires sudo for tc netem.
 Saves results to: results/T16E_chunked_results.json
 """
 
-import io, os, sys, json, time, tracemalloc, traceback, secrets, subprocess
+import io, math, os, sys, json, time, tracemalloc, traceback, secrets, subprocess
 sys.stdout.reconfigure(line_buffering=True)
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
@@ -321,6 +321,11 @@ def main():
                     obj_key    = f"t16e_{cond.lower()}_{size_mb}mb_rtt{rtt_ms}_rep{rep}"
                     ts         = datetime.utcnow().isoformat()
 
+                    # Pre-compute n_chunks so cleanup works even on failure
+                    _n_chunks = (math.ceil(size_mb * 1024 * 1024 /
+                                           (CHUNK_SIZE_MB * 1024 * 1024))
+                                 if cond == "CHUNKED" else None)
+                    _ok = False
                     try:
                         if cond == "MONOLITHIC":
                             r = run_monolithic(E_BUCKET, obj_key, data, master_key)
@@ -339,6 +344,7 @@ def main():
                         }
                         all_results.append(rec)
                         done += 1
+                        _ok = True
 
                         if cond == "MONOLITHIC":
                             print(f"    {size_mb}MB rep{rep}: "
@@ -355,13 +361,14 @@ def main():
                         with open(E_RESULTS, "w") as fh:
                             json.dump(all_results, fh, indent=2)
 
-                        # Delete uploaded objects immediately to free MinIO storage
-                        n_chunks = r.get("n_chunks", None)
-                        delete_obj(E_BUCKET, obj_key, n_chunks)
-
                     except Exception as ex:
                         print(f"    ERROR rep{rep}: {ex}")
                         traceback.print_exc()
+                    finally:
+                        # Always delete — success OR partial failure — so drives never fill
+                        delete_obj(E_BUCKET, obj_key, _n_chunks)
+                        if not _ok:
+                            print(f"    [cleanup] freed partial objects for {obj_key}")
 
     teardown_tc()
 
