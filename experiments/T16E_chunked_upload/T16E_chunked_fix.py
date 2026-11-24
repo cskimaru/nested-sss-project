@@ -150,6 +150,24 @@ def upload_shards(bucket, obj_key, shards):
                 for i in range(RS_N)]
         for f in as_completed(futs): f.result()
 
+def delete_obj(bucket, obj_key, n_chunks=None):
+    """Delete all shards for an object (monolithic or chunked) to free storage."""
+    for csp in CSP_ENDPOINTS:
+        try:
+            client = make_client(csp)
+            if n_chunks is None:
+                # Monolithic: 9 shard keys
+                for idx in range(RS_N):
+                    client.delete_object(Bucket=bucket, Key=f"{obj_key}/shard_{idx}")
+            else:
+                # Chunked: n_chunks × 9 shard keys
+                for ci in range(n_chunks):
+                    for idx in range(RS_N):
+                        client.delete_object(Bucket=bucket,
+                                             Key=f"{obj_key}/chunk_{ci:04d}/shard_{idx}")
+        except Exception:
+            pass
+
 # ══════════════════════════════════════════════════════════════════════════════
 # tc netem control (identical to T16D)
 # ══════════════════════════════════════════════════════════════════════════════
@@ -336,6 +354,10 @@ def main():
                         # Save after every run
                         with open(E_RESULTS, "w") as fh:
                             json.dump(all_results, fh, indent=2)
+
+                        # Delete uploaded objects immediately to free MinIO storage
+                        n_chunks = r.get("n_chunks", None)
+                        delete_obj(E_BUCKET, obj_key, n_chunks)
 
                     except Exception as ex:
                         print(f"    ERROR rep{rep}: {ex}")
